@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const noopSubscribe = () => () => {};
 import { MessageCircle } from "lucide-react";
 
 type Gtag = (...args: unknown[]) => void;
@@ -52,10 +54,12 @@ export function TourWhatsAppButton({
 // sayfa açıldığında tarayıcıda gizlenir (statik site her gün yeniden
 // derlenmediği için).
 export function TourDateRows({ children, ends }: { children: React.ReactNode[]; ends: string[] }) {
-  const [today, setToday] = useState<string | null>(null);
-  useEffect(() => {
-    setToday(new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }));
-  }, []);
+  // Sunucuda null (tüm tarihler basılır), tarayıcıda bugünün tarihi.
+  const today = useSyncExternalStore(
+    noopSubscribe,
+    () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }),
+    () => null
+  );
   const visible = children.filter((_, i) => !today || ends[i] >= today);
   if (visible.length === 0) {
     return <p className="text-sm text-ink/70">Şu an planlanmış tarih yok. Yeni tarihler için WhatsApp&apos;tan yazabilirsiniz.</p>;

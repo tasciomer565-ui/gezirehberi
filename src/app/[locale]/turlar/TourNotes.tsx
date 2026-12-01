@@ -3,7 +3,7 @@
 export function TourDraftNotice() {
   return (
     <p className="mb-6 rounded-xl border border-kiremit/40 bg-kiremit/10 p-4 text-sm font-semibold text-kiremit">
-      Taslak: bu sayfadaki turlar örnek veridir, gerçek bir tura ait değildir. Arama motorlarına kapalıdır.
+      Taslak: acente bilgileri (unvan, TÜRSAB no, WhatsApp) eklenmeden yayına alınmaz. Arama motorlarına kapalıdır.
     </p>
   );
 }

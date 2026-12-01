@@ -5,9 +5,11 @@
 // acenteye gösterir.
 //
 // YAYIN KURALI: TOURS_DRAFT true iken (ya da acente bilgisi boşken) sayfalar
-// noindex, sitemap'te yok, WhatsApp butonu pasif ve sayfada "örnek veri"
-// uyarısı var. Aşağıdaki örnek turlar gerçek değildir; gerçek liste acenteden
-// gelince değiştirilmeli ve ancak o zaman TOURS_DRAFT false yapılmalı.
+// noindex, sitemap'te yok, WhatsApp butonu pasif ve sayfada taslak uyarısı
+// var. Acente unvanı, TÜRSAB no ve WhatsApp numarası girilmeden false yapılmaz.
+//
+// Tur bilgileri yalnızca acentenin verdiği bilgiden (afiş, program) girilir;
+// bilinmeyen alan (fiyat, kalkış noktası, saat) boş bırakılır, uydurulmaz.
 
 export const TOURS_DRAFT = true;
 
@@ -24,86 +26,104 @@ export function isToursLive(): boolean {
 export interface TourDate {
   start: string; // YYYY-MM-DD (kalkış günü)
   end: string; // YYYY-MM-DD (dönüş günü)
+  label?: string; // ör. "1 gece 2 gün"
   priceTL?: number; // kişi başı; bilinmiyorsa boş bırak, sayfada "WhatsApp'tan sorun" yazar
-  note?: string; // ör. "Son 10 koltuk", "Yılbaşı dönemi"
+  note?: string; // ör. "Son 10 koltuk"
 }
 
 export interface TourDay {
-  title: string; // ör. "1. gün: Göreme ve Uçhisar"
+  title: string; // ör. "1. gün: Göreme ve Uçhisar" ya da paket adı
   items: string[];
+}
+
+export interface TourHotel {
+  name: string;
+  note?: string; // ör. "Alkolsüz her şey dahil"
 }
 
 export interface Tour {
   slug: string; // URL: /tr/turlar/{slug}
-  code: string; // WhatsApp mesajındaki kısa kod, ör. "KAP"
-  name: string; // sayfa H1'i, ör. "İstanbul Çıkışlı Kapadokya Turu"
-  destination: string; // ör. "Kapadokya"
-  guide?: { regionSlug: string; citySlug: string }; // sitedeki gezi rehberine bağlantı
-  duration: string; // ör. "2 gece 3 gün (otobüsle, 1 gece otel)"
-  transport: string; // ör. "Otobüs"
+  code: string; // WhatsApp mesajındaki kısa kod, ör. "ULU"
+  name: string; // sayfa H1'i
+  destination: string;
+  guide?: { regionSlug: string; citySlug: string; label?: string }; // sitedeki gezi rehberine bağlantı
+  duration: string;
+  transport: string;
   summary: string; // liste kartı ve meta açıklaması için 1-2 cümle
-  intro: string; // sayfa giriş paragrafı
-  departurePoints: string[];
+  intro: string;
+  departurePoints: string[]; // bilinmiyorsa boş: sayfada "WhatsApp'tan sorun" yazar
   program: TourDay[];
+  hotels?: TourHotel[];
   included: string[];
   excluded: string[];
   dates: TourDate[];
   faq?: { q: string; a: string }[];
 }
 
-// ÖRNEK VERİ: yapı denemesi içindir, tarih ve programlar gerçek bir tura ait değildir.
 const tours: Tour[] = [
-  {
-    slug: "istanbul-cikisli-kapadokya-turu",
-    code: "KAP",
-    name: "İstanbul Çıkışlı Kapadokya Turu",
-    destination: "Kapadokya",
-    guide: { regionSlug: "ic-anadolu", citySlug: "kapadokya" },
-    duration: "2 gece 3 gün (1 gece yolda, 1 gece otelde)",
-    transport: "Otobüs",
-    summary: "Göreme, Uçhisar, Paşabağları ve yeraltı şehrini kapsayan, otobüsle hafta sonu Kapadokya turu.",
-    intro:
-      "Cuma akşamı İstanbul'dan otobüsle yola çıkılır, cumartesi sabahı Kapadokya'ya varılır. İki gün boyunca vadiler, peri bacaları ve yeraltı şehri gezilir, pazar gecesi İstanbul'a dönülür. Balon turu isteğe bağlıdır ve fiyata dahil değildir.",
-    departurePoints: ["Kadıköy", "Ataşehir", "Mecidiyeköy", "Bakırköy"],
-    program: [
-      { title: "0. gün: İstanbul'dan hareket", items: ["Akşam saatlerinde belirtilen noktalardan hareket", "Gece boyunca yolculuk"] },
-      {
-        title: "1. gün: Göreme ve Uçhisar",
-        items: ["Kahvaltı molası", "Göreme Açık Hava Müzesi", "Uçhisar Kalesi manzara noktası", "Paşabağları ve Devrent Vadisi", "Otele yerleşme"],
-      },
-      {
-        title: "2. gün: Yeraltı şehri ve dönüş",
-        items: ["Otelde kahvaltı", "Kaymaklı veya Derinkuyu Yeraltı Şehri", "Avanos'ta çömlek atölyesi", "Akşamüstü İstanbul'a hareket"],
-      },
-    ],
-    included: ["Otobüsle ulaşım", "1 gece otel konaklaması ve kahvaltı", "Profesyonel rehberlik", "Seyahat sigortası"],
-    excluded: ["Müze ve ören yeri girişleri", "Balon turu", "Öğle ve akşam yemekleri", "Kişisel harcamalar"],
-    dates: [
-      { start: "2026-12-18", end: "2026-12-20" },
-      { start: "2027-01-08", end: "2027-01-10" },
-    ],
-  },
+  // Kaynak: acentenin Aralık 2026 Uludağ afişleri (kullanıcı 2026-12-02'de iletti).
   {
     slug: "istanbul-cikisli-uludag-turu",
     code: "ULU",
     name: "İstanbul Çıkışlı Uludağ Turu",
     destination: "Uludağ",
-    guide: { regionSlug: "marmara", citySlug: "bursa" },
-    duration: "Günübirlik",
-    transport: "Otobüs",
-    summary: "Sabah İstanbul'dan çıkıp akşam dönülen, kayak ve kar keyfi için günübirlik Uludağ turu.",
+    guide: { regionSlug: "marmara", citySlug: "bursa", label: "Bursa ve Uludağ" },
+    duration: "1 gece 2 gün veya 2 gece 3 gün",
+    transport: "Otobüs (gidiş-dönüş)",
+    summary:
+      "Kar, kayak ve eğlence bir arada: konaklamalı Uludağ turu. 1 gece 2 gün ya da Cumalıkızık, Trilye, Gölyazı ve Ulubat Gölü'nü de kapsayan 2 gece 3 gün paket.",
     intro:
-      "Sabah erken saatte İstanbul'dan hareket edilir, öğleye doğru Uludağ'a varılır. Gün kayak, kızak veya kar yürüyüşüyle geçer, akşam İstanbul'a dönülür. Kayak ekipmanı ve ders isteğe bağlıdır.",
-    departurePoints: ["Kadıköy", "Mecidiyeköy"],
+      "İstanbul'dan gidiş-dönüş ulaşımlı, otel konaklamalı Uludağ turu. İki paket var: 1 gece 2 gün pakette Uludağ'da kar, kayak, club etkinliği ve macera parkı; 2 gece 3 gün pakette bunlara ek olarak Bursa çevresindeki Cumalıkızık, Trilye, Gölyazı ve Ulubat Gölü gezileri de dahil. Konaklama, seçilen pakete ve otele göre değişir.",
+    departurePoints: [],
     program: [
       {
-        title: "Gün içinde",
-        items: ["Sabah erken hareket, yolda kahvaltı molası", "Uludağ'a varış, serbest zaman", "Akşamüstü dönüş yolculuğu"],
+        title: "1 gece 2 gün paket (19-20 Aralık)",
+        items: [
+          "İstanbul'dan gidiş, araç içi kahvaltı paketi",
+          "Uludağ'da kar ve kayak, macera parkı girişi",
+          "Club etkinliği ve eğlence",
+          "1 gece otel konaklaması, akşam yemeği ve açık büfe kahvaltı",
+          "İstanbul'a dönüş",
+        ],
+      },
+      {
+        title: "2 gece 3 gün paket (18-20 Aralık)",
+        items: [
+          "1 gece 2 gün paketteki Uludağ programı",
+          "Cumalıkızık",
+          "Trilye",
+          "Gölyazı",
+          "Ulubat Gölü",
+        ],
       },
     ],
-    included: ["Otobüsle ulaşım", "Rehber eşliği", "Seyahat sigortası"],
-    excluded: ["Kayak ekipmanı ve ders", "Teleferik", "Yemekler"],
-    dates: [{ start: "2026-12-19", end: "2026-12-19" }],
+    hotels: [
+      { name: "Ramada by Wyndham Uludağ" },
+      { name: "Bungalow", note: "5 yıldız" },
+      { name: "Fahri Otel", note: "Alkolsüz her şey dahil" },
+      { name: "Karinna Otel", note: "Alkollü her şey dahil" },
+      { name: "Holiday Inn City Centre" },
+      { name: "Anemon Gönülferah" },
+      { name: "Vel More Otel" },
+    ],
+    included: [
+      "Gidiş-dönüş ulaşım",
+      "Club etkinliği",
+      "1 gece konaklama",
+      "1 sabah kahvaltısı (açık büfe)",
+      "1 akşam yemeği (set menü ve açık büfe)",
+      "Macera parkı giriş alanı",
+      "Araç içi kahvaltı paketi",
+      "Rehberlik hizmeti",
+      "Seyahat sigortası",
+      "Milli park giriş ücreti",
+      "2 gece paketinde: Cumalıkızık, Trilye, Gölyazı ve Ulubat Gölü gezileri",
+    ],
+    excluded: ["İlk gün öğle yemeği", "Son gün öğle yemeği", "Kişisel harcamalar"],
+    dates: [
+      { start: "2026-12-18", end: "2026-12-20", label: "2 gece 3 gün" },
+      { start: "2026-12-19", end: "2026-12-20", label: "1 gece 2 gün" },
+    ],
   },
 ];
 
@@ -134,7 +154,7 @@ export function formatTourDate(d: TourDate): string {
 }
 
 export function whatsappHref(tour: Tour, date?: TourDate): string {
-  const when = date ? ` (${formatTourDate(date)})` : "";
+  const when = date ? ` (${formatTourDate(date)}${date.label ? `, ${date.label}` : ""})` : "";
   const text = `Merhaba, Yol Defteri'nde gördüğüm "${tour.name}"${when} hakkında bilgi almak istiyorum. [YD-${tour.code}]`;
   return `https://wa.me/${TOUR_OPERATOR.whatsapp}?text=${encodeURIComponent(text)}`;
 }

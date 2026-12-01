@@ -1,6 +1,6 @@
 import Link from "@/components/PlainLink";
 import { notFound } from "next/navigation";
-import { Bus, Check, Clock, MapPin, X } from "lucide-react";
+import { Bus, Check, Clock, Hotel, MapPin, X } from "lucide-react";
 import { Locale, SITE_URL, buildAlternates, buildPageSocialMeta } from "@/lib/i18n";
 import { getAllTours, getTour, isToursLive, formatTourDate, whatsappHref, TOUR_OPERATOR } from "@/lib/data/tours";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -18,7 +18,7 @@ export async function generateMetadata(props: { params: Promise<{ tour: string; 
   const tour = getTour(params.tour);
   if (!tour) return { title: "Sayfa bulunamadı" };
   const title = `${tour.name}: Program, Tarihler ve Fiyat`;
-  const description = `${tour.summary} ${tour.duration}, kalkış: ${tour.departurePoints.join(", ")}. Bilgi ve kayıt WhatsApp'tan.`;
+  const description = `${tour.summary} Bilgi ve kayıt WhatsApp'tan.`;
   const path = `/turlar/${tour.slug}`;
   return {
     title: { absolute: title.length <= 60 ? title : `${tour.name}: Program ve Tarihler` },
@@ -43,7 +43,9 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
   const faq = [
     {
       q: `${tour.name} nereden kalkıyor?`,
-      a: `Kalkış noktaları: ${tour.departurePoints.join(", ")}. Kesin saat ve buluşma yeri kayıt sırasında acente tarafından bildirilir.`,
+      a: tour.departurePoints.length
+        ? `Kalkış noktaları: ${tour.departurePoints.join(", ")}. Kesin saat ve buluşma yeri kayıt sırasında acente tarafından bildirilir.`
+        : "Tur İstanbul'dan kalkar. Kalkış noktası, saat ve buluşma yeri kayıt sırasında acente tarafından bildirilir.",
     },
     { q: `${tour.destination} turu kaç gün sürüyor?`, a: `${tour.duration}. Ulaşım: ${tour.transport.toLowerCase()}.` },
     { q: "Fiyata neler dahil?", a: `Dahil: ${tour.included.join(", ")}. Dahil değil: ${tour.excluded.join(", ")}.` },
@@ -91,7 +93,7 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
       <p className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-ink/70">
         <span className="flex items-center gap-1"><Clock size={14} className="text-kiremit" />{tour.duration}</span>
         <span className="flex items-center gap-1"><Bus size={14} className="text-kiremit" />{tour.transport}</span>
-        <span className="flex items-center gap-1"><MapPin size={14} className="text-kiremit" />Kalkış: {tour.departurePoints.join(", ")}</span>
+        <span className="flex items-center gap-1"><MapPin size={14} className="text-kiremit" />Kalkış: {tour.departurePoints.length ? tour.departurePoints.join(", ") : "İstanbul"}</span>
       </p>
       <p className="mb-6 max-w-3xl text-base leading-relaxed text-ink/75">{tour.intro}</p>
       <TourWhatsAppButton href={whatsappHref(tour)} tourCode={tour.code} label="WhatsApp'tan bilgi al" enabled={live} />
@@ -102,7 +104,10 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
           {tour.dates.map((d) => (
             <li key={d.start} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
-                <p className="font-bold text-ink">{formatTourDate(d)}</p>
+                <p className="font-bold text-ink">
+                  {formatTourDate(d)}
+                  {d.label && <span className="font-semibold text-ink/70"> · {d.label}</span>}
+                </p>
                 <p className="text-sm text-ink/70">
                   {d.priceTL ? `Kişi başı ${tl(d.priceTL)}` : "Fiyat için WhatsApp'tan sorun"}
                   {d.note ? ` · ${d.note}` : ""}
@@ -115,7 +120,7 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
       </section>
 
       <section className="mt-10">
-        <h2 className="mb-4 font-display text-2xl italic text-ink">Tur programı</h2>
+        <h2 className="mb-4 font-display text-2xl italic text-ink">Paketler ve program</h2>
         <ol className="space-y-4">
           {tour.program.map((d) => (
             <li key={d.title} className="rounded-xl border border-ink/10 bg-paper p-4">
@@ -129,6 +134,22 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
           ))}
         </ol>
       </section>
+
+      {tour.hotels && tour.hotels.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-2 font-display text-2xl italic text-ink">Konaklama seçenekleri</h2>
+          <p className="mb-4 text-sm text-ink/65">Otel seçimi ve fiyat farkı pakete göre değişir; uygunluğu WhatsApp&apos;tan sorabilirsiniz.</p>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {tour.hotels.map((h) => (
+              <li key={h.name} className="flex items-center gap-2 rounded-xl border border-ink/10 bg-paper p-3 text-sm">
+                <Hotel size={16} className="shrink-0 text-kiremit" />
+                <span className="font-bold text-ink">{h.name}</span>
+                {h.note && <span className="text-ink/65">· {h.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="mt-10 grid gap-6 sm:grid-cols-2">
         <div>
@@ -153,7 +174,7 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
         <p className="mt-10 text-sm text-ink/70">
           Gitmeden önce:{" "}
           <Link href={`/${locale}/bolgeler/${tour.guide.regionSlug}/${tour.guide.citySlug}`} className="font-bold text-kiremit hover:underline">
-            {tour.destination} gezi rehberi →
+            {tour.guide.label ?? tour.destination} gezi rehberi →
           </Link>
         </p>
       )}
