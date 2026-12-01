@@ -44,8 +44,8 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
     {
       q: `${tour.name} nereden kalkıyor?`,
       a: tour.departurePoints.length
-        ? `Kalkış noktaları: ${tour.departurePoints.join(", ")}. Kesin saat ve buluşma yeri kayıt sırasında acente tarafından bildirilir.`
-        : "Tur İstanbul'dan kalkar. Kalkış noktası, saat ve buluşma yeri kayıt sırasında acente tarafından bildirilir.",
+        ? `Kalkış noktaları: ${tour.departurePoints.join(", ")}. Kesin saat ve buluşma yeri kayıt sırasında size bildirilir.`
+        : "Tur İstanbul'dan kalkar. Kalkış noktası, saat ve buluşma yeri kayıt sırasında size bildirilir.",
     },
     { q: `${tour.destination} turu kaç gün sürüyor?`, a: `${tour.duration}. Ulaşım: ${tour.transport.toLowerCase()}.` },
     { q: "Fiyata neler dahil?", a: `Dahil: ${tour.included.join(", ")}. Dahil değil: ${tour.excluded.join(", ")}.` },
