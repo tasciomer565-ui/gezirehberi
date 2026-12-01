@@ -1,6 +1,7 @@
 import districtDistancesRaw from "./districtDistances.json";
 import { RegionSlug } from "@/lib/types";
 import { istanbulDistricts } from "./districtGuides/istanbul";
+import { buyuksehirDistricts } from "./districtGuides/buyuksehirler";
 
 export interface District {
   slug: string;
@@ -221,6 +222,7 @@ export const popularDistricts: District[] = [
     location: { lat: 40.6190, lng: 40.2917 }
   },
   ...istanbulDistricts,
+  ...buyuksehirDistricts,
 ];
 
 export function getDistrict(citySlug: string, districtSlug: string): District | undefined {

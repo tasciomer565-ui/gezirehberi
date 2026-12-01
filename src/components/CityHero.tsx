@@ -93,9 +93,11 @@ export default function CityHero({ city, locale = "tr" }: CityHeroProps) {
           variants={itemVariants}
           className="font-display text-4xl italic leading-tight text-paper sm:text-6xl drop-shadow-md"
         >
-          {translateDataText(city.name, locale as Locale)}
+          {translateDataText(city.name, locale as Locale)}{" "}
           {/* H1 önceden sadece şehir adıydı — "X gezilecek yerler" arama
-              kalıbını başlık hiyerarşisinde de karşılamak için alt satır. */}
+              kalıbını başlık hiyerarşisinde de karşılamak için alt satır.
+              Boşluk: span block olduğu için görünmez ama metin olarak H1
+              "KonakGezilecek" diye bitişik okunuyordu (2026-12-01 denetimi). */}
           <span className="mt-2 block font-sans text-base not-italic font-bold tracking-wide text-paper/85 sm:text-xl">
             {getDictionary(locale as Locale).city.h1Subtitle}
           </span>
