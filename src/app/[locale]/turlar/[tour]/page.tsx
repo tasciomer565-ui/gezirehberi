@@ -4,7 +4,7 @@ import { Bus, Check, Clock, Hotel, MapPin, X } from "lucide-react";
 import { Locale, SITE_URL, buildAlternates, buildPageSocialMeta } from "@/lib/i18n";
 import { getAllTours, getTour, isToursLive, formatTourDate, whatsappHref, TOUR_OPERATOR } from "@/lib/data/tours";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { TourWhatsAppButton, TourDateRows } from "@/components/TourWhatsApp";
+import { TourWhatsAppButton, TourDateRows, TourRefCapture } from "@/components/TourWhatsApp";
 import { jsonLd } from "@/lib/jsonLd";
 import { TourDraftNotice, TourOperatorNote } from "../TourNotes";
 
@@ -87,6 +87,7 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
           { label: tour.destination },
         ]}
       />
+      <TourRefCapture />
       {!live && <TourDraftNotice />}
 
       <h1 className="mb-3 font-display text-3xl italic text-ink sm:text-4xl">{tour.name}</h1>

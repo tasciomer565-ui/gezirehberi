@@ -45,3 +45,6 @@ next-env.d.ts
 # Cloudflare (wrangler) yerel dosyalari
 .wrangler/
 .dev.vars
+
+# Okul afişleri (scripts/afis-uret.mjs çıktısı)
+/afisler/

@@ -1,11 +1,41 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-
-const noopSubscribe = () => () => {};
+import { useEffect, useSyncExternalStore } from "react";
 import { MessageCircle } from "lucide-react";
 
+const noopSubscribe = () => () => {};
+
 type Gtag = (...args: unknown[]) => void;
+
+// Okul paylaşım kodu (?ref=itu). Tur sayfalarına girişte 30 gün saklanır,
+// böylece öğrenci sayfasından tur sayfasına geçince de korunur.
+const REF_KEY = "yd_tur_ref";
+const REF_RE = /^[a-z0-9-]{2,20}$/;
+const REF_TTL = 30 * 24 * 60 * 60 * 1000;
+
+function readRef(): string | null {
+  try {
+    const fromUrl = new URLSearchParams(window.location.search).get("ref")?.toLowerCase();
+    if (fromUrl && REF_RE.test(fromUrl)) return fromUrl;
+    const saved = JSON.parse(window.localStorage.getItem(REF_KEY) ?? "null") as { ref: string; at: number } | null;
+    if (saved && REF_RE.test(saved.ref) && Date.now() - saved.at < REF_TTL) return saved.ref;
+  } catch {
+    // depolama kapalı olabilir
+  }
+  return null;
+}
+
+export function TourRefCapture() {
+  useEffect(() => {
+    try {
+      const ref = new URLSearchParams(window.location.search).get("ref")?.toLowerCase();
+      if (ref && REF_RE.test(ref)) window.localStorage.setItem(REF_KEY, JSON.stringify({ ref, at: Date.now() }));
+    } catch {
+      // depolama kapalı olabilir
+    }
+  }, []);
+  return null;
+}
 
 // WhatsApp yönlendirme butonu. Tıklama GA4'e "whatsapp_tur" olayı olarak
 // gider (çerez onayı yoksa gtag yüklenmez, olay da gönderilmez).
@@ -38,9 +68,17 @@ export function TourWhatsAppButton({
       href={href}
       target="_blank"
       rel="nofollow noopener"
-      onClick={() => {
+      onClick={(e) => {
+        // Okul kodu varsa mesajdaki [YD-ULU] etiketi [YD-ULU-itu] olur.
+        const ref = readRef();
+        if (ref) {
+          e.currentTarget.href = href.replace(
+            encodeURIComponent(`[YD-${tourCode}]`),
+            encodeURIComponent(`[YD-${tourCode}-${ref}]`)
+          );
+        }
         const g = (window as unknown as { gtag?: Gtag }).gtag;
-        g?.("event", "whatsapp_tur", { tour: tourCode });
+        g?.("event", "whatsapp_tur", { tour: tourCode, ref: ref ?? "" });
       }}
       className={`${cls} bg-[#1f9d55] text-white transition-opacity hover:opacity-90`}
     >

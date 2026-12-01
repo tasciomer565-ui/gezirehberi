@@ -115,6 +115,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // İstanbul çıkışlı turlar: yalnızca taslak değilken (bkz. tours.ts YAYIN KURALI).
     if (isToursLive()) {
       sitemapRoutes.push(route(`${siteUrl}/${locale}/turlar`, "weekly", 0.6, "src/lib/data/tours.ts"));
+      sitemapRoutes.push(route(`${siteUrl}/${locale}/turlar/universite-ogrencileri`, "weekly", 0.6, ["src/lib/data/tours.ts", "src/lib/data/universities.ts"]));
       getAllTours().forEach((t) => {
         sitemapRoutes.push(route(`${siteUrl}/${locale}/turlar/${t.slug}`, "weekly", 0.6, "src/lib/data/tours.ts"));
       });

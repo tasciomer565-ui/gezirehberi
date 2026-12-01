@@ -4,6 +4,7 @@ import { Bus, CalendarDays, Clock } from "lucide-react";
 import { Locale, buildAlternates, buildPageSocialMeta } from "@/lib/i18n";
 import { getAllTours, isToursLive, formatTourDate, TOUR_OPERATOR } from "@/lib/data/tours";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { TourRefCapture } from "@/components/TourWhatsApp";
 import { TourDraftNotice, TourOperatorNote } from "./TourNotes";
 
 const TITLE = "İstanbul Çıkışlı Turlar: Tarihler ve Programlar";
@@ -32,6 +33,7 @@ export default async function ToursHubPage(props: { params: Promise<{ locale: st
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
       <Breadcrumbs withSchema items={[{ label: "Ana Sayfa", href: `/${locale}` }, { label: "Turlar" }]} />
+      <TourRefCapture />
       {!live && <TourDraftNotice />}
       <h1 className="mb-4 font-display text-3xl italic text-ink sm:text-4xl">İstanbul Çıkışlı Turlar</h1>
       <p className="mb-8 max-w-3xl text-base leading-relaxed text-ink/75">
@@ -66,6 +68,13 @@ export default async function ToursHubPage(props: { params: Promise<{ locale: st
           </li>
         ))}
       </ul>
+
+      <p className="mt-8 text-sm text-ink/75">
+        Üniversite öğrencisi misiniz?{" "}
+        <Link href={`/${locale}/turlar/universite-ogrencileri`} className="font-bold text-kiremit hover:underline">
+          İstanbul üniversiteleri için tur bilgisi →
+        </Link>
+      </p>
 
       <TourOperatorNote name={TOUR_OPERATOR.name} tursabNo={TOUR_OPERATOR.tursabNo} organizer={TOUR_OPERATOR.organizer} />
     </div>
