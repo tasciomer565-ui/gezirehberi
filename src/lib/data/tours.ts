@@ -14,8 +14,10 @@
 export const TOURS_DRAFT = true;
 
 export const TOUR_OPERATOR = {
-  name: "", // acentenin ticari unvanı, ör. "X Turizm Seyahat Acentası"
-  tursabNo: "", // TÜRSAB belge numarası
+  // TÜRSAB üye acenta aramasında 18523 sorgusuyla doğrulandı (2026-12-02):
+  // Çayırova/Kocaeli, doğrulanmış web sitesi gezengozlerturizm.com.
+  name: "Gezen Gözler Turizm Seyahat Acentası", // acentenin ticari unvanı
+  tursabNo: "A-18523", // TÜRSAB belge numarası
   whatsapp: "", // ülke koduyla, boşluksuz: "905XXXXXXXXX"
 };
 
