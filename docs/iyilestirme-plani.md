@@ -127,3 +127,8 @@ Durum: `[ ]` bekliyor, `[x]` yapıldı (tarih ve commit ile).
   şehir mesafe tabloları %0,72, günübirlik %2,26, "X'e yakın iller" sorguları %4,5 (18 Kas başlık
   değişikliği tutuyor). İlçe sayfaları henüz ilk 1000 sayfada yok (yeni). SEO denetimi
   (claude-seo, 25 Kas) kullanım limitine takıldı; yalnız findings/schema.md tamamlandı.
+- 2026-12-01: **Çapraz iç bağlantılar** (kullanıcı onayıyla): şehir mesafe tablosu sayfalarına
+  "X'e yakın yerler: günübirlik rotalar →" (günübirlik sayfası olan şehirlerde), ilçe sayfalarına
+  bağlı şehrin günübirlik + mesafe tablosu bağlantıları. Başlık/açıklama değişmedi, rota (A/B)
+  sayfalarına dokunulmadı. Ölçüm: ~2 hafta sonra günübirlik ve mesafe tablosu sayfalarının GSC'de
+  görünen sayfa sayısı (önce: 24/78 ve 42/85) ve gösterimi.

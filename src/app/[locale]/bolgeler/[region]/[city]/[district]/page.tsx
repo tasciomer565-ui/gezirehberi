@@ -26,7 +26,9 @@ import { getDictionary, Locale, translateDataText, buildAlternates, buildRobots,
 import { getCityImage } from "@/lib/cityImages";
 import { jsonLd } from "@/lib/jsonLd";
 import { withLocative } from "@/lib/turkish";
-import { dative } from "@/lib/trSuffix";
+import { ablative, dative } from "@/lib/trSuffix";
+import { getDayTripSlugs } from "@/lib/data/dayTrips";
+import { getCityTableSlugs } from "@/lib/data/distances";
 
 export async function generateStaticParams() {
   const slugs = getAllDistrictSlugs();
@@ -147,6 +149,8 @@ export default async function DistrictDetailPage(props: {
   ].filter((s) => s.count > 0);
 
   const placePairs = getPlacePairsForPlace(district.slug);
+  const cityHasDayTrip = getDayTripSlugs().includes(city.slug);
+  const cityHasTable = getCityTableSlugs().includes(city.slug);
 
   // Schema definitions
   const breadcrumbSchema = {
@@ -333,6 +337,23 @@ export default async function DistrictDetailPage(props: {
                     ? `${city.name} merkezden ${district.name} ${isIsland ? "karayolu ve feribotla" : "karayoluyla"} yaklaşık ${districtDistance.distanceKm} km (${districtDistance.distanceKm} kilometre); yolculuk ${isIsland ? "feribot geçişi dahil " : "arabayla "}yaklaşık ${formatDuration(districtDistance.durationMin, locale)} sürüyor.`
                     : `About ${districtDistance.distanceKm} km by road from the city centre, roughly ${formatDuration(districtDistance.durationMin, locale)} by car.`}
                 </p>
+              </div>
+            )}
+
+            {/* 2026-12-01: ilçeden bağlı şehrin günübirlik ve mesafe tablosu
+                sayfalarına (en yüksek TO'lu iki sayfa türü) bağlantı. */}
+            {locale === "tr" && (cityHasDayTrip || cityHasTable) && (
+              <div className="mt-6 flex flex-col gap-2 text-sm">
+                {cityHasDayTrip && (
+                  <Link href={`/${locale}/gunubirlik/${city.slug}`} className="font-bold text-kiremit hover:underline">
+                    {`${dative(city.name)} yakın yerler: günübirlik rotalar →`}
+                  </Link>
+                )}
+                {cityHasTable && (
+                  <Link href={`/${locale}/mesafe/sehir/${city.slug}`} className="font-bold text-kiremit hover:underline">
+                    {`${ablative(city.name)} illere mesafe tablosu (km ve süre) →`}
+                  </Link>
+                )}
               </div>
             )}
           </div>

@@ -5,6 +5,7 @@ import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDat
 import { allCities } from "@/lib/data/cities";
 import { getDistanceLinksForCity, getCityTableSlugs, CITY_TABLE_MIN_ROWS, formatDuration } from "@/lib/data/distances";
 import { ablative, dative } from "@/lib/trSuffix";
+import { getDayTripSlugs } from "@/lib/data/dayTrips";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import AdSlot from "@/components/AdSlot";
 import { jsonLd } from "@/lib/jsonLd";
@@ -74,6 +75,7 @@ export default async function CityDistanceTablePage(props: { params: Promise<{ c
   const nearest = rows[0];
   const farthest = rows[rows.length - 1];
   const withinThreeHours = rows.filter((r) => r.durationMin <= 180);
+  const hasDayTrip = getDayTripSlugs().includes(city.slug);
 
   const faqItems = isTr
     ? [
@@ -123,6 +125,15 @@ export default async function CityDistanceTablePage(props: { params: Promise<{ c
           ? `${from} ${rows.length} şehre karayolu mesafesi (kilometre) ve ortalama sürüş süresi, yakından uzağa sıralı. Satıra tıklayarak güzergahı, yol üstü durakları ve yakıt hesabını görebilirsin.`
           : `Road distance and average driving time from ${name} to ${rows.length} cities, nearest first.`}
       </p>
+      {/* 2026-12-01: en yüksek TO'lu iki sayfa türü (mesafe tablosu %0,72,
+          günübirlik %2,26) birbirine bağlı değildi. */}
+      {isTr && hasDayTrip && (
+        <p className="-mt-4 mb-8 text-sm">
+          <Link href={`/${locale}/gunubirlik/${city.slug}`} className="font-bold text-kiremit hover:underline">
+            {`${dative(city.name)} yakın yerler: günübirlik gidilecek rotalar →`}
+          </Link>
+        </p>
+      )}
 
       <div className="mb-10 grid grid-cols-3 gap-2 sm:gap-3">
         <div className="rounded-lg border border-ink/10 bg-paper p-3 shadow-sm sm:p-4">
