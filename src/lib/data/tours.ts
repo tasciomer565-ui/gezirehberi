@@ -11,7 +11,7 @@
 // Tur bilgileri yalnızca acentenin verdiği bilgiden (afiş, program) girilir;
 // bilinmeyen alan (fiyat, kalkış noktası, saat) boş bırakılır, uydurulmaz.
 
-export const TOURS_DRAFT = true;
+export const TOURS_DRAFT = false;
 
 // Model (kullanıcı 2026-12-02): organizasyonu UniApp yapar, satış ve fatura
 // TÜRSAB belgeli acente üzerinden kesilir, para Yol Defteri'ne gelmez; Yol
@@ -23,7 +23,7 @@ export const TOUR_OPERATOR = {
   // Çayırova/Kocaeli, doğrulanmış web sitesi gezengozlerturizm.com.
   name: "Gezen Gözler Turizm Seyahat Acentası", // acentenin ticari unvanı
   tursabNo: "A-18523", // TÜRSAB belge numarası
-  whatsapp: "", // ülke koduyla, boşluksuz: "905XXXXXXXXX"
+  whatsapp: "905551663380", // ülke koduyla, boşluksuz
 };
 
 export function isToursLive(): boolean {
