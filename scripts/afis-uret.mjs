@@ -19,10 +19,10 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 
 // --- Veri (TS dosyalarından basit ayrıştırma) ---
 const uniSrc = read("src/lib/data/universities.ts");
-const unis = [...uniSrc.matchAll(/\{\s*ref:\s*"([^"]+)",\s*name:\s*"([^"]+)"[^}]*?(?:departure:\s*"([^"]+)")?[^}]*\}/g)].map((m) => ({
+const unis = [...uniSrc.matchAll(/\{\s*ref:\s*"([^"]+)",\s*name:\s*"([^"]+)"([^}]*)\}/g)].map((m) => ({
   ref: m[1],
   name: m[2],
-  departure: m[3],
+  departure: (m[3].match(/departure:\s*"([^"]+)"/) || [])[1],
 }));
 const toursSrc = read("src/lib/data/tours.ts");
 const pick = (key) => (toursSrc.match(new RegExp(`${key}:\\s*"([^"]*)"`)) || [])[1] || "";
@@ -36,7 +36,8 @@ const TOUR = {
     { d: "18-20 ARALIK", p: "2 GECE 3 GÜN" },
     { d: "19-20 ARALIK", p: "1 GECE 2 GÜN" },
   ],
-  hotels: "Ramada · Karinna · Fahri · Vel More · Anemon · Holiday Inn · Bungalow",
+  hotels: "Ramada · Karinna · Fahri · Velmore · Anemon · Holiday Inn · Nefes Bungalov",
+  allStops: "Beylikdüzü 04:00 · Avcılar · İncirli · Mecidiyeköy · Kadıköy · Kartal · Gebze",
 };
 
 const F = "Segoe UI, Arial, sans-serif";
@@ -239,8 +240,10 @@ async function poster(uni) {
   <rect x="40" y="800" width="1000" height="170" rx="30" fill="#ffffff" opacity="0.9" filter="url(#soft)"/>
   ${featSvg}
 
-  <text x="540" y="1010" text-anchor="middle" font-family="${F}" font-weight="700" font-size="22" fill="#0b2a5b">${esc(`Konaklama: ${TOUR.hotels}`)}</text>
-  <text x="540" y="1040" text-anchor="middle" font-family="${F}" font-weight="600" font-size="21" fill="#26446f">2 gecelik pakette Cumalıkızık, Trilye, Gölyazı ve Ulubat Gölü dahil</text>
+  <text x="540" y="1010" text-anchor="middle" font-family="${F}" font-weight="800" font-size="24" fill="#b8321f">${esc(
+    uni?.departure ? `Okuluna en yakın kalkış: ${uni.departure}` : `Kalkış: ${TOUR.allStops}`
+  )}</text>
+  <text x="540" y="1040" text-anchor="middle" font-family="${F}" font-weight="600" font-size="21" fill="#26446f">${esc(`Konaklama: ${TOUR.hotels}`)}</text>
 
   <rect x="40" y="1056" width="1000" height="228" rx="32" fill="#0b2a5b" filter="url(#soft)"/>
   <rect x="70" y="1064" width="212" height="212" rx="18" fill="#ffffff"/>
