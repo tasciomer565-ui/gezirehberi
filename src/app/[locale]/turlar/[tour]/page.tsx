@@ -51,7 +51,7 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
     { q: "Fiyata neler dahil?", a: `Dahil: ${tour.included.join(", ")}. Dahil değil: ${tour.excluded.join(", ")}.` },
     {
       q: "Nasıl kayıt olunur?",
-      a: "Sayfadaki WhatsApp butonuyla turu düzenleyen acenteye yazarsınız; kontenjan, ödeme ve sözleşme bilgisi size oradan iletilir. Yol Defteri ödeme almaz.",
+      a: "Sayfadaki WhatsApp butonuyla tur organizatörüne yazarsınız; kontenjan, ödeme ve sözleşme bilgisi size oradan iletilir. Yol Defteri ödeme almaz.",
     },
     ...(tour.faq ?? []),
   ];
@@ -205,7 +205,7 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
         </section>
       )}
 
-      <TourOperatorNote name={TOUR_OPERATOR.name} tursabNo={TOUR_OPERATOR.tursabNo} />
+      <TourOperatorNote name={TOUR_OPERATOR.name} tursabNo={TOUR_OPERATOR.tursabNo} organizer={TOUR_OPERATOR.organizer} />
     </div>
   );
 }

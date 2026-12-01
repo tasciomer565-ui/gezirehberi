@@ -8,18 +8,24 @@ export function TourDraftNotice() {
   );
 }
 
-export function TourOperatorNote({ name, tursabNo }: { name: string; tursabNo: string }) {
+export function TourOperatorNote({ name, tursabNo, organizer }: { name: string; tursabNo: string; organizer?: string }) {
   return (
     <section className="mt-10 rounded-xl border border-ink/10 bg-paper p-5 text-xs leading-relaxed text-ink/65">
+      {organizer && (
+        <p className="mb-2">
+          <span className="font-bold text-ink/80">Organizasyon: </span>
+          {organizer}
+        </p>
+      )}
       <p>
-        <span className="font-bold text-ink/80">Turu düzenleyen: </span>
+        <span className="font-bold text-ink/80">Seyahat acentası: </span>
         {name || "[acente unvanı]"}, TÜRSAB belge no: {tursabNo || "[belge no]"}. Belge numarasını tursab.org.tr üzerinden
         doğrulayabilirsiniz.
       </p>
       <p className="mt-2">
-        Yol Defteri bir seyahat acentesi değildir; tur satışı yapmaz ve ödeme almaz. WhatsApp butonu sizi doğrudan acenteye yönlendirir.
-        Fiyat, kontenjan, sözleşme, iptal ve iade koşulları acente tarafından belirlenir ve kayıt sırasında size iletilir. Yol Defteri bu
-        yönlendirmeden komisyon alabilir.
+        Yol Defteri bir seyahat acentesi değildir; tur satışı yapmaz ve ödeme almaz. WhatsApp butonu sizi doğrudan tur organizatörüne
+        yönlendirir. Fiyat, kontenjan, sözleşme, fatura, iptal ve iade koşulları organizatör ve acente tarafından belirlenir ve kayıt
+        sırasında size iletilir. Yol Defteri bu yönlendirmeden komisyon alabilir.
       </p>
     </section>
   );

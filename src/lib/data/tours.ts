@@ -13,7 +13,11 @@
 
 export const TOURS_DRAFT = true;
 
+// Model (kullanıcı 2026-12-02): organizasyonu UniApp yapar, satış ve fatura
+// TÜRSAB belgeli acente üzerinden kesilir, para Yol Defteri'ne gelmez; Yol
+// Defteri yalnızca yönlendirip komisyon alır. WhatsApp hattı organizatörün.
 export const TOUR_OPERATOR = {
+  organizer: "UniApp", // turu organize eden ekip (WhatsApp hattı bunlara ait)
   // TÜRSAB üye acenta aramasında 18523 sorgusuyla doğrulandı (2026-12-02):
   // Çayırova/Kocaeli, doğrulanmış web sitesi gezengozlerturizm.com.
   name: "Gezen Gözler Turizm Seyahat Acentası", // acentenin ticari unvanı

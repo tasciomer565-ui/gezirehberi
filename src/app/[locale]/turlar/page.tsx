@@ -36,7 +36,7 @@ export default async function ToursHubPage(props: { params: Promise<{ locale: st
       <h1 className="mb-4 font-display text-3xl italic text-ink sm:text-4xl">İstanbul Çıkışlı Turlar</h1>
       <p className="mb-8 max-w-3xl text-base leading-relaxed text-ink/75">
         İstanbul&apos;dan kalkan rehberli turların programlarını, kalkış noktalarını ve yaklaşan tarihlerini burada bulabilirsiniz. Sitede ödeme
-        alınmaz; turu seçtikten sonra WhatsApp&apos;tan doğrudan düzenleyen acenteye yazarak bilgi alır ve kaydınızı yaptırırsınız.
+        alınmaz; turu seçtikten sonra WhatsApp&apos;tan doğrudan tur organizatörüne yazarak bilgi alır ve kaydınızı yaptırırsınız.
       </p>
 
       <ul className="grid gap-4 sm:grid-cols-2">
@@ -67,7 +67,7 @@ export default async function ToursHubPage(props: { params: Promise<{ locale: st
         ))}
       </ul>
 
-      <TourOperatorNote name={TOUR_OPERATOR.name} tursabNo={TOUR_OPERATOR.tursabNo} />
+      <TourOperatorNote name={TOUR_OPERATOR.name} tursabNo={TOUR_OPERATOR.tursabNo} organizer={TOUR_OPERATOR.organizer} />
     </div>
   );
 }
