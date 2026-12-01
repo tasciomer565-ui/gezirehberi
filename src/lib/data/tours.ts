@@ -78,12 +78,12 @@ const tours: Tour[] = [
     name: "İstanbul Çıkışlı Uludağ Turu",
     destination: "Uludağ",
     guide: { regionSlug: "marmara", citySlug: "bursa", label: "Bursa ve Uludağ" },
-    duration: "1 gece 2 gün veya 2 gece 3 gün",
+    duration: "1 gece 2 gün (isteğe bağlı +1 gece)",
     transport: "Otobüs (gidiş-dönüş)",
     summary:
-      "19-20 Aralık Uludağ Festivali: kar, club etkinliği ve macera parkında ateş başında müzik. 1 gece 2 gün ya da +3.999 TL farkla Cumalıkızık, Trilye ve Gölyazı'yı da kapsayan 2 gece 3 gün.",
+      "19-20 Aralık Uludağ Festivali: kar, club etkinliği ve macera parkında ateş başında müzik, 1 gece konaklamalı. İsteyen +3.999 TL ile 1 gece ekleyip Cumalıkızık, Trilye ve Gölyazı'yı da gezebilir.",
     intro:
-      "19-20 Aralık Uludağ Festivali için İstanbul'dan gidiş-dönüş ulaşımlı, otel konaklamalı tur. 1 gece 2 gün pakette Uludağ'da kar, club etkinliği, macera parkı ve ateş başında müzik eğlencesi var; yolculukta araç içi kahvaltı, eğlence ve sürpriz hediyeler. +3.999 TL farkla 2 gece 3 gün pakete geçenler Bursa çevresinde Cumalıkızık, Trilye, Gölyazı, Cin Aralığı ve Ulubat Gölü'nü de gezer. Araç sabah 04:00'te Beylikdüzü'nden yola çıkar, İstanbul'da Avcılar, İncirli, Mecidiyeköy, Kadıköy ve Kartal'dan yolcu alır.",
+      "19-20 Aralık Uludağ Festivali için İstanbul'dan gidiş-dönüş ulaşımlı, otel konaklamalı tur. Tur 1 gece 2 gündür: Uludağ'da kar, club etkinliği, macera parkı ve ateş başında müzik eğlencesi var; yolculukta araç içi kahvaltı, eğlence ve sürpriz hediyeler. Tur tarihleri sabittir; isteyen +3.999 TL ile 1 gece ekleyerek 2 gece 3 gün kalabilir ve Bursa çevresinde Cumalıkızık, Trilye, Gölyazı, Cin Aralığı ve Ulubat Gölü'nü de gezer. Araç sabah 04:00'te Beylikdüzü'nden yola çıkar, İstanbul'da Avcılar, İncirli, Mecidiyeköy, Kadıköy ve Kartal'dan yolcu alır.",
     departurePoints: ["Beylikdüzü", "Avcılar", "İncirli", "Mecidiyeköy", "Kadıköy", "Kartal", "Gebze"],
     departureTimes: [
       { time: "04:00", place: "Beylikdüzü, Migros önü" },
@@ -99,7 +99,7 @@ const tours: Tour[] = [
     ],
     program: [
       {
-        title: "1 gece 2 gün paket (19-20 Aralık)",
+        title: "Tur programı (19-20 Aralık, 1 gece 2 gün)",
         items: [
           "Sabah erken saatlerde kalkış, araç içi kahvaltı paketi, eğlence ve sürpriz hediyeler",
           "Uludağ'da kar keyfi ve macera parkı",
@@ -110,9 +110,9 @@ const tours: Tour[] = [
         ],
       },
       {
-        title: "2 gece 3 gün paket (+3.999 TL fark)",
+        title: "Ekstra gece eklenirse (+3.999 TL, 2 gece 3 gün)",
         items: [
-          "1 gece 2 gün paketteki Uludağ programı ve ek bir gece konaklama",
+          "Tur programına ek olarak 1 gece daha konaklama",
           "Cumalıkızık",
           "Trilye",
           "Gölyazı",
@@ -143,12 +143,11 @@ const tours: Tour[] = [
       "Rehberlik hizmeti",
       "Seyahat sigortası",
       "Milli park giriş ücreti",
-      "2 gece paketinde: Cumalıkızık, Trilye, Gölyazı, Cin Aralığı ve Ulubat Gölü",
+      "Ekstra gece eklenirse: Cumalıkızık, Trilye, Gölyazı, Cin Aralığı ve Ulubat Gölü",
     ],
     excluded: ["İlk gün öğle yemeği", "Son gün öğle yemeği", "Kişisel harcamalar"],
     dates: [
-      { start: "2026-12-18", end: "2026-12-20", label: "2 gece 3 gün", note: "1 gecelik pakete +3.999 TL fark" },
-      { start: "2026-12-19", end: "2026-12-20", label: "1 gece 2 gün" },
+      { start: "2026-12-19", end: "2026-12-20", label: "1 gece 2 gün", note: "İsteğe bağlı +1 gece: +3.999 TL (18-20 Aralık, 2 gece 3 gün)" },
     ],
   },
 ];
