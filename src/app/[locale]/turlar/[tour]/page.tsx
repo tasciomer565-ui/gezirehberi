@@ -43,7 +43,12 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
   const faq = [
     {
       q: `${tour.name} nereden kalkıyor?`,
-      a: tour.departurePoints.length
+      a: tour.departureTimes?.length
+        ? `Araç ${tour.departureTimes[0].time}'te ${tour.departureTimes[0].place} noktasından yola çıkar; ${tour.departureTimes
+            .slice(1)
+            .map((d) => `${d.time} ${d.place}`)
+            .join(", ")} noktalarından yolcu alır.`
+        : tour.departurePoints.length
         ? `Kalkış noktaları: ${tour.departurePoints.join(", ")}. Kesin saat ve buluşma yeri kayıt sırasında size bildirilir.`
         : "Tur İstanbul'dan kalkar. Kalkış noktası, saat ve buluşma yeri kayıt sırasında size bildirilir.",
     },
@@ -118,6 +123,21 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
           ))}
         </TourDateRows>
       </section>
+
+      {tour.departureTimes && tour.departureTimes.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-4 font-display text-2xl italic text-ink">Kalkış noktaları ve saatleri</h2>
+          <ol className="divide-y divide-ink/10 rounded-xl border border-ink/10 bg-paper">
+            {tour.departureTimes.map((d) => (
+              <li key={d.time} className="flex items-center gap-4 px-4 py-2.5 text-sm">
+                <span className="w-14 shrink-0 font-bold tabular-nums text-kiremit">{d.time}</span>
+                <span className="text-ink/85">{d.place}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-2 text-xs text-ink/55">Saatler gidiş günü içindir; trafiğe göre küçük değişiklikler olabilir, kesin bilgi kayıt sırasında verilir.</p>
+        </section>
+      )}
 
       <section className="mt-10">
         <h2 className="mb-4 font-display text-2xl italic text-ink">Paketler ve program</h2>
