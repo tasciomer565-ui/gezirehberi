@@ -59,6 +59,7 @@ export interface Tour {
   summary: string; // liste kartı ve meta açıklaması için 1-2 cümle
   intro: string;
   departurePoints: string[]; // bilinmiyorsa boş: sayfada "WhatsApp'tan sorun" yazar
+  departureTimes?: { time: string; place: string }[]; // gidiş günü araç kalkış saatleri
   program: TourDay[];
   hotels?: TourHotel[];
   included: string[];
@@ -68,7 +69,9 @@ export interface Tour {
 }
 
 const tours: Tour[] = [
-  // Kaynak: acentenin Aralık 2026 Uludağ afişleri (kullanıcı 2026-12-02'de iletti).
+  // Kaynak: organizatörün Aralık 2026 Uludağ Festivali duyurusu ve afişleri
+  // (kullanıcı 2026-12-02'de iletti). Duyurudaki telefon kullanılmaz; kayıt
+  // hattı TOUR_OPERATOR.whatsapp.
   {
     slug: "istanbul-cikisli-uludag-turu",
     code: "ULU",
@@ -78,40 +81,54 @@ const tours: Tour[] = [
     duration: "1 gece 2 gün veya 2 gece 3 gün",
     transport: "Otobüs (gidiş-dönüş)",
     summary:
-      "Kar, kayak ve eğlence bir arada: konaklamalı Uludağ turu. 1 gece 2 gün ya da Cumalıkızık, Trilye, Gölyazı ve Ulubat Gölü'nü de kapsayan 2 gece 3 gün paket.",
+      "19-20 Aralık Uludağ Festivali: kar, club etkinliği ve macera parkında ateş başında müzik. 1 gece 2 gün ya da +3.999 TL farkla Cumalıkızık, Trilye ve Gölyazı'yı da kapsayan 2 gece 3 gün.",
     intro:
-      "İstanbul'dan gidiş-dönüş ulaşımlı, otel konaklamalı Uludağ turu. İki paket var: 1 gece 2 gün pakette Uludağ'da kar, kayak, club etkinliği ve macera parkı; 2 gece 3 gün pakette bunlara ek olarak Bursa çevresindeki Cumalıkızık, Trilye, Gölyazı ve Ulubat Gölü gezileri de dahil. Konaklama, seçilen pakete ve otele göre değişir.",
-    departurePoints: [],
+      "19-20 Aralık Uludağ Festivali için İstanbul'dan gidiş-dönüş ulaşımlı, otel konaklamalı tur. 1 gece 2 gün pakette Uludağ'da kar, club etkinliği, macera parkı ve ateş başında müzik eğlencesi var; yolculukta araç içi kahvaltı, eğlence ve sürpriz hediyeler. +3.999 TL farkla 2 gece 3 gün pakete geçenler Bursa çevresinde Cumalıkızık, Trilye, Gölyazı, Cin Aralığı ve Ulubat Gölü'nü de gezer. Araç sabah 04:00'te Beylikdüzü'nden yola çıkar, İstanbul'da Avcılar, İncirli, Mecidiyeköy, Kadıköy ve Kartal'dan yolcu alır.",
+    departurePoints: ["Beylikdüzü", "Avcılar", "İncirli", "Mecidiyeköy", "Kadıköy", "Kartal", "Gebze"],
+    departureTimes: [
+      { time: "04:00", place: "Beylikdüzü, Migros önü" },
+      { time: "04:15", place: "Avcılar Metrobüs" },
+      { time: "04:30", place: "İncirli, Dilek Pastanesi önü" },
+      { time: "04:50", place: "Mecidiyeköy İETT durakları" },
+      { time: "05:20", place: "Kadıköy Evlendirme Dairesi" },
+      { time: "05:40", place: "Kartal Köprüsü (Ankara yönü)" },
+      { time: "06:00", place: "Çayırova McDonald's" },
+      { time: "06:15", place: "Gebze Center" },
+      { time: "07:00", place: "Yalova Otogar Kavşağı (OPET önü)" },
+      { time: "08:00", place: "Bursa Otogar önü" },
+    ],
     program: [
       {
         title: "1 gece 2 gün paket (19-20 Aralık)",
         items: [
-          "İstanbul'dan gidiş, araç içi kahvaltı paketi",
-          "Uludağ'da kar ve kayak, macera parkı girişi",
-          "Club etkinliği ve eğlence",
+          "Sabah erken saatlerde kalkış, araç içi kahvaltı paketi, eğlence ve sürpriz hediyeler",
+          "Uludağ'da kar keyfi ve macera parkı",
+          "Macera parkında ateş başında müzik eğlencesi",
+          "Club etkinliği",
           "1 gece otel konaklaması, akşam yemeği ve açık büfe kahvaltı",
           "İstanbul'a dönüş",
         ],
       },
       {
-        title: "2 gece 3 gün paket (18-20 Aralık)",
+        title: "2 gece 3 gün paket (+3.999 TL fark)",
         items: [
-          "1 gece 2 gün paketteki Uludağ programı",
+          "1 gece 2 gün paketteki Uludağ programı ve ek bir gece konaklama",
           "Cumalıkızık",
           "Trilye",
           "Gölyazı",
+          "Cin Aralığı",
           "Ulubat Gölü",
         ],
       },
     ],
     hotels: [
-      { name: "Ramada by Wyndham Uludağ" },
-      { name: "Bungalow", note: "5 yıldız" },
+      { name: "Ramada by Wyndham" },
+      { name: "Nefes Bungalov Evleri" },
       { name: "Fahri Otel", note: "Alkolsüz her şey dahil" },
       { name: "Karinna Otel", note: "Alkollü her şey dahil" },
       { name: "Holiday Inn City Centre" },
-      { name: "Anemon Gönülferah" },
-      { name: "Vel More Otel" },
+      { name: "Anemon Gönülferah Hotel" },
+      { name: "Velmore Hotel" },
     ],
     included: [
       "Gidiş-dönüş ulaşım",
@@ -120,15 +137,17 @@ const tours: Tour[] = [
       "1 sabah kahvaltısı (açık büfe)",
       "1 akşam yemeği (set menü ve açık büfe)",
       "Macera parkı giriş alanı",
+      "Macera parkında ateş başında müzik eğlencesi",
       "Araç içi kahvaltı paketi",
+      "Araç içi eğlence ve sürpriz hediyeler",
       "Rehberlik hizmeti",
       "Seyahat sigortası",
       "Milli park giriş ücreti",
-      "2 gece paketinde: Cumalıkızık, Trilye, Gölyazı ve Ulubat Gölü gezileri",
+      "2 gece paketinde: Cumalıkızık, Trilye, Gölyazı, Cin Aralığı ve Ulubat Gölü",
     ],
     excluded: ["İlk gün öğle yemeği", "Son gün öğle yemeği", "Kişisel harcamalar"],
     dates: [
-      { start: "2026-12-18", end: "2026-12-20", label: "2 gece 3 gün" },
+      { start: "2026-12-18", end: "2026-12-20", label: "2 gece 3 gün", note: "1 gecelik pakete +3.999 TL fark" },
       { start: "2026-12-19", end: "2026-12-20", label: "1 gece 2 gün" },
     ],
   },
