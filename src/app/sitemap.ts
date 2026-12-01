@@ -1,5 +1,6 @@
 export const dynamic = "force-static";
 import { MetadataRoute } from "next";
+import { getAllTours, isToursLive } from "@/lib/data/tours";
 import dates from "@/lib/data/sitemapDates.json";
 import { regions } from "@/lib/data/regions";
 import { allCities } from "@/lib/data/cities";
@@ -111,6 +112,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getDayTripSlugs().forEach((slug) => {
       sitemapRoutes.push(route(`${siteUrl}/${locale}/gunubirlik/${slug}`, "monthly", 0.6, ["src/lib/data/dayTrips.ts", "src/lib/data/distanceCache.json"]));
     });
+    // İstanbul çıkışlı turlar: yalnızca taslak değilken (bkz. tours.ts YAYIN KURALI).
+    if (isToursLive()) {
+      sitemapRoutes.push(route(`${siteUrl}/${locale}/turlar`, "weekly", 0.6, "src/lib/data/tours.ts"));
+      getAllTours().forEach((t) => {
+        sitemapRoutes.push(route(`${siteUrl}/${locale}/turlar/${t.slug}`, "weekly", 0.6, "src/lib/data/tours.ts"));
+      });
+    }
     getAllPlacePairData().forEach((d) => {
       sitemapRoutes.push(route(`${siteUrl}/${locale}/mesafe/${d.slug}`, "monthly", 0.4, ["src/lib/data/placeDistances.json", "src/lib/data/placePairs.ts"]));
     });
