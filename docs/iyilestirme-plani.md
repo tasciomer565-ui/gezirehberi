@@ -120,3 +120,10 @@ Durum: `[ ]` bekliyor, `[x]` yapıldı (tarih ve commit ile).
 - 2026-12-01 (otomatik bakım): Sağlık temiz (tüm URL 200, www 301, API 200; GA4 kimliği JS paketinde). Cloudflare Pages son derleme başarılı (GitHub kontrolü, 05aa286; Chrome'da Cloudflare oturumu kapalı, giriş ekranı çıktı; eski Vercel kontrolü başarısız, etkisiz). GSC son 7 gün (11-23→11-29): 797 tık, ~650 B gösterim, TO %0,12; 28 gün 2,29 B tık, 1,94 Mn gösterim, konum 7,2. Belirgin yükseliş: tık 97→147/gün, gösterim 83 B→107 B/gün; AdSense sonrası düşüş yok. Yapılan: site değişikliği yok — açık maddeler kullanıcı girdisi (7: GetYourGuide/Trip.com kimliği) ya da tarih (8-10: 2026-12-08) bekliyor. Sıradaki: 2026-12-02 ilçe rehberi ölçümü (7 sayfa) + AdSense sonrası konum/TO kontrolü, 2026-12-08 deney değerlendirmeleri.
 
 - 2026-12-01 (otomatik bakım, 2. çalışma): Sağlık temiz (tüm URL 200, www 301, API 200; GA4 kimliği JS paketinde). Cloudflare Pages son derleme başarılı (GitHub kontrolü, 28a97d7; eski Vercel kontrolü başarısız, etkisiz). GSC yenilenmedi, son gün yine 11-29: son 7 gün (11-23→11-29) 797 tık, ~650 B gösterim, TO %0,12; 28 gün 2,29 B tık, 1,94 Mn gösterim, konum 7,2. Yükseliş sürüyor (tık 97→147/gün, gösterim 83 B→107 B/gün). Yapılan: site değişikliği yok — açık maddeler kullanıcı girdisi (7: GetYourGuide/Trip.com kimliği) ya da tarih (8-10: 2026-12-08) bekliyor. Sıradaki: 2026-12-02 ilçe rehberi ölçümü (7 sayfa) + AdSense sonrası konum/TO kontrolü, 2026-12-08 deney değerlendirmeleri.
+- 2026-12-01: **GSC dışa aktarımı (son 3 ay) analizi.** Haftalık ortalama: 6-12 Kas 56 tık /
+  49,5 bin gösterim/gün → 13-19 Kas 94 / 74,7 bin → 23-29 Kas **114 / 92,8 bin**, konum 7,33 → 7,09,
+  TO ~%0,12 sabit. 29 Kas rekor: 147 tık, 107 bin gösterim. Sayfa türüne göre TO: rota çiftleri
+  %0,11 (2,24 M gösterim; 4-5. sırada bile tık yok → Google'ın kendi mesafe kutusu, sıfır tık),
+  şehir mesafe tabloları %0,72, günübirlik %2,26, "X'e yakın iller" sorguları %4,5 (18 Kas başlık
+  değişikliği tutuyor). İlçe sayfaları henüz ilk 1000 sayfada yok (yeni). SEO denetimi
+  (claude-seo, 25 Kas) kullanım limitine takıldı; yalnız findings/schema.md tamamlandı.
