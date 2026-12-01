@@ -23,9 +23,9 @@ export function TourOperatorNote({ name, tursabNo, organizer }: { name: string; 
         doğrulayabilirsiniz.
       </p>
       <p className="mt-2">
-        Yol Defteri bir seyahat acentesi değildir; tur satışı yapmaz ve ödeme almaz. WhatsApp butonu sizi doğrudan tur organizatörüne
-        yönlendirir. Fiyat, kontenjan, sözleşme, fatura, iptal ve iade koşulları organizatör ve acente tarafından belirlenir ve kayıt
-        sırasında size iletilir. Yol Defteri bu yönlendirmeden komisyon alabilir.
+        Yol Defteri bir seyahat acentesi değildir ve ödeme almaz. WhatsApp&apos;tan yazdığınızda Yol Defteri kaydınızı alır ve tur
+        organizatörüne iletir; ödeme, sözleşme ve fatura organizatör ve acente üzerinden yapılır. Fiyat, kontenjan, iptal ve iade koşulları
+        organizatör ve acente tarafından belirlenir ve kayıt sırasında size iletilir. Yol Defteri bu yönlendirmeden komisyon alabilir.
       </p>
     </section>
   );
