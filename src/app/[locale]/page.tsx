@@ -11,6 +11,7 @@ import PlaceholderImage from "@/components/PlaceholderImage";
 import { getDictionary, Locale, translateDataText, buildAlternates, SITE_URL } from "@/lib/i18n";
 import { jsonLd } from "@/lib/jsonLd";
 import { SOCIAL_SAME_AS } from "@/lib/social";
+import AdSlot from "@/components/AdSlot";
 
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
@@ -321,6 +322,8 @@ export default async function Home(props: {
           ))}
         </div>
       </section>
+      {/* Yalnızca Otomatik Reklamlar yükleyicisi (slot yok); 2026-12-02 */}
+      <AdSlot />
     </div>
   );
 }

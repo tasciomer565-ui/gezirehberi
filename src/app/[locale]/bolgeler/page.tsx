@@ -4,6 +4,7 @@ import { getCitiesByRegion } from "@/lib/data/cities";
 import RegionCard from "@/components/RegionCard";
 import { getDictionary, Locale, buildAlternates, buildPageSocialMeta } from "@/lib/i18n";
 import type { Metadata } from "next";
+import AdSlot from "@/components/AdSlot";
 
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
@@ -113,6 +114,8 @@ export default async function BolgelerPage(props: {
           </div>
         </section>
       )}
+      {/* Yalnızca Otomatik Reklamlar yükleyicisi (slot yok); 2026-12-02 */}
+      <AdSlot />
     </div>
   );
 }

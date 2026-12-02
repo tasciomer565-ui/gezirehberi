@@ -2,6 +2,7 @@ import Link from "@/components/PlainLink";
 import { BookOpen } from "lucide-react";
 import { getDictionary, Locale, buildAlternates, buildRobots, buildPageSocialMeta } from "@/lib/i18n";
 import { getAllGuides } from "@/lib/data/guides";
+import AdSlot from "@/components/AdSlot";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
@@ -71,6 +72,8 @@ export default async function GuidesIndexPage(props: { params: Promise<{ locale:
       )}
 
       <p className="mt-10 text-center text-xs text-ink/65">{dict.nav.logo}</p>
+      {/* Yalnızca Otomatik Reklamlar yükleyicisi (slot yok); 2026-12-02 */}
+      <AdSlot />
     </div>
   );
 }
