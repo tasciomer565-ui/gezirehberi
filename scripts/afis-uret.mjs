@@ -142,7 +142,9 @@ async function poster(uni) {
     .replace(/<\?xml[^>]*>/, "")
     .replace("<svg ", '<svg x="78" y="1072" width="196" height="196" ');
 
-  const nameLines = uni ? wrap(upper(uni.name), 24).slice(0, 3) : ["İSTANBUL'DAKİ TÜM", "ÜNİVERSİTELİLER"];
+  // uni.public: okul/öğrenci vurgusu olmayan, herkese açık afiş.
+  const pub = !!uni?.public;
+  const nameLines = pub ? ["KAR · EĞLENCE · DOĞA"] : uni ? wrap(upper(uni.name), 24).slice(0, 3) : ["İSTANBUL'DAKİ TÜM", "ÜNİVERSİTELİLER"];
   const nameSize = nameLines.length >= 3 ? 40 : 46;
   const lineH = nameSize + 8;
   const pillH = nameLines.length * lineH + 34;
@@ -231,7 +233,7 @@ async function poster(uni) {
 
   <rect x="${540 - 470}" y="${pillY}" width="940" height="${pillH}" rx="${Math.min(40, pillH / 2)}" fill="#0b2a5b" opacity="0.72"/>
   ${nameSvg}
-  <text x="540" y="${titleTop + 52}" text-anchor="middle" font-family="${F}" font-weight="900" font-size="34" letter-spacing="8" fill="#ffd166">ÖĞRENCİLERİ İÇİN</text>
+  <text x="540" y="${titleTop + 52}" text-anchor="middle" font-family="${F}" font-weight="900" font-size="34" letter-spacing="8" fill="#ffd166">${pub ? "HERKES DAVETLİ" : "ÖĞRENCİLERİ İÇİN"}</text>
   <text x="540" y="${titleTop + 208}" text-anchor="middle" font-family="${F}" font-weight="900" font-size="178" letter-spacing="-2" fill="url(#ice)" stroke="#0b2a5b" stroke-width="6" paint-order="stroke" filter="url(#sh)">ULUDAĞ</text>
   <text x="540" y="${titleTop + 300}" text-anchor="middle" font-family="${F}" font-style="italic" font-weight="900" font-size="96" fill="#ffffff" stroke="#0b2a5b" stroke-width="5" paint-order="stroke" transform="rotate(-4 540 ${titleTop + 270})">TURU</text>
 
@@ -270,6 +272,7 @@ async function poster(uni) {
 const only = process.argv.slice(2);
 const list = only.length ? unis.filter((u) => only.includes(u.ref)) : unis;
 const files = [];
+if (!only.length || only.includes("herkes")) files.push(await poster({ ref: "herkes", public: true }));
 if (!only.length) files.push(await poster(null));
 for (const u of list) files.push(await poster(u));
 // WhatsApp'a gelen [YD-ULU-kod] etiketinin hangi okul olduğunu gösteren liste.
