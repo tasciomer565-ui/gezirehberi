@@ -8,7 +8,8 @@
 //   Tarayıcıda (Chrome/Edge):
 //     http://127.0.0.1:3178/?refs=genel          -> yalnızca genel video
 //     http://127.0.0.1:3178/?refs=itu,boun       -> seçili okullar
-//     http://127.0.0.1:3178/?refs=all            -> genel + tüm okullar
+//     http://127.0.0.1:3178/?refs=herkes         -> okulsuz, herkese açık video
+//     http://127.0.0.1:3178/?refs=all            -> herkes + genel + tüm okullar
 //     http://127.0.0.1:3178/?preview=5&ref=itu   -> 5. saniyenin karesi
 import http from "node:http";
 import fs from "node:fs";
@@ -17,6 +18,13 @@ import path from "node:path";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 const outDir = path.join(root, "afisler", "video");
+const photoDir = path.join(root, "afisler", "otel-foto");
+const hotelSlug = (s) =>
+  s
+    .toLocaleLowerCase("tr-TR")
+    .replace(/[çğıöşü]/g, (c) => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" })[c])
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 
 function data() {
   const uniSrc = read("src/lib/data/universities.ts");
@@ -28,7 +36,22 @@ function data() {
   const tours = read("src/lib/data/tours.ts");
   const pick = (k) => (tours.match(new RegExp(`${k}:\\s*"([^"]*)"`)) || [])[1] || "";
   const wa = pick("whatsapp");
-  const hotels = [...tours.matchAll(/\{\s*name:\s*"([^"]+)"(?:,\s*note:\s*"([^"]+)")?\s*\}/g)].map((m) => ({ name: m[1], note: m[2] }));
+  // Otel fotoğrafı: afisler/otel-foto/<slug>.jpg|png|webp varsa videoda kullanılır.
+  // Yalnızca kullanım izni olan fotoğraflar konmalı (otelin/organizatörün izni).
+  fs.mkdirSync(photoDir, { recursive: true });
+  const photos = fs.readdirSync(photoDir);
+  const hotels = [...tours.matchAll(/\{\s*name:\s*"([^"]+)"(?:,\s*note:\s*"([^"]+)")?\s*\}/g)].map((m) => {
+    const slug = hotelSlug(m[1]);
+    const file = photos.find((f) => f.replace(/\.(jpe?g|png|webp)$/i, "") === slug);
+    return { name: m[1], note: m[2], slug, photo: file ? `/otel-foto/${encodeURIComponent(file)}` : undefined };
+  });
+  fs.writeFileSync(
+    path.join(photoDir, "OKUBENI.txt"),
+    "Otel fotoğraflarını bu klasöre aşağıdaki adlarla koyun (jpg, png veya webp).\r\n" +
+      "Yalnızca kullanım izni olan fotoğraflar (otelin ya da organizatörün verdiği) kullanılmalı.\r\n\r\n" +
+      hotels.map((h) => `${h.slug}.jpg   ->  ${h.name}`).join("\r\n") +
+      "\r\n"
+  );
   return {
     unis,
     common: {
@@ -73,7 +96,13 @@ http
     }
     let f;
     if (url.pathname === "/" || url.pathname === "/index.html") f = path.join(root, "scripts", "hikaye", "index.html");
-    else if (url.pathname === "/lib/mp4-muxer.mjs") f = path.join(root, "node_modules", "mp4-muxer", "build", "mp4-muxer.mjs");
+    else if (url.pathname.startsWith("/otel-foto/")) {
+      f = path.join(photoDir, path.basename(decodeURIComponent(url.pathname)));
+      if (!fs.existsSync(f)) return res.writeHead(404).end();
+      const ext = path.extname(f).toLowerCase();
+      res.writeHead(200, { "Content-Type": ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg" });
+      return fs.createReadStream(f).pipe(res);
+    } else if (url.pathname === "/lib/mp4-muxer.mjs") f = path.join(root, "node_modules", "mp4-muxer", "build", "mp4-muxer.mjs");
     else if (url.pathname === "/data.json") {
       res.writeHead(200, { "Content-Type": types[".json"] });
       return res.end(JSON.stringify(data()));

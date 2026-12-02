@@ -188,7 +188,7 @@ function drawFrame(t, D) {
     const nm = D.nameLines;
     nm.forEach((l, i) => { const sz = fitSize(l, 900, 58); text(l, 540, 470 + i * 70, { size: sz, alpha: a * easeOut(prog(t, 0.1, 0.5)) }); });
     const ny = 470 + (nm.length - 1) * 70;
-    pill("ÖĞRENCİLERİ İÇİN", 540, ny + 90, { size: 38, alpha: a * easeOut(prog(t, 0.35, 0.5)) });
+    pill(D.tagline, 540, ny + 90, { size: 38, alpha: a * easeOut(prog(t, 0.35, 0.5)) });
     const sc = easeBack(prog(t, 0.6, 0.6));
     g.save(); g.translate(540, ny + 330); g.scale(sc, sc);
     const ig = g.createLinearGradient(0, -170, 0, 10); ig.addColorStop(0, "#fff"); ig.addColorStop(0.55, ICE); ig.addColorStop(1, "#9fd0ff");
@@ -224,8 +224,16 @@ function drawFrame(t, D) {
       const y = 600 + i * 128, dir = i % 2 ? 1 : -1;
       const x = 120 + dir * (1 - p) * 900;
       g.save(); g.globalAlpha = a * p; g.fillStyle = NAVY; g.shadowColor = "rgba(2,16,51,0.4)"; g.shadowBlur = 18; rrect(x, y, 840, 104, 28); g.fill(); g.restore();
-      text(h.name, x + 40, y + (h.note ? 50 : 66), { size: 40, color: "#fff", align: "left", shadow: false, alpha: a * p });
-      if (h.note) text(h.note, x + 40, y + 88, { size: 28, weight: 700, color: GOLD, align: "left", shadow: false, alpha: a * p });
+      // Lisanslı otel fotoğrafı varsa (afisler/otel-foto/) kartın solunda gösterilir.
+      let tx = x + 40;
+      if (h.img) {
+        g.save(); g.globalAlpha = a * p; rrect(x + 8, y + 8, 150, 88, 20); g.clip();
+        const r = Math.max(150 / h.img.width, 88 / h.img.height);
+        g.drawImage(h.img, x + 8 + (150 - h.img.width * r) / 2, y + 8 + (88 - h.img.height * r) / 2, h.img.width * r, h.img.height * r);
+        g.restore(); tx = x + 180;
+      }
+      text(h.name, tx, y + (h.note ? 50 : 66), { size: fitSize(h.name, x + 820 - tx, 40), color: "#fff", align: "left", shadow: false, alpha: a * p });
+      if (h.note) text(h.note, tx, y + 88, { size: 28, weight: 700, color: GOLD, align: "left", shadow: false, alpha: a * p });
     });
   }
 
@@ -330,20 +338,32 @@ async function render(D) {
 const data = await (await fetch("/data.json")).json();
 const q = new URLSearchParams(location.search);
 const wrap = (s, max) => { const out = []; let cur = ""; for (const w of s.split(" ")) { if ((cur + " " + w).trim().length > max && cur) { out.push(cur); cur = w; } else cur = (cur + " " + w).trim(); } if (cur) out.push(cur); return out; };
-const job = (u) => ({
-  file: `hikaye-uludag-${u ? u.ref : "genel"}.mp4`,
-  uni: u?.name,
-  nameLines: u ? wrap(u.name.toLocaleUpperCase("tr-TR"), 22).slice(0, 3) : ["İSTANBUL'DAKİ TÜM", "ÜNİVERSİTELİLER"],
-  departure: u?.departure,
-  ...data.common,
-});
-window.drawPreview = (sec, ref) => drawFrame(sec, job(data.unis.find((u) => u.ref === ref)));
+// "herkes": okul/öğrenci vurgusu olmayan, herkese açık sürüm.
+const HERKES = { ref: "herkes" };
+const job = (u) => {
+  const pub = u === HERKES;
+  const school = u && !pub ? u : null;
+  return {
+    file: `hikaye-uludag-${u ? u.ref : "genel"}.mp4`,
+    uni: school?.name,
+    nameLines: school ? wrap(school.name.toLocaleUpperCase("tr-TR"), 22).slice(0, 3) : pub ? ["KAR · EĞLENCE · DOĞA"] : ["İSTANBUL'DAKİ TÜM", "ÜNİVERSİTELİLER"],
+    tagline: pub ? "HERKES DAVETLİ" : "ÖĞRENCİLERİ İÇİN",
+    departure: school?.departure,
+    ...data.common,
+  };
+};
+const find = (r) => (r === "herkes" ? HERKES : r === "genel" || !r ? null : data.unis.find((u) => u.ref === r));
+// Otel fotoğrafları (varsa) kodlamadan önce yüklenir.
+await Promise.all(
+  data.common.hotels.filter((h) => h.photo).map((h) => new Promise((res) => { const im = new Image(); im.onload = () => { h.img = im; res(); }; im.onerror = res; im.src = h.photo; }))
+);
+window.drawPreview = (sec, ref) => drawFrame(sec, job(find(ref)));
 if (q.get("preview") !== null) {
-  drawFrame(Number(q.get("preview")), job(data.unis.find((u) => u.ref === q.get("ref"))));
+  drawFrame(Number(q.get("preview")), job(find(q.get("ref"))));
   log("önizleme");
 } else {
   const refs = q.get("refs");
-  const list = refs === "all" ? [null, ...data.unis] : (refs || "genel").split(",").map((r) => (r === "genel" ? null : data.unis.find((u) => u.ref === r)));
+  const list = refs === "all" ? [HERKES, null, ...data.unis] : (refs || "genel").split(",").map(find);
   const t0 = performance.now();
   for (const u of list) await render(job(u));
   log(`BİTTİ: ${list.length} video, ${Math.round((performance.now() - t0) / 1000)} sn`);
