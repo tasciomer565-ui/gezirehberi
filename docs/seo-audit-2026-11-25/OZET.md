@@ -14,7 +14,7 @@ Günde en fazla bir SEO değişikliği. /tr/mesafe ve /tr/gunubirlik başlıklar
 - [x] H1 "KonakGezilecek" bitişik okunuyordu, CityHero'ya boşluk eklendi. `ilce-parti-3` dalında, yayınlanmadı.
 - [ ] Rota sayfasında başlıktaki süre/yakıt ile hesaplayıcı çelişiyor. Örnek ankara-istanbul: başlıkta 4 sa 40 dk / ~31 L, hesaplayıcıda ~4 saat / 34,6 L. ardahan-kars: başlıkta 1:15, hesaplayıcıda 49 dk.
 - [ ] Antalya Havalimanı merkeze rota sayfasında 13 km, havalimanı sayfasında 18 km gösteriliyor.
-- [ ] Günübirlik sayfaları:
+- [x] Günübirlik sayfaları (2026-12-02: durak şehrin görülecekleri artık merkeze 40 km içinden ve aynı noktadakilerden biri; mesafe sayfaları değişmedi):
   - İzmir sayfasında Aydın altında Didim iki kez, üstelik 158 km uzakta.
   - Bayburt sayfasında Karanlık Kanyon iki kez.
 - [ ] Metin hataları: "85 İl" (81 olmalı), "İstanbul'in" eki, pasaport 60 gün kuralı.

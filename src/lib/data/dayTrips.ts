@@ -1,5 +1,6 @@
 import { allCities } from "./cities";
-import { getDistanceLinksForCity } from "./distances";
+import { getDistanceLinksForCity, IMPORTANCE_RANK } from "./distances";
+import { haversineDistanceKm } from "../geo";
 import { getAllPlacePairData } from "./placePairs";
 
 // "X'e yakın günübirlik gidilecek yerler" sayfaları (2026-11-02). Search
@@ -9,6 +10,29 @@ import { getAllPlacePairData } from "./placePairs";
 // Satırlar mevcut mesafe çiftlerinden gelir; olmayan çift uydurulmaz.
 export const DAY_TRIP_MAX_MIN = 180;
 export const DAY_TRIP_MIN_STOPS = 4;
+
+// Durak şehrin "Görülecekler" listesi (denetim 2026-12-01): mesafe
+// sayfalarındaki otherTopAttractions aynı yeri iki adla (Didim / Didyma Apollon
+// Tapınağı) ve il merkezinden çok uzaktaki yerleri (İzmir > Aydın altında
+// Didim) gösteriyordu. Günübirlik sayfası yalnızca şehir merkezinin yakınındaki
+// yerleri, aynı noktadakilerden birini alarak gösterir. Mesafe sayfaları
+// (başlık deneyi 2026-12-08'e kadar) etkilenmesin diye veri değil seçim değişti.
+const DAY_TRIP_ATTRACTION_RADIUS_KM = 40;
+const SAME_PLACE_KM = 1;
+
+function dayTripAttractions(city: (typeof allCities)[number] | undefined, limit = 3): string[] {
+  if (!city) return [];
+  const picked: { name: string; loc?: { lat: number; lng: number } }[] = [];
+  const sorted = [...city.attractions].sort((x, y) => IMPORTANCE_RANK[x.importance] - IMPORTANCE_RANK[y.importance]);
+  for (const a of sorted) {
+    if (picked.length >= limit) break;
+    const loc = a.location;
+    if (loc && haversineDistanceKm(city.location, loc) > DAY_TRIP_ATTRACTION_RADIUS_KM) continue;
+    const dup = picked.some((p) => (loc && p.loc && haversineDistanceKm(p.loc, loc) < SAME_PLACE_KM) || p.name === a.name);
+    if (!dup) picked.push({ name: a.name, loc });
+  }
+  return picked.map((p) => p.name);
+}
 
 export interface DayTripStop {
   kind: "city" | "place";
@@ -35,7 +59,7 @@ export function getDayTrips(citySlug: string): { city: (typeof allCities)[number
       durationMin: l.durationMin,
       pairSlug: l.slug,
       href: `/bolgeler/${l.otherRegionSlug}/${l.otherCitySlug}`,
-      attractions: l.otherTopAttractions,
+      attractions: dayTripAttractions(other),
       note: other ? other.whenToGo : "",
     });
   }
