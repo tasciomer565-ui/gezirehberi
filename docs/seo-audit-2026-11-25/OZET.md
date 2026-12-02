@@ -19,7 +19,7 @@ Günde en fazla bir SEO değişikliği. /tr/mesafe ve /tr/gunubirlik başlıklar
   - Bayburt sayfasında Karanlık Kanyon iki kez.
 - [ ] Metin hataları: "85 İl" (81 olmalı), "İstanbul'in" eki, pasaport 60 gün kuralı.
 - [ ] Şehir sayfası günlük rotaları: İstanbul'da Ayasofya akşam yemeğinden sonra geliyor, Aksaray'da "0 ₺". Otomatik plan sırası düzeltilmeli. En büyük güven sorunu bu.
-- [ ] /tr/yoresel-lezzetler ItemList'inde numberOfItems=800 yazıyor ama 20 öğe var.
+- [x] /tr/yoresel-lezzetler ItemList'inde numberOfItems=800 yazıyor ama 20 öğe var. 2026-12-02: müzeler ve plajlar sayfalarında da aynı hata vardı; üçünde de numberOfItems listedeki öğe sayısına eşitlendi.
 
 ### 2. Tıklama oranı (asıl hedef)
 - Rota sayfaları gösterimlerin %97,7'si, TO %0,11. Sebep: sorgu tek bir rakam istiyor, Google veya yapay zekâ cevabı sonuç sayfasında veriyor.

@@ -61,8 +61,9 @@ export default async function LocalFoodsPage(props: { params: Promise<{ locale: 
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `Türkiye Yöresel Lezzetleri (${totalFoods} Yemek)`,
-    numberOfItems: totalFoods,
+    // numberOfItems listedeki öğe sayısıyla aynı olmalı (denetim 2026-12-01).
+    name: `Türkiye Yöresel Lezzetleri: öne çıkan ${featuredList.length} yemek`,
+    numberOfItems: featuredList.length,
     itemListElement: featuredList.map((m, idx) => ({
       "@type": "ListItem",
       position: idx + 1,

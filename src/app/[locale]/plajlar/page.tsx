@@ -55,8 +55,9 @@ export default async function BeachesPage(props: { params: Promise<{ locale: str
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `Türkiye Plajları ve Koyları (${allBeaches.length} Sahil)`,
-    numberOfItems: allBeaches.length,
+    // numberOfItems listedeki öğe sayısıyla aynı olmalı (denetim 2026-12-01).
+    name: `Türkiye Plajları ve Koyları: öne çıkan ${Math.min(allBeaches.length, 20)} sahil`,
+    numberOfItems: Math.min(allBeaches.length, 20),
     itemListElement: allBeaches.slice(0, 20).map((b, idx) => ({
       "@type": "ListItem",
       position: idx + 1,

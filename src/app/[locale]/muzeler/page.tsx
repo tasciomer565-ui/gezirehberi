@@ -64,8 +64,9 @@ export default async function MuseumsPage(props: { params: Promise<{ locale: str
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `Türkiye Müzeleri ve Ören Yerleri (${totalMuseums} Müze)`,
-    numberOfItems: totalMuseums,
+    // numberOfItems listedeki öğe sayısıyla aynı olmalı (denetim 2026-12-01).
+    name: `Türkiye Müzeleri ve Ören Yerleri: öne çıkan ${topMuseums.length} müze`,
+    numberOfItems: topMuseums.length,
     itemListElement: topMuseums.map((m, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
