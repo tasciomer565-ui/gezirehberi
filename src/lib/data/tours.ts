@@ -129,8 +129,6 @@ const tours: Tour[] = [
       { name: "Nefes Bungalov Evleri", priceTL: 5999 },
       { name: "Holiday Inn City Centre", priceTL: 6499 },
       { name: "Ramada by Wyndham Nilüfer", priceTL: 6999 },
-      { name: "Karinna Otel", note: "Alkollü her şey dahil" },
-      { name: "Fahri Otel", note: "Alkolsüz her şey dahil" },
     ],
     included: [
       "Gidiş-dönüş ulaşım",

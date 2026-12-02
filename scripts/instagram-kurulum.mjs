@@ -163,8 +163,6 @@ posts.push(["05-konaklama.png", () => {
       ["Nefes Bungalov Evleri · 5.999 TL"],
       ["Holiday Inn City Centre · 6.499 TL"],
       ["Ramada by Wyndham Nilüfer · 6.999 TL"],
-      ["Karinna Otel", "Alkollü her şey dahil · fiyat için sor"],
-      ["Fahri Otel", "Alkolsüz her şey dahil · fiyat için sor"],
     ],
     { y: 360, numbered: false, size: 36, sub: 26 }
   );
