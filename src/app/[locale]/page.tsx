@@ -1,6 +1,7 @@
 import Link from "@/components/PlainLink";
 import { getCostLevelText } from "@/lib/costLevel";
-import { Compass, Utensils, Wallet, MapPinned, Route as RouteIcon, BookOpen } from "lucide-react";
+import { Compass, Utensils, Wallet, MapPinned, Route as RouteIcon, BookOpen, Snowflake } from "lucide-react";
+import { getAllTours, isToursLive, formatTourDate } from "@/lib/data/tours";
 import { regions } from "@/lib/data/regions";
 import { allCities } from "@/lib/data/cities";
 import { getAllDistancePageData, getPopularDistances, formatDuration } from "@/lib/data/distances";
@@ -54,6 +55,7 @@ export default async function Home(props: {
   );
   const popularDistances = getPopularDistances();
   const latestGuides = getAllGuides().slice(0, 6);
+  const featuredTour = getAllTours()[0];
 
   // Site-wide identity schema (report items 193-194). No SearchAction here — the
   // header's search bar is an autocomplete dropdown, not a URL-addressable results
@@ -113,6 +115,14 @@ export default async function Home(props: {
           >
             {dict.home.startBlacksea}
           </Link>
+          {locale === "tr" && isToursLive() && (
+            <Link
+              href="/tr/turlar"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0b2a5b] px-6 py-3 text-sm font-semibold text-paper shadow-md transition-all hover:bg-[#1f5fb8] hover:scale-105"
+            >
+              <Snowflake size={16} /> İstanbul Çıkışlı Turlar
+            </Link>
+          )}
         </div>
         {locale === "tr" && (
           <div className="mt-6 flex flex-wrap gap-2">
@@ -133,6 +143,31 @@ export default async function Home(props: {
               </Link>
             ))}
           </div>
+        )}
+        {/* İstanbul çıkışlı turlar (2026-12-02): ana sayfadan turlar bölümüne
+            görünür yönlendirme. İçerik tours.ts'deki ilk turdan gelir. */}
+        {locale === "tr" && isToursLive() && featuredTour && (
+          <Link
+            href="/tr/turlar"
+            className="group mt-8 flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-[#0b2a5b] to-[#1f5fb8] p-5 text-paper shadow-lg transition-transform hover:scale-[1.01] sm:flex-row sm:items-center sm:justify-between sm:p-6"
+          >
+            <div className="flex items-start gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/15">
+                <Snowflake size={26} />
+              </span>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-safran">İstanbul Çıkışlı Turlar</p>
+                <p className="mt-1 font-display text-2xl italic leading-tight">{featuredTour.name}</p>
+                <p className="mt-1 text-sm text-paper/80">
+                  {featuredTour.dates[0] ? `${formatTourDate(featuredTour.dates[0])} · ` : ""}
+                  {featuredTour.duration} · Kayıt WhatsApp&apos;tan
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-safran px-6 py-3 text-sm font-bold text-ink transition-colors group-hover:bg-paper">
+              İstanbul çıkışlı turları gör →
+            </span>
+          </Link>
         )}
       </section>
 
