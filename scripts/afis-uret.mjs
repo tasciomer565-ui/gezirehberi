@@ -268,7 +268,32 @@ async function poster(uni) {
   const outDir = path.join(root, "afisler");
   fs.mkdirSync(outDir, { recursive: true });
   const file = path.join(outDir, `uludag-${ref ?? "genel"}.png`);
-  await sharp(Buffer.from(svg)).png().toFile(file);
+  const png = await sharp(Buffer.from(svg)).png().toBuffer();
+  fs.writeFileSync(file, png);
+
+  // Instagram hikâyesi sürümü (1080x1920, 9:16): gönderi afişi ortada,
+  // üstte gece göğü, altta kar. Instagram arayüzü üst ve alt ~250 px'i
+  // kapattığı için afiş 285-1635 arasına oturur; alttaki boşluk bağlantı
+  // çıkartması için kullanılabilir.
+  const storyBg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">
+    <defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030b26"/><stop offset="1" stop-color="#06164a"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcebff"/><stop offset="1" stop-color="#c9dcf5"/></linearGradient></defs>
+    <rect width="1080" height="300" fill="url(#t)"/>${(() => {
+      const r = rng(11);
+      let o = "";
+      for (let i = 0; i < 45; i++) o += `<circle cx="${Math.round(r() * 1080)}" cy="${Math.round(r() * 285)}" r="${(r() * 2.4 + 0.8).toFixed(1)}" fill="#fff" opacity="${(r() * 0.5 + 0.3).toFixed(2)}"/>`;
+      return o + flake(120, 150, 22, 0.7) + flake(960, 110, 18, 0.7);
+    })()}
+    <rect y="1620" width="1080" height="300" fill="url(#b)"/>
+    <text x="540" y="1716" text-anchor="middle" font-family="${F}" font-weight="900" font-size="38" fill="#0b2a5b">Kayıt için bağlantıya dokun</text>
+    <text x="540" y="1770" text-anchor="middle" font-family="${F}" font-weight="700" font-size="30" fill="#1f5fb8">ya da WhatsApp: ${esc(phone)}</text>
+  </svg>`;
+  const storyDir = path.join(outDir, "hikaye");
+  fs.mkdirSync(storyDir, { recursive: true });
+  await sharp(Buffer.from(storyBg))
+    .composite([{ input: png, top: 285, left: 0 }])
+    .png()
+    .toFile(path.join(storyDir, `uludag-${ref ?? "genel"}-hikaye.png`));
   return file;
 }
 
