@@ -4,18 +4,32 @@ import Script from "next/script";
 import { useEffect, useSyncExternalStore } from "react";
 import { hasAnalyticsConsent } from "@/lib/cookieConsent";
 
-// Report items 91-94 — architecture only, no live ad network integrated yet.
-// Renders nothing until NEXT_PUBLIC_ADSENSE_CLIENT_ID is set (real AdSense
-// account [B], pending) AND the user has accepted the non-essential-cookie
-// consent (report items 30/132-134) — same gating pattern as YandexMetrica.
+// Renders nothing until NEXT_PUBLIC_ADSENSE_CLIENT_ID is set.
+// Çerez onayı (2026-12-02, kullanıcı kararı): önceden reklam yalnızca "Kabul
+// Et" diyen ziyaretçiye yükleniyordu; bandı yok sayan ya da reddeden
+// ziyaretçilere hiç reklam çıkmıyordu. Artık herkese yüklenir, ancak onay
+// yoksa Google'a requestNonPersonalizedAds=1 gönderilir (ilgi alanına /
+// geçmiş ziyarete dayalı olmayan reklam). Onay sonradan verilirse sonraki
+// reklam istekleri kişiselleştirilmiş olabilir. Analitik (GA, Clarity,
+// Yandex) hâlâ yalnızca onayla yüklenir.
 // Placement rule (91/94): only ever drop this at a natural content break
 // (between sections, never mid-paragraph or over interactive controls), at
 // most once per page, sized to stay well under the mobile viewport so ad
 // density never overwhelms content.
 declare global {
   interface Window {
-    adsbygoogle?: unknown[];
+    adsbygoogle?: unknown[] & { requestNonPersonalizedAds?: 0 | 1 };
   }
+}
+
+// AdSense, kişiselleştirme tercihini yükleyici script çalışmadan ve reklam
+// isteği gitmeden önce window.adsbygoogle kuyruğunda okur. Bu yüzden render
+// sırasında (effect'ten önce, next/script etiketi eklenmeden) ayarlanır ve
+// her zaman localStorage'daki gerçek tercihi okur.
+function applyAdPersonalization() {
+  if (typeof window === "undefined") return;
+  const q = (window.adsbygoogle = window.adsbygoogle || []);
+  q.requestNonPersonalizedAds = hasAnalyticsConsent() ? 0 : 1;
 }
 
 function subscribeConsent(callback: () => void) {
@@ -25,18 +39,20 @@ function subscribeConsent(callback: () => void) {
 
 export default function AdSlot({ slotId }: { slotId?: string }) {
   const clientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
-  const consented = useSyncExternalStore(subscribeConsent, hasAnalyticsConsent, () => false);
+  // Onay değişince yeniden render olsun ki tercih kuyruğa yazılsın.
+  useSyncExternalStore(subscribeConsent, hasAnalyticsConsent, () => false);
+  applyAdPersonalization();
 
   useEffect(() => {
-    if (!clientId || !consented || !slotId) return;
+    if (!clientId || !slotId) return;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {
       // Loader script not ready yet or slot already initialized — safe to ignore.
     }
-  }, [clientId, consented, slotId]);
+  }, [clientId, slotId]);
 
-  if (!clientId || !consented) return null;
+  if (!clientId) return null;
 
   // Bulgu (2026-09, AdSense onayı sonrası canlı test): önceki "flex
   // justify-center" sarmalayıcı, gerçek AdSense script'inin ölçüm anında
