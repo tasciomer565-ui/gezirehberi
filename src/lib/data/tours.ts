@@ -78,12 +78,12 @@ const tours: Tour[] = [
     name: "İstanbul Çıkışlı Uludağ Turu",
     destination: "Uludağ",
     guide: { regionSlug: "marmara", citySlug: "bursa", label: "Bursa ve Uludağ" },
-    duration: "1 gece 2 gün (isteğe bağlı +1 gece)",
+    duration: "1 gece 2 gün (isteğe bağlı ekstra gece)",
     transport: "Otobüs (gidiş-dönüş)",
     summary:
-      "19-20 Aralık Uludağ Festivali: kar, club etkinliği ve macera parkında ateş başında müzik, 1 gece konaklamalı. İsteyen +3.999 TL ile 1 gece ekleyip Cumalıkızık, Trilye ve Gölyazı'yı da gezebilir.",
+      "19-20 Aralık Uludağ Festivali: kar, club etkinliği ve macera parkında ateş başında müzik, 1 gece konaklamalı. İsteyen tur bitiminde gece başı +3.999 TL ile kalışını uzatıp Cumalıkızık, Trilye ve Gölyazı'yı da gezebilir.",
     intro:
-      "19-20 Aralık Uludağ Festivali için İstanbul'dan gidiş-dönüş ulaşımlı, otel konaklamalı tur. Tur 1 gece 2 gündür: Uludağ'da kar, club etkinliği, macera parkı ve ateş başında müzik eğlencesi var; yolculukta araç içi kahvaltı, eğlence ve sürpriz hediyeler. Tur tarihleri sabittir; isteyen +3.999 TL ile 1 gece ekleyerek 2 gece 3 gün kalabilir ve Bursa çevresinde Cumalıkızık, Trilye, Gölyazı, Cin Aralığı ve Ulubat Gölü'nü de gezer. Araç sabah 04:00'te Beylikdüzü'nden yola çıkar, İstanbul'da Avcılar, İncirli, Mecidiyeköy, Kadıköy ve Kartal'dan yolcu alır.",
+      "19-20 Aralık Uludağ Festivali için İstanbul'dan gidiş-dönüş ulaşımlı, otel konaklamalı tur. Tur 1 gece 2 gündür: Uludağ'da kar, club etkinliği, macera parkı ve ateş başında müzik eğlencesi var; yolculukta araç içi kahvaltı, eğlence ve sürpriz hediyeler. Tur tarihleri sabittir; isteyen tur bitiminde gece başı +3.999 TL ile istediği kadar ekstra gece ekleyerek kalışını uzatabilir ve Bursa çevresinde Cumalıkızık, Trilye, Gölyazı, Cin Aralığı ve Ulubat Gölü'nü de gezer. Araç sabah 04:00'te Beylikdüzü'nden yola çıkar, İstanbul'da Avcılar, İncirli, Mecidiyeköy, Kadıköy ve Kartal'dan yolcu alır.",
     departurePoints: ["Beylikdüzü", "Avcılar", "İncirli", "Mecidiyeköy", "Kadıköy", "Kartal", "Gebze"],
     departureTimes: [
       { time: "04:00", place: "Beylikdüzü, Migros önü" },
@@ -110,9 +110,9 @@ const tours: Tour[] = [
         ],
       },
       {
-        title: "Ekstra gece eklenirse (+3.999 TL, 2 gece 3 gün)",
+        title: "Ekstra gece eklenirse (tur bitiminden sonra, gece başı +3.999 TL)",
         items: [
-          "Tur programına ek olarak 1 gece daha konaklama",
+          "Tur bitiminde, eklenen gece sayısı kadar ek konaklama",
           "Cumalıkızık",
           "Trilye",
           "Gölyazı",
@@ -147,7 +147,7 @@ const tours: Tour[] = [
     ],
     excluded: ["İlk gün öğle yemeği", "Son gün öğle yemeği", "Kişisel harcamalar"],
     dates: [
-      { start: "2026-12-19", end: "2026-12-20", label: "1 gece 2 gün", note: "İsteğe bağlı +1 gece: +3.999 TL (18-20 Aralık, 2 gece 3 gün)" },
+      { start: "2026-12-19", end: "2026-12-20", label: "1 gece 2 gün", note: "Tur bitiminden sonra isteğe bağlı ekstra gece: gece başı +3.999 TL" },
     ],
   },
 ];

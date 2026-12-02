@@ -34,7 +34,7 @@ const TOUR = {
   code: "ULU",
   dates: [
     { d: "19-20 ARALIK", p: "1 GECE 2 GÜN" },
-    { d: "+3.999 TL · 18-20 ARALIK", p: "+1 GECE EKLE", small: true },
+    { d: "TUR SONRASI · GECE BAŞI +3.999 TL", p: "+ EKSTRA GECE", small: true },
   ],
   hotels: "Ramada · Karinna · Fahri · Velmore · Anemon · Holiday Inn · Nefes Bungalov",
   allStops: "Beylikdüzü 04:00 · Avcılar · İncirli · Mecidiyeköy · Kadıköy · Kartal · Gebze",
@@ -184,7 +184,7 @@ async function poster(uni) {
         brush(x, y, 450, 118, rot, i ? "#ffffff" : "#0b2a5b") +
         `<g transform="rotate(${rot} ${x + 225} ${y + 59})">` +
         `<text x="${x + 225}" y="${y + 54}" text-anchor="middle" font-family="${F}" font-weight="900" font-size="44" fill="${i ? "#0b2a5b" : "#ffffff"}">${esc(p)}</text>` +
-        `<text x="${x + 225}" y="${y + 96}" text-anchor="middle" font-family="${F}" font-weight="800" font-size="${small ? 25 : 30}" letter-spacing="${small ? 0 : 2}" fill="${i ? "#1f5fb8" : "#ffd166"}">${esc(d)}</text>` +
+        `<text x="${x + 225}" y="${y + 96}" text-anchor="middle" font-family="${F}" font-weight="800" font-size="${small ? 22 : 30}" letter-spacing="${small ? 0 : 2}" fill="${i ? "#1f5fb8" : "#ffd166"}">${esc(d)}</text>` +
         `</g>`
       );
     })
