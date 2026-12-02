@@ -33,10 +33,10 @@ const phone = `0${OP.whatsapp.slice(2, 5)} ${OP.whatsapp.slice(5, 8)} ${OP.whats
 const TOUR = {
   code: "ULU",
   dates: [
-    { d: "19-20 ARALIK", p: "1 GECE 2 GÜN" },
+    { d: "19-20 ARALIK · 4.999 TL'DEN", p: "1 GECE 2 GÜN", small: true },
     { d: "TUR SONRASI · GECE BAŞI +3.999 TL", p: "+ EKSTRA GECE", small: true },
   ],
-  hotels: "Ramada · Karinna · Fahri · Velmore · Anemon · Holiday Inn · Nefes Bungalov",
+  hotels: "Anemon 4.999 · Velmore 5.499 · Nefes 5.999 · Holiday Inn 6.499 · Ramada 6.999 TL",
   allStops: "Beylikdüzü 04:00 · Avcılar · İncirli · Mecidiyeköy · Kadıköy · Kartal · Gebze",
 };
 

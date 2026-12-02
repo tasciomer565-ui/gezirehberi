@@ -158,17 +158,17 @@ posts.push(["04-bursa-tarihi-koyler.png", () => {
 posts.push(["05-konaklama.png", () => {
   const l = listCard(
     [
-      ["Ramada by Wyndham"],
-      ["Nefes Bungalov Evleri"],
-      ["Fahri Otel", "Alkolsüz her şey dahil"],
-      ["Karinna Otel", "Alkollü her şey dahil"],
-      ["Holiday Inn City Centre"],
-      ["Anemon Gönülferah Hotel"],
-      ["Velmore Hotel"],
+      ["Anemon Gönülferah · 4.999 TL", "Kampanyalı"],
+      ["Velmore Hotel · 5.499 TL"],
+      ["Nefes Bungalov Evleri · 5.999 TL"],
+      ["Holiday Inn City Centre · 6.499 TL"],
+      ["Ramada by Wyndham Nilüfer · 6.999 TL"],
+      ["Karinna Otel", "Alkollü her şey dahil · fiyat için sor"],
+      ["Fahri Otel", "Alkolsüz her şey dahil · fiyat için sor"],
     ],
     { y: 360, numbered: false, size: 36, sub: 26 }
   );
-  return `${winterBg(55)}${header(true)}${title(["KONAKLAMA", "SEÇENEKLERİ"], 190, { size: 80 })}${l.svg}${footer(true)}`;
+  return `${winterBg(55)}${header(true)}${title(["OTELLER VE", "KİŞİ BAŞI FİYATLAR"], 190, { size: 72 })}${l.svg}${footer(true)}`;
 }]);
 
 // 6) Kalkış noktaları ve saatleri

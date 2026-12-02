@@ -232,7 +232,8 @@ function drawFrame(t, D) {
         g.drawImage(h.img, x + 8 + (150 - h.img.width * r) / 2, y + 8 + (88 - h.img.height * r) / 2, h.img.width * r, h.img.height * r);
         g.restore(); tx = x + 180;
       }
-      text(h.name, tx, y + (h.note ? 50 : 66), { size: fitSize(h.name, x + 820 - tx, 40), color: "#fff", align: "left", shadow: false, alpha: a * p });
+      if (h.price) text(h.price, x + 810, y + 66, { size: 38, color: GOLD, align: "right", shadow: false, alpha: a * p });
+      text(h.name, tx, y + (h.note ? 50 : 66), { size: fitSize(h.name, x + (h.price ? 620 : 820) - tx, 40), color: "#fff", align: "left", shadow: false, alpha: a * p });
       if (h.note) text(h.note, tx, y + 88, { size: 28, weight: 700, color: GOLD, align: "left", shadow: false, alpha: a * p });
     });
   }
@@ -387,7 +388,8 @@ function drawFrame2(t, D) {
   a = sceneAlpha(t, 2.4, 4.8, 0.25);
   if (a > 0) {
     text("1 GECE 2 GÜN", 540, 520, { size: 96, stroke: NAVY, sw: 9, alpha: a * easeOut(prog(t, 2.4, 0.3)) });
-    text("Ulaşım + Otel + Yemek + Club", 540, 600, { size: 48, weight: 800, color: GOLD, stroke: NAVY, sw: 6, alpha: a * easeOut(prog(t, 2.6, 0.3)) });
+    text(D.minPrice ? `kişi başı ${D.minPrice}'den` : "Ulaşım + Otel + Yemek + Club", 540, 610, { size: D.minPrice ? 66 : 48, weight: 900, color: GOLD, stroke: NAVY, sw: 7, alpha: a * easeOut(prog(t, 2.6, 0.3)) });
+    if (D.minPrice) text("Ulaşım + Otel + Yemek + Club dahil", 540, 680, { size: 40, weight: 800, stroke: NAVY, sw: 5, alpha: a * easeOut(prog(t, 2.75, 0.3)) });
     const sc = easeBack(prog(t, 2.9, 0.4));
     g.save(); g.translate(540, 860); g.rotate(-0.04); g.scale(sc, sc);
     brush(0, 0, 820, 260, 0, "#fff", a);
@@ -413,8 +415,10 @@ function drawFrame2(t, D) {
       const p = easeOut(prog(t, 7.75 + i * 0.13, 0.3));
       const y = 520 + i * 118;
       g.save(); g.globalAlpha = a * p; g.fillStyle = "#fff"; g.shadowColor = "rgba(2,16,51,0.3)"; g.shadowBlur = 14; rrect(140 + (1 - p) * 400, y, 800, 96, 26); g.fill(); g.restore();
-      text(`• ${h.name}`, 540 + (1 - p) * 400, y + (h.note ? 46 : 62), { size: 38, color: NAVY, shadow: false, alpha: a * p });
-      if (h.note) text(h.note, 540 + (1 - p) * 400, y + 82, { size: 26, weight: 700, color: RED, shadow: false, alpha: a * p });
+      const ox = (1 - p) * 400;
+      text(h.name, 180 + ox, y + (h.note ? 46 : 62), { size: fitSize(h.name, 560, 38), color: NAVY, align: "left", shadow: false, alpha: a * p });
+      if (h.note) text(h.note, 180 + ox, y + 82, { size: 26, weight: 700, color: RED, align: "left", shadow: false, alpha: a * p });
+      text(h.price || "Fiyat için sor", 910 + ox, y + 62, { size: h.price ? 40 : 28, color: h.price ? RED : "#33507f", align: "right", shadow: false, alpha: a * p });
     });
   }
   // 5) Dahil 10.2-12.6

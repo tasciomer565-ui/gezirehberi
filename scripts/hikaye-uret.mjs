@@ -40,10 +40,17 @@ function data() {
   // Yalnızca kullanım izni olan fotoğraflar konmalı (otelin/organizatörün izni).
   fs.mkdirSync(photoDir, { recursive: true });
   const photos = fs.readdirSync(photoDir);
-  const hotels = [...tours.matchAll(/\{\s*name:\s*"([^"]+)"(?:,\s*note:\s*"([^"]+)")?\s*\}/g)].map((m) => {
+  const hotels = [...tours.matchAll(/\{\s*name:\s*"([^"]+)"([^}]*)\}/g)].map((m) => {
     const slug = hotelSlug(m[1]);
     const file = photos.find((f) => f.replace(/\.(jpe?g|png|webp)$/i, "") === slug);
-    return { name: m[1], note: m[2], slug, photo: file ? `/otel-foto/${encodeURIComponent(file)}` : undefined };
+    const price = (m[2].match(/priceTL:\s*(\d+)/) || [])[1];
+    return {
+      name: m[1],
+      note: (m[2].match(/note:\s*"([^"]+)"/) || [])[1],
+      price: price ? `${Number(price).toLocaleString("tr-TR")} TL` : undefined,
+      slug,
+      photo: file ? `/otel-foto/${encodeURIComponent(file)}` : undefined,
+    };
   });
   fs.writeFileSync(
     path.join(photoDir, "OKUBENI.txt"),
@@ -60,6 +67,7 @@ function data() {
       agency: pick("name"),
       tursab: pick("tursabNo"),
       hotels,
+      minPrice: hotels.filter((h) => h.price).map((h) => h.price)[0],
       included: [
         "Gidiş-dönüş ulaşım",
         "1 gece otel konaklaması",

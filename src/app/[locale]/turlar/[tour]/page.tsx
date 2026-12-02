@@ -115,7 +115,7 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
                   {d.label && <span className="font-semibold text-ink/70"> · {d.label}</span>}
                 </p>
                 <p className="text-sm text-ink/70">
-                  {d.priceTL ? `Kişi başı ${tl(d.priceTL)}` : "Fiyat için WhatsApp'tan sorun"}
+                  {d.priceTL ? `Kişi başı ${tl(d.priceTL)}'den başlayan fiyatlarla` : "Fiyat için WhatsApp'tan sorun"}
                   {d.note ? ` · ${d.note}` : ""}
                 </p>
               </div>
@@ -159,13 +159,14 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
       {tour.hotels && tour.hotels.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-2 font-display text-2xl italic text-ink">Konaklama seçenekleri</h2>
-          <p className="mb-4 text-sm text-ink/65">Otel seçimi ve fiyat farkı pakete göre değişir; uygunluğu WhatsApp&apos;tan sorabilirsiniz.</p>
+          <p className="mb-4 text-sm text-ink/65">Fiyatlar kişi başıdır ve 1 gece 2 gün turun ulaşım, konaklama ve dahil tüm hizmetlerini kapsar. Tur sonrası ekstra gece: gece başı +3.999 TL.</p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {tour.hotels.map((h) => (
               <li key={h.name} className="flex items-center gap-2 rounded-xl border border-ink/10 bg-paper p-3 text-sm">
                 <Hotel size={16} className="shrink-0 text-kiremit" />
                 <span className="font-bold text-ink">{h.name}</span>
                 {h.note && <span className="text-ink/65">· {h.note}</span>}
+                <span className="ml-auto shrink-0 font-bold text-kiremit">{h.priceTL ? tl(h.priceTL) : "Fiyat için sorun"}</span>
               </li>
             ))}
           </ul>
