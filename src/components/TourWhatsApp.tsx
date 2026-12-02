@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { MessageCircle } from "lucide-react";
+import { getUniversity } from "@/lib/data/universities";
 
 const noopSubscribe = () => () => {};
 
@@ -69,13 +70,14 @@ export function TourWhatsAppButton({
       target="_blank"
       rel="nofollow noopener"
       onClick={(e) => {
-        // Okul kodu varsa mesajdaki [YD-ULU] etiketi [YD-ULU-itu] olur.
+        // Okul bağlantısıyla gelindiyse mesajın sonuna okul adı eklenir:
+        // "... bilgi almak istiyorum. (İstanbul Teknik Üniversitesi)"
         const ref = readRef();
-        if (ref) {
-          e.currentTarget.href = href.replace(
-            encodeURIComponent(`[YD-${tourCode}]`),
-            encodeURIComponent(`[YD-${tourCode}-${ref}]`)
-          );
+        const school = ref ? getUniversity(ref) : undefined;
+        if (school) {
+          // text bağlantının son parametresi (bkz. whatsappHref); URLSearchParams
+          // boşluğu "+" yaptığı için elle %20 ile eklenir.
+          e.currentTarget.href = href + encodeURIComponent(` (${school.name})`);
         }
         const g = (window as unknown as { gtag?: Gtag }).gtag;
         g?.("event", "whatsapp_tur", { tour: tourCode, ref: ref ?? "" });

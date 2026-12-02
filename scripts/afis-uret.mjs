@@ -4,7 +4,7 @@
 // Kullanım:  node scripts/afis-uret.mjs            -> afisler/*.png (tümü)
 //            node scripts/afis-uret.mjs itu boun   -> yalnızca bu okullar
 //
-// QR kod doğrudan WhatsApp'ı açar; mesajda okul kodu ([YD-ULU-itu]) hazır
+// QR kod doğrudan WhatsApp'ı açar; mesajın sonunda okul adı (parantez içinde) hazır
 // gelir, böylece hangi okuldan kayıt geldiği görünür. Okul logosu
 // kullanılmaz (marka hakkı), yalnızca okul adı yazılır. Görsellerin tamamı
 // bu betikte çizilir (fotoğraf yok, lisans sorunu yok).
@@ -136,7 +136,10 @@ function icon(name, x, y, size, color) {
 async function poster(uni) {
   const ref = uni?.ref;
   // Kısa mesaj = seyrek QR, basılı afişte kolay okunur.
-  const msg = `Merhaba, Uludağ turu hakkında bilgi almak istiyorum. [YD-${TOUR.code}${ref ? `-${ref}` : ""}]`;
+  // Okul afişinde sonuna okul adı, genel öğrenci afişinde "(Üniversite
+  // öğrencisiyim)", herkese açık afişte hiçbir şey eklenmez.
+  const tag = uni?.public ? "" : uni ? ` (${uni.name})` : " (Üniversite öğrencisiyim)";
+  const msg = `Merhaba, Uludağ turu hakkında bilgi almak istiyorum.${tag}`;
   const wa = `https://wa.me/${OP.whatsapp}?text=${encodeURIComponent(msg)}`;
   const qr = (await QRCode.toString(wa, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0b2a5b", light: "#ffffff" } }))
     .replace(/<\?xml[^>]*>/, "")
@@ -275,11 +278,20 @@ const files = [];
 if (!only.length || only.includes("herkes")) files.push(await poster({ ref: "herkes", public: true }));
 if (!only.length) files.push(await poster(null));
 for (const u of list) files.push(await poster(u));
-// WhatsApp'a gelen [YD-ULU-kod] etiketinin hangi okul olduğunu gösteren liste.
+// Okul listesi: afiş, video, site bağlantısı ve hikâye çıkartması için WhatsApp
+// bağlantısı (mesajın sonunda okul adı yazar).
+const waLink = (tag) => `https://wa.me/${OP.whatsapp}?text=${encodeURIComponent(`Merhaba, Uludağ turu hakkında bilgi almak istiyorum.${tag}`)}`;
 fs.writeFileSync(
   path.join(root, "afisler", "okul-kodlari.csv"),
-  "﻿Kod;Okul;Afiş;Site bağlantısı\n" +
-    unis.map((u) => `YD-ULU-${u.ref};${u.name};uludag-${u.ref}.png;https://www.yoldefterim.com.tr/tr/turlar/universite-ogrencileri?ref=${u.ref}`).join("\n") +
+  "﻿Hedef;Afiş;Video;Site bağlantısı;WhatsApp bağlantısı (hikâye çıkartması)\n" +
+    [
+      `Herkese açık;uludag-herkes.png;video/hikaye-uludag-herkes.mp4;https://www.yoldefterim.com.tr/tr/turlar/istanbul-cikisli-uludag-turu;${waLink("")}`,
+      `Tüm üniversiteliler;uludag-genel.png;video/hikaye-uludag-genel.mp4;https://www.yoldefterim.com.tr/tr/turlar/universite-ogrencileri;${waLink(" (Üniversite öğrencisiyim)")}`,
+      ...unis.map(
+        (u) =>
+          `${u.name};uludag-${u.ref}.png;video/hikaye-uludag-${u.ref}.mp4;https://www.yoldefterim.com.tr/tr/turlar/universite-ogrencileri?ref=${u.ref};${waLink(` (${u.name})`)}`
+      ),
+    ].join("\n") +
     "\n"
 );
 console.log(`${files.length} afiş üretildi -> ${path.join(root, "afisler")}`);

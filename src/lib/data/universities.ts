@@ -3,7 +3,7 @@
 // kullanılmaz (marka hakkı); yalnızca ad.
 //
 // ref: okul paylaşım kodu. Tur bağlantısına ?ref=<ref> eklenir, WhatsApp
-// mesajındaki kod [YD-ULU-<ref>] olur; hangi okuldan kayıt geldiği görünür.
+// mesajının sonuna okul adı parantez içinde eklenir; hangi okuldan kayıt geldiği görünür.
 // departure: ana yerleşkenin ilçesine göre en yakın tur kalkış noktası (öneri;
 // Uludağ Festivali 2026 kalkış listesi).
 

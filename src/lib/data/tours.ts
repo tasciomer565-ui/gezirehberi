@@ -1,7 +1,7 @@
 // İstanbul çıkışlı turlar (2026-12-02). Rezervasyon ve ödeme YOK: her tur
 // sayfası, Yol Defteri sahibinin WhatsApp hattına hazır bir
 // mesajla yönlendirir. Satış, sözleşme ve fatura acentededir; Yol Defteri
-// yalnızca yönlendirir. Mesajdaki [YD-...] kodu talebin buradan geldiğini
+// yalnızca yönlendirir. Mesajdaki "Yol Defteri'nde gördüğüm" ifadesi talebin buradan geldiğini
 // acenteye gösterir.
 //
 // YAYIN KURALI: TOURS_DRAFT true iken (ya da acente bilgisi boşken) sayfalar
@@ -180,6 +180,6 @@ export function formatTourDate(d: TourDate): string {
 
 export function whatsappHref(tour: Tour, date?: TourDate): string {
   const when = date ? ` (${formatTourDate(date)}${date.label ? `, ${date.label}` : ""})` : "";
-  const text = `Merhaba, Yol Defteri'nde gördüğüm "${tour.name}"${when} hakkında bilgi almak istiyorum. [YD-${tour.code}]`;
+  const text = `Merhaba, Yol Defteri'nde gördüğüm "${tour.name}"${when} hakkında bilgi almak istiyorum.`;
   return `https://wa.me/${TOUR_OPERATOR.whatsapp}?text=${encodeURIComponent(text)}`;
 }
