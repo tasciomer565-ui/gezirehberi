@@ -2,6 +2,7 @@ import Link from "@/components/PlainLink";
 import { Info, Sparkles, Users, ArrowRight, MapPin, Mountain, Car } from "lucide-react";
 import type { CityQuickFacts } from "@/lib/data/quickFacts";
 import type { Locale } from "@/lib/i18n";
+import { withGenitive } from "@/lib/turkish";
 
 interface QuickFactsCardProps {
   facts: CityQuickFacts;
@@ -87,7 +88,7 @@ export default function QuickFactsCard({ facts, cityName, locale }: QuickFactsCa
           <div className="mb-3 flex items-center gap-2">
             <Users size={15} className="text-kiremit shrink-0" />
             <h2 className="text-xs font-bold uppercase tracking-wider text-kiremit">
-              {isTr ? `${cityName}'in Ünlü İsimleri` : `Notable People from ${cityName}`}
+              {isTr ? `${withGenitive(cityName)} Ünlü İsimleri` : `Notable People from ${cityName}`}
             </h2>
           </div>
           <ul className="space-y-2 text-sm">

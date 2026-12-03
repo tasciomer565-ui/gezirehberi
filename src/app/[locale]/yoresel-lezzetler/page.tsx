@@ -15,7 +15,8 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
   const totalFoods = allCities.reduce((sum, c) => sum + c.localFood.length, 0);
-  const title = "Türkiye Yöresel Lezzetleri: 85 İl";
+  // "85 İl" yanlıştı (81 il var; 85 = iller + Bodrum, Çeşme, Kapadokya gibi beldeler).
+  const title = "Türkiye Yöresel Lezzetleri: 85 Şehir ve Tatil Beldesi";
   const description = `Türkiye genelinde ${totalFoods} meşhur yöresel yemek ve tatlı: Gaziantep, Adana, Hatay, Trabzon, İzmir, Konya ve 85 şehirde ne yenir, malzemeleri ve mevsimleri.`;
   return {
     title,

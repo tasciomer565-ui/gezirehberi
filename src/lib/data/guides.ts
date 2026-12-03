@@ -110,10 +110,11 @@ Bu ifadeleri telefonunuza not almanız veya bir fotoğrafını çekmeniz, çevri
     summary:
       "Türkiye'yi ziyaret edecek yabancı turistler için vize gereklilikleri, e-Vize sistemi ve pasaport süresi hakkında genel bilgilendirme.",
     publishedAt: "2026-08-17",
+    updatedAt: "2026-12-04", // pasaport süresi kuralı düzeltildi (YUKK md. 7)
     body: `Bu sayfa genel bir bilgilendirme amaçlıdır — vize kuralları ülkeden ülkeye ve zaman içinde değişebilir. Seyahatinizden önce mutlaka Türkiye Cumhuriyeti Dışişleri Bakanlığı'nın resmi e-Vize sitesini (evisa.gov.tr) veya bulunduğunuz ülkedeki Türk konsolosluğunu kontrol edin. Buradaki bilgiler yerine geçmez, sadece genel bir yönlendirmedir.
 
 PASAPORT SÜRESİ
-Türkiye'ye giriş için pasaportunuzun genellikle giriş tarihinden itibaren en az 60 gün geçerli olması istenir (bazı ülke vatandaşları için bu süre farklı olabilir). Pasaportunuzun son kullanma tarihini seyahatten önce mutlaka kontrol edin.
+Pasaportunuzun, size tanınan kalış süresinin (vize ya da vize muafiyeti süresi) bitiminden sonra en az 60 gün daha geçerli olması gerekir (6458 sayılı Yabancılar ve Uluslararası Koruma Kanunu, madde 7). Örneğin 90 gün kalabileceğiniz bir girişte pasaportun giriş tarihinden itibaren en az 150 gün geçerli olması gerekir. Bazı ülke vatandaşları kimlik kartıyla da giriş yapabilir; ülkenize özel kuralı evisa.gov.tr üzerinden doğrulayın. Pasaportunuzun son kullanma tarihini seyahatten önce mutlaka kontrol edin.
 
 E-VİZE SİSTEMİ
 Birçok ülke vatandaşı, Türkiye'nin resmi e-Vize (e-Visa) sistemi üzerinden internet üzerinden başvuru yaparak kısa süreli (genellikle 30 veya 90 gün) turistik vize alabilir. Başvuru tamamen evisa.gov.tr adresinden yapılır — bu, tek resmi kanaldır. Üçüncü parti "vize danışmanlığı" sitelerine ekstra ücret ödemenize gerek yoktur.

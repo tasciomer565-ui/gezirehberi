@@ -67,3 +67,23 @@ export function withLocative(properNoun: string): string {
 export function withAblative(properNoun: string): string {
   return `${properNoun}'${ablativeSuffix(properNoun)}`;
 }
+
+/**
+ * Genitive ("-in/-ın/-un/-ün", "-nin/-nın/-nun/-nün" after a vowel), which
+ * follows the four-way vowel harmony (küçük ünlü uyumu):
+ *   İstanbul -> İstanbul'un   Ankara -> Ankara'nın   İzmir -> İzmir'in
+ *   Ordu -> Ordu'nun          Düzce -> Düzce'nin     Göreme -> Göreme'nin
+ */
+export function withGenitive(properNoun: string): string {
+  const w = lower(properNoun).replace(/[^a-zçğıöşüâ]+$/u, "");
+  let vowel = "ı";
+  for (let i = w.length - 1; i >= 0; i--) {
+    const ch = w[i];
+    if ("aıâ".includes(ch)) { vowel = "ı"; break; }
+    if ("ei".includes(ch)) { vowel = "i"; break; }
+    if ("ou".includes(ch)) { vowel = "u"; break; }
+    if ("öü".includes(ch)) { vowel = "ü"; break; }
+  }
+  const endsInVowel = /[aıouâeiöü]$/u.test(w);
+  return `${properNoun}'${endsInVowel ? "n" : ""}${vowel}n`;
+}
