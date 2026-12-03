@@ -47,6 +47,7 @@ function data() {
     return {
       name: m[1],
       note: (m[2].match(/note:\s*"([^"]+)"/) || [])[1],
+      soldOut: /soldOut:\s*true/.test(m[2]),
       price: price ? `${Number(price).toLocaleString("tr-TR")} TL` : undefined,
       slug,
       photo: file ? `/otel-foto/${encodeURIComponent(file)}` : undefined,
@@ -104,6 +105,8 @@ http
     }
     let f;
     if (url.pathname === "/" || url.pathname === "/index.html") f = path.join(root, "scripts", "hikaye", "index.html");
+    // "Hafta sonu yeter" Reels videosu (2026-12-03)
+    else if (url.pathname === "/hafta-sonu") f = path.join(root, "scripts", "hikaye", "hafta-sonu.html");
     else if (url.pathname.startsWith("/otel-foto/")) {
       f = path.join(photoDir, path.basename(decodeURIComponent(url.pathname)));
       if (!fs.existsSync(f)) return res.writeHead(404).end();

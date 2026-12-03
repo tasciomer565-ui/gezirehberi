@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Hafta sonu yeter — Uludağ videosu</title>
+<style>
+  body { margin: 0; background: #111; color: #eee; font: 14px Segoe UI, sans-serif; }
+  #log { padding: 8px; white-space: pre-wrap; }
+  canvas { display: block; height: 80vh; margin: 8px auto; }
+</style>
+</head>
+<body>
+<div id="log">hazırlanıyor…</div>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// "Kayak için yıllık izin gerekmez, hafta sonu yeter" — Uludağ turu Reels
+// videosu (2026-12-03). Kullanıcının gönderdiği örnek videonun anlatım
+// biçimi: açık mavi gökyüzü, kelime kelime beliren başlık, vurgulu kelimeler
+// lacivert kutuda, sahneye yapıştırılan etiketler, gün gün ilerleyen hikâye.
+// Çizimler burada yapılır (başka videodan görsel alınmaz). Ses yok:
+// kullanıcı kendisi seslendirir; okuma metni afisler/video/hafta-sonu-metin.txt.
+// Bilgiler: src/lib/data/tours.ts (program, oteller, fiyatlar). Otel imkânları
+// otel ilanlarından doğrulandı (Gold Majesty: hamam, sauna, buhar odası,
+// kapalı havuz, masaj ücretli; Velmore: hamam, sauna). Kayak ekipmanı ve
+// eğitmen pakete dahil değil: "pistte kiralanır, ücreti ayrı" denir.
+//   node scripts/hikaye-uret.mjs  ->  http://127.0.0.1:3178/hafta-sonu
+//   ?preview=12.5 -> tek kare
+import { Muxer, ArrayBufferTarget } from "/lib/mp4-muxer.mjs";
+
+const W = 1080, H = 1920, FPS = 30;
+const cv = document.getElementById("c");
+const g = cv.getContext("2d");
+const log = (m) => (document.getElementById("log").textContent = m);
+const F = '"Segoe UI", "Segoe UI Emoji", Arial, sans-serif';
+
+const NAVY = "#12305f", CHIP = "#163f86", ORANGE = "#e8692c", RED = "#e2492c", MINT = "#1f9d55", SKIN = "#f3c9a5", GREY = "#8fa3bf";
+const GROUND = 1330;
+
+// ---------- yardımcılar ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeBack = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const prog = (t, s, d) => clamp((t - s) / d);
+function rng(seed) { let s = seed; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); }
+function rrect(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function T(str, x, y, { size = 60, weight = 800, color = NAVY, align = "center", alpha = 1, spacing = 0 } = {}) {
+  g.save(); g.globalAlpha *= alpha; g.font = `${weight} ${size}px ${F}`; g.textAlign = align; g.textBaseline = "alphabetic";
+  if ("letterSpacing" in g) g.letterSpacing = `${spacing}px`;
+  g.fillStyle = color; g.fillText(str, x, y); g.restore();
+}
+function fit(str, maxW, size, weight = 800) {
+  g.font = `${weight} ${size}px ${F}`;
+  while (g.measureText(str).width > maxW && size > 18) { size -= 2; g.font = `${weight} ${size}px ${F}`; }
+  return size;
+}
+// dolgu + koyu kontur (çizgi film görünümü)
+function ink(fill, lw = 5) { g.fillStyle = fill; g.fill(); g.lineWidth = lw; g.strokeStyle = NAVY; g.lineJoin = "round"; g.lineCap = "round"; g.stroke(); }
+function pop(t, s, d = 0.4) { return easeBack(prog(t, s, d)); }
+
+// ---------- arka plan ----------
+const flakes = (() => { const r = rng(11); return Array.from({ length: 60 }, () => ({ x: r() * W, y: r() * H, s: r() * 4 + 2, v: r() * 50 + 30, w: r() * 6 })); })();
+function background(t) {
+  const gr = g.createLinearGradient(0, 0, 0, GROUND);
+  gr.addColorStop(0, "#bcdcf7"); gr.addColorStop(1, "#eaf4fd");
+  g.fillStyle = gr; g.fillRect(0, 0, W, GROUND);
+  // güneş (solda, ufka yakın)
+  const sx = 150, sy = 1020;
+  const rg = g.createRadialGradient(sx, sy, 10, sx, sy, 190); rg.addColorStop(0, "rgba(255,226,140,0.9)"); rg.addColorStop(1, "rgba(255,226,140,0)");
+  g.fillStyle = rg; g.fillRect(0, 700, 500, 600);
+  g.fillStyle = "#ffe08a"; g.beginPath(); g.arc(sx, sy, 62, 0, Math.PI * 2); g.fill();
+  // uzak dağlar
+  g.fillStyle = "#cfe1f4"; g.beginPath(); g.moveTo(0, GROUND);
+  [[0, 1210], [130, 1150], [260, 1230], [420, 1120], [560, 1220], [700, 1140], [860, 1240], [980, 1170], [1080, 1220], [1080, GROUND]].forEach(([x, y]) => g.lineTo(x, y)); g.fill();
+  g.fillStyle = "#b9d3ee"; g.beginPath(); g.moveTo(0, GROUND);
+  [[0, 1270], [180, 1215], [330, 1285], [520, 1225], [690, 1290], [880, 1230], [1080, 1290], [1080, GROUND]].forEach(([x, y]) => g.lineTo(x, y)); g.fill();
+  // zemin
+  const sg = g.createLinearGradient(0, GROUND, 0, H); sg.addColorStop(0, "#ffffff"); sg.addColorStop(1, "#e6f0fa");
+  g.fillStyle = sg; g.fillRect(0, GROUND, W, H - GROUND);
+  g.fillStyle = NAVY; g.fillRect(0, GROUND - 2, W, 4);
+  // kar taneleri
+  g.save(); g.fillStyle = "#fff";
+  for (const f of flakes) { const y = (f.y + f.v * t) % (GROUND + 20) - 10, x = (f.x + Math.sin(t + f.w) * 12 + W) % W; g.globalAlpha = 0.85; g.beginPath(); g.arc(x, y, f.s, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+}
+
+// ---------- başlık: kelime kelime ----------
+// "*...*" arası lacivert kutulu vurgu. Kelimeler önce soluk gri görünür,
+// sırayla koyulaşır (örnek videodaki gibi).
+function headline(src, t, t0, a, { y = 420, size = 62, maxW = 940, gap = 0.13 } = {}) {
+  const toks = src.match(/\*[^*]+\*|\S+/g).map((w) => ({ w: w.replace(/\*/g, ""), chip: w.startsWith("*") }));
+  g.font = `800 ${size}px ${F}`;
+  const sp = size * 0.28, padX = size * 0.22;
+  const width = (k) => g.measureText(k.w).width + (k.chip ? padX * 2 : 0);
+  const lines = [[]]; let lw = 0;
+  for (const k of toks) { const w = width(k); if (lw + w > maxW && lines.at(-1).length) { lines.push([]); lw = 0; } lines.at(-1).push(k); lw += w + sp; }
+  const lh = size * 1.32; let idx = 0;
+  lines.forEach((ln, li) => {
+    const total = ln.reduce((s, k) => s + width(k), 0) + sp * (ln.length - 1);
+    let x = 540 - total / 2; const yy = y + li * lh;
+    for (const k of ln) {
+      const w = width(k), rev = easeOut(prog(t, t0 + 0.15 + idx * gap, 0.22));
+      if (k.chip) {
+        g.save(); g.globalAlpha = a * (0.25 + 0.75 * rev);
+        const sc = 0.85 + 0.15 * easeBack(prog(t, t0 + 0.15 + idx * gap, 0.3));
+        g.translate(x + w / 2, yy - size * 0.33); g.scale(sc, sc);
+        rrect(-w / 2, -size * 0.62, w, size * 1.18, 12); g.fillStyle = rev > 0.05 ? CHIP : "#d5e2f2"; g.fill(); g.restore();
+        T(k.w, x + padX, yy, { size, align: "left", color: rev > 0.05 ? "#fff" : GREY, alpha: a });
+      } else {
+        T(k.w, x, yy, { size, align: "left", color: GREY, alpha: a * 0.55 * (1 - rev) });
+        T(k.w, x, yy, { size, align: "left", alpha: a * rev });
+      }
+      x += w + sp; idx++;
+    }
+  });
+}
+
+// ---------- etiketler ----------
+function sticker(str, x, y, t, t0, { rot = -6, size = 38, bg = "#fff", color = NAVY, strike = -1, a = 1 } = {}) {
+  const p = pop(t, t0, 0.35); if (p <= 0) return;
+  g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate((rot * Math.PI) / 180); g.scale(p, p);
+  g.font = `900 ${size}px ${F}`; const w = g.measureText(str).width + size * 1.1, h = size * 1.7;
+  g.shadowColor = "rgba(18,48,95,0.25)"; g.shadowBlur = 14; g.shadowOffsetY = 6;
+  rrect(-w / 2, -h / 2, w, h, 16); g.fillStyle = bg; g.fill(); g.shadowColor = "transparent";
+  g.lineWidth = 5; g.strokeStyle = NAVY; g.stroke();
+  T(str, 0, size * 0.36, { size, weight: 900, color });
+  if (strike >= 0) {
+    const s = easeOut(prog(t, strike, 0.3));
+    if (s > 0) { g.strokeStyle = RED; g.lineWidth = 10; g.lineCap = "round"; g.beginPath(); g.moveTo(-w / 2 - 10, 6); g.lineTo(-w / 2 - 10 + (w + 20) * s, -4); g.stroke(); }
+  }
+  g.restore();
+}
+function checkBox(x, y, s, on) {
+  rrect(x - s / 2, y - s / 2, s, s, s * 0.28); g.fillStyle = on ? MINT : "#fff"; g.fill(); g.lineWidth = 4; g.strokeStyle = on ? MINT : "#c4d2e4"; g.stroke();
+  if (on) { g.strokeStyle = "#fff"; g.lineWidth = s * 0.14; g.lineCap = "round"; g.beginPath(); g.moveTo(x - s * 0.24, y); g.lineTo(x - s * 0.05, y + s * 0.2); g.lineTo(x + s * 0.26, y - s * 0.2); g.stroke(); }
+}
+
+// ---------- karakter ----------
+// Ayak tabanı (x, y); boy ~280 px (s = 1). Turuncu bere, lacivert pantolon.
+function head(x, y, { goggles = false, smile = 1 } = {}) {
+  g.beginPath(); g.arc(x, y, 36, 0, Math.PI * 2); ink(SKIN);
+  g.beginPath(); g.arc(x, y - 6, 38, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); ink(ORANGE);
+  g.beginPath(); g.arc(x, y - 50, 11, 0, Math.PI * 2); ink("#fff", 4);
+  rrect(x - 40, y - 14, 80, 14, 6); ink("#f4a259", 4);
+  if (goggles) { rrect(x - 30, y + 2, 60, 22, 10); ink("#4fc3f7", 4); }
+  else { g.fillStyle = NAVY; g.beginPath(); g.arc(x - 12, y + 8, 4.5, 0, Math.PI * 2); g.arc(x + 12, y + 8, 4.5, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = NAVY; g.lineWidth = 4; g.beginPath(); g.arc(x, y + 16, 11 * smile, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+}
+function limb(x1, y1, x2, y2, col, w = 22) {
+  g.save(); g.lineCap = "round"; g.strokeStyle = NAVY; g.lineWidth = w + 9; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+  g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.restore();
+}
+function guy(x, y, s, pose, t, { jacket = "#2f6fd1" } = {}) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const sw = Math.sin(t * 9);
+  if (pose === "sit") {
+    // sandalye + masa
+    rrect(-70, -120, 90, 16, 6); ink("#5a6a8c", 4); g.fillStyle = NAVY; g.fillRect(-30, -104, 8, 104);
+    limb(-30, -125, 40, -125, NAVY, 26); limb(40, -125, 44, -8, NAVY, 24);
+    rrect(-58, -245, 64, 125, 22); ink(jacket);
+    limb(-10, -215, 70, -170, jacket, 20);
+    head(-26, -285);
+    rrect(40, -175, 200, 18, 6); ink("#b07a4a", 4); g.fillStyle = "#8a5a32"; g.fillRect(60, -157, 12, 157); g.fillRect(208, -157, 12, 157);
+    g.save(); g.translate(150, -175); rrect(-62, -80, 110, 80, 8); ink("#d7dde8", 4); rrect(-70, -6, 130, 10, 4); ink("#aab4c4", 3); g.restore();
+    g.fillStyle = "#3f9d4a"; for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(215 + (i - 2) * 9, -215 - Math.abs(i - 2) * -6, 9, 22, (i - 2) * 0.35, 0, Math.PI * 2); g.fill(); }
+    rrect(200, -200, 30, 26, 5); ink("#e8692c", 3);
+  } else if (pose === "ski") {
+    g.rotate(-0.08);
+    rrect(-150, -12, 300, 16, 8); ink("#e2492c", 4);
+    limb(-20, -120, -40, -60, NAVY, 26); limb(-40, -60, -18, -14, NAVY, 24);
+    limb(30, -120, 50, -62, NAVY, 26); limb(50, -62, 40, -14, NAVY, 24);
+    g.save(); g.rotate(0.25); rrect(-45, -250, 92, 135, 24); ink(jacket); g.restore();
+    limb(-10, -210, -80, -150, jacket, 20); limb(40, -215, 110, -160, jacket, 20);
+    g.strokeStyle = "#5a6a8c"; g.lineWidth = 7; g.beginPath(); g.moveTo(-82, -150); g.lineTo(-150, -4); g.moveTo(112, -160); g.lineTo(60, -4); g.stroke();
+    head(30, -285, { goggles: true });
+  } else if (pose === "cheer") {
+    limb(-18, -120, -26, -10, NAVY, 26); limb(18, -120, 26, -10, NAVY, 26);
+    rrect(-46, -250, 92, 135, 24); ink(jacket);
+    limb(-38, -230, -95, -330 - sw * 6, jacket, 20); limb(38, -230, 95, -330 + sw * 6, jacket, 20);
+    head(0, -290, { smile: 1.2 });
+  } else {
+    // stand / walk
+    const k = pose === "walk" ? sw * 22 : 0;
+    limb(-14, -120, -14 - k, -10, NAVY, 26); limb(14, -120, 14 + k, -10, NAVY, 26);
+    if (pose === "walk") { rrect(-80, -245, 50, 100, 14); ink("#5a6a8c"); }
+    rrect(-46, -250, 92, 135, 24); ink(jacket);
+    limb(-38, -225, -50 + k * 0.6, -140, jacket, 20); limb(38, -225, 50 - k * 0.6, -140, jacket, 20);
+    head(0, -290);
+  }
+  g.restore();
+}
+
+// ---------- çizimler ----------
+function van(x, y, s = 1) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  rrect(-20, -200, 60, 10, 4); ink("#e2492c", 3); rrect(60, -200, 60, 10, 4); ink("#1f9d55", 3); rrect(140, -200, 60, 10, 4); ink("#e8692c", 3);
+  rrect(-170, -190, 400, 150, 34); ink("#fff");
+  g.fillStyle = RED; g.fillRect(-168, -95, 396, 18);
+  for (let i = 0; i < 4; i++) { rrect(-140 + i * 82, -168, 66, 54, 8); ink("#9fd0ff", 4); }
+  rrect(186, -168, 30, 54, 8); ink("#9fd0ff", 4);
+  T("YOL DEFTERİ", 30, -54, { size: 22, weight: 900, color: NAVY });
+  for (const wx of [-95, 150]) { g.beginPath(); g.arc(wx, -38, 36, 0, Math.PI * 2); ink("#2b2f3a"); g.beginPath(); g.arc(wx, -38, 14, 0, Math.PI * 2); g.fillStyle = "#c4ccd8"; g.fill(); }
+  g.restore();
+}
+function pine(x, y, h) {
+  const w = h * 0.5;
+  g.fillStyle = "#6b4a2f"; g.fillRect(x - h * 0.035, y - h * 0.1, h * 0.07, h * 0.1);
+  for (let i = 0; i < 3; i++) {
+    const ty = y - h * 0.08 - i * h * 0.24, tw = w * (1 - i * 0.24);
+    g.beginPath(); g.moveTo(x - tw / 2, ty); g.lineTo(x, ty - h * 0.42); g.lineTo(x + tw / 2, ty); g.closePath(); ink(i % 2 ? "#1f7a46" : "#2a8f55", 4);
+    g.fillStyle = "#fff"; g.beginPath(); g.moveTo(x - tw * 0.3, ty - h * 0.18); g.lineTo(x, ty - h * 0.4); g.lineTo(x + tw * 0.3, ty - h * 0.18); g.quadraticCurveTo(x, ty - h * 0.24, x - tw * 0.3, ty - h * 0.18); g.fill();
+  }
+}
+function bigMountain(x, y, s, t) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.beginPath(); g.moveTo(-380, 0); g.lineTo(-120, -420); g.lineTo(-40, -340); g.lineTo(40, -470); g.lineTo(380, 0); g.closePath(); ink("#dbe9f7");
+  g.beginPath(); g.moveTo(-190, -310); g.lineTo(-120, -420); g.lineTo(-40, -340); g.lineTo(40, -470); g.lineTo(140, -310); g.lineTo(80, -330); g.lineTo(20, -290); g.lineTo(-50, -320); g.lineTo(-120, -290); g.closePath(); g.fillStyle = "#fff"; g.fill();
+  g.strokeStyle = "#9cc0e6"; g.lineWidth = 8; g.lineCap = "round";
+  g.beginPath(); g.moveTo(30, -440); g.bezierCurveTo(-80, -300, 120, -200, -40, -20); g.stroke();
+  g.beginPath(); g.moveTo(60, -420); g.bezierCurveTo(200, -300, 80, -160, 220, -20); g.stroke();
+  // teleferik
+  g.strokeStyle = NAVY; g.lineWidth = 3; g.beginPath(); g.moveTo(-360, -60); g.lineTo(20, -440); g.stroke();
+  const k = (t * 0.12) % 1, gx = -360 + k * 380, gy = -60 - k * 380;
+  g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx, gy + 26); g.stroke(); rrect(gx - 20, gy + 26, 40, 34, 8); ink("#e2492c", 3);
+  for (const [px, py, ph] of [[-300, 0, 90], [-250, 0, 70], [250, 0, 95], [310, 0, 70]]) pine(px, py, ph);
+  g.restore();
+}
+function skiSet(x, y, s, t, t0) {
+  // kayak takımı, kask, mont: sırayla gelir, yeşil tik alır
+  const items = [
+    (p) => { g.save(); g.rotate(-0.05); rrect(-26, -230, 22, 230, 11); ink("#e8692c", 4); rrect(8, -230, 22, 230, 11); ink("#e8692c", 4); g.strokeStyle = "#5a6a8c"; g.lineWidth = 6; g.beginPath(); g.moveTo(-56, -220); g.lineTo(-56, 0); g.moveTo(60, -220); g.lineTo(60, 0); g.stroke(); g.restore(); },
+    (p) => { g.beginPath(); g.arc(0, -90, 80, Math.PI, 0); g.lineTo(80, -70); g.lineTo(-80, -70); g.closePath(); ink("#2b2f3a"); rrect(-60, -105, 120, 34, 14); ink("#4fc3f7", 4); },
+    (p) => { rrect(-80, -210, 160, 200, 30); ink(ORANGE); limb(-70, -190, -110, -40, ORANGE, 34); limb(70, -190, 110, -40, ORANGE, 34); g.strokeStyle = NAVY; g.lineWidth = 5; g.beginPath(); g.moveTo(0, -205); g.lineTo(0, -15); g.stroke(); rrect(-30, -225, 60, 30, 12); ink("#c95a20", 4); },
+  ];
+  items.forEach((fn, i) => {
+    const p = pop(t, t0 + i * 0.45, 0.4); if (p <= 0) return;
+    g.save(); g.translate(x + (i - 1) * 290 * s, y); g.scale(s * p, s * p); fn(p);
+    const c = pop(t, t0 + 1.6 + i * 0.3, 0.3); if (c > 0) { g.translate(90, -230); g.scale(c, c); g.beginPath(); g.arc(0, 0, 30, 0, Math.PI * 2); ink(MINT, 4); g.strokeStyle = "#fff"; g.lineWidth = 8; g.beginPath(); g.moveTo(-12, 0); g.lineTo(-3, 10); g.lineTo(14, -10); g.stroke(); }
+    g.restore();
+  });
+}
+function zipline(x, y, s, t) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  pine(-330, 0, 420); pine(330, 0, 300);
+  g.strokeStyle = NAVY; g.lineWidth = 6; g.beginPath(); g.moveTo(-330, -430); g.lineTo(330, -330); g.stroke();
+  const k = (t * 0.3) % 1, px = -290 + k * 580, py = -428 + k * 88;
+  g.lineWidth = 5; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 28, py + 62); g.moveTo(px, py); g.lineTo(px + 28, py + 62); g.stroke();
+  rrect(px - 14, py - 10, 28, 20, 6); ink("#5a6a8c", 3);
+  g.save(); g.translate(px, py + 60 + 198); g.scale(0.6, 0.6); guy(0, 0, 1, "cheer", t, { jacket: "#e8692c" }); g.restore();
+  g.restore();
+}
+function fire(x, y, t, s = 1) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.save(); g.rotate(0.22); rrect(-130, -20, 260, 36, 16); ink("#7a4a2a", 4); g.restore();
+  g.save(); g.rotate(-0.22); rrect(-130, -20, 260, 36, 16); ink("#8a5a32", 4); g.restore();
+  const flame = (w, h, col, ph) => { const k = 1 + Math.sin(t * 13 + ph) * 0.08; g.beginPath(); g.moveTo(-w, -10); g.quadraticCurveTo(-w * 0.9, -h * 0.6 * k, 0, -h * k); g.quadraticCurveTo(w * 0.9, -h * 0.6 * k, w, -10); g.closePath(); return col; };
+  flame(95, 250, 0, 0); ink("#ff7a1a", 5); flame(64, 180, 0, 1.3); g.fillStyle = "#ffb21a"; g.fill(); flame(34, 110, 0, 2.1); g.fillStyle = "#fff1a8"; g.fill();
+  g.restore();
+}
+function note(x, y, t, ph, s = 1) {
+  const yy = y - ((t * 60 + ph * 40) % 120);
+  g.save(); g.globalAlpha = 1 - ((t * 60 + ph * 40) % 120) / 120; g.translate(x + Math.sin(t * 3 + ph) * 12, yy); g.scale(s, s);
+  g.fillStyle = NAVY; g.beginPath(); g.ellipse(0, 0, 14, 10, -0.4, 0, Math.PI * 2); g.fill(); g.fillRect(10, -50, 5, 50); g.fillRect(10, -50, 26, 8); g.restore();
+}
+function hotel(x, y, s, name) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  rrect(-150, -520, 300, 520, 10); ink("#e9eef6");
+  rrect(-170, -540, 340, 40, 8); ink("#b7c6dc");
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 4; c++) { rrect(-122 + c * 64, -480 + r * 60, 40, 38, 5); ink((r * 3 + c) % 5 === 0 ? "#ffe08a" : "#9fd0ff", 3); }
+  rrect(-50, -80, 100, 80, 8); ink("#c98a3a", 4); rrect(-46, -76, 44, 76, 4); g.fillStyle = "#ffe08a"; g.fill();
+  if (name) { g.font = `900 24px ${F}`; const w = g.measureText(name).width + 34; rrect(-w / 2, -590, w, 46, 10); ink(NAVY, 3); T(name, 0, -558, { size: 24, weight: 900, color: "#fff" }); }
+  g.restore();
+}
+function plate(x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.beginPath(); g.ellipse(0, 0, 200, 60, 0, 0, Math.PI * 2); ink("#fff");
+  g.beginPath(); g.ellipse(0, -6, 140, 38, 0, 0, Math.PI * 2); g.strokeStyle = "#c4d2e4"; g.lineWidth = 4; g.stroke();
+  g.beginPath(); g.ellipse(-30, -24, 70, 32, 0, 0, Math.PI * 2); ink("#e8692c", 4);
+  g.beginPath(); g.arc(50, -30, 24, 0, Math.PI * 2); ink("#3f9d4a", 4); g.beginPath(); g.arc(80, -14, 18, 0, Math.PI * 2); ink("#3f9d4a", 4);
+  for (let i = 0; i < 3; i++) { const o = Math.sin(performance.now ? 0 : 0); g.strokeStyle = "#b0bccd"; g.lineWidth = 6; g.beginPath(); g.moveTo(-60 + i * 50, -80); g.bezierCurveTo(-80 + i * 50, -120, -40 + i * 50, -140, -60 + i * 50, -180); g.stroke(); }
+  g.restore();
+}
+function disco(x, y, s, t) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  // ışık hüzmeleri
+  for (let i = 0; i < 4; i++) { const a = Math.sin(t * 1.6 + i * 1.5) * 0.5; g.save(); g.rotate(a); g.globalAlpha = 0.25; g.fillStyle = ["#ff4fd8", "#7c5cff", "#33a6ff", "#ffd166"][i]; g.beginPath(); g.moveTo(0, 0); g.lineTo(-80, 700); g.lineTo(80, 700); g.closePath(); g.fill(); g.restore(); }
+  g.strokeStyle = NAVY; g.lineWidth = 5; g.beginPath(); g.moveTo(0, -200); g.lineTo(0, -110); g.stroke();
+  const dg = g.createRadialGradient(-35, -35, 10, 0, 0, 110); dg.addColorStop(0, "#fff"); dg.addColorStop(1, "#8e7cc3");
+  g.beginPath(); g.arc(0, 0, 110, 0, Math.PI * 2); ink(dg);
+  g.save(); g.beginPath(); g.arc(0, 0, 108, 0, Math.PI * 2); g.clip(); g.strokeStyle = "rgba(18,48,95,0.35)"; g.lineWidth = 3;
+  for (let i = -110; i <= 110; i += 26) { g.beginPath(); g.moveTo(-110, i); g.lineTo(110, i); g.stroke(); g.beginPath(); g.moveTo(i + ((t * 40) % 26), -110); g.lineTo(i + ((t * 40) % 26), 110); g.stroke(); }
+  g.restore(); g.restore();
+}
+function cup(x, y, s, t) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.beginPath(); g.ellipse(0, 0, 120, 26, 0, 0, Math.PI * 2); ink("#fff");
+  rrect(-75, -120, 140, 110, 30); ink("#fff"); g.beginPath(); g.arc(70, -70, 30, -1.2, 1.2); g.strokeStyle = NAVY; g.lineWidth = 6; g.stroke();
+  g.fillStyle = "#7a4a26"; g.beginPath(); g.ellipse(-5, -118, 62, 12, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#b0bccd"; g.lineWidth = 6; for (let i = 0; i < 3; i++) { const o = Math.sin(t * 4 + i) * 8; g.beginPath(); g.moveTo(-40 + i * 35, -145); g.bezierCurveTo(-60 + i * 35 + o, -175, -20 + i * 35 - o, -195, -40 + i * 35, -225); g.stroke(); }
+  g.restore();
+}
+function gift(x, y, s, t) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  rrect(-100, -150, 200, 150, 12); ink("#e2492c"); rrect(-115, -190, 230, 46, 10); ink("#f0614a");
+  g.fillStyle = "#ffd166"; g.fillRect(-16, -190, 32, 190);
+  g.strokeStyle = "#ffd166"; g.lineWidth = 14; g.beginPath(); g.ellipse(-38, -212, 38, 20, -0.4, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.ellipse(38, -212, 38, 20, 0.4, 0, Math.PI * 2); g.stroke();
+  g.restore();
+}
+function calendar(x, y, s, t, t0) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const days = [["CMT", "19", ORANGE], ["PAZ", "20", ORANGE]];
+  days.forEach(([d, n, c], i) => {
+    const p = pop(t, t0 + i * 0.3, 0.4); if (p <= 0) return;
+    g.save(); g.translate((i - 0.5) * 300, -190); g.rotate((i ? 6 : -6) * Math.PI / 180); g.scale(p, p);
+    rrect(-120, -150, 240, 300, 26); ink("#fff"); rrect(-120, -150, 240, 80, [26, 26, 0, 0]); ink(c);
+    T(d, 0, -95, { size: 46, weight: 900, color: "#fff" }); T(n, 0, 90, { size: 140, weight: 900 }); T("ARALIK", 0, 130, { size: 30, weight: 800, color: GREY });
+    g.restore();
+  });
+  g.restore();
+}
+function crowd(x, y, s, t) {
+  const cols = ["#e8692c", "#2f6fd1", "#ffd166", "#1f9d55", "#e2492c"];
+  [-280, -140, 0, 140, 280].forEach((dx, i) => { g.save(); g.translate(x + dx * s, y - Math.abs(Math.sin(t * 5 + i)) * 14); guy(0, 0, s * (i === 2 ? 1 : 0.9), "cheer", t + i, { jacket: cols[i] }); g.restore(); });
+}
+function waIcon(x, y, r) {
+  r = Math.max(0.5, r);
+  g.save(); g.fillStyle = "#25d366"; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  g.translate(x, y); g.scale(r / 30, r / 30); g.fillStyle = "#fff";
+  g.fill(new Path2D("M-12 -11c1-3 3-4 5-2l4 5c1 2 0 3-1 4l-2 2c1 3 4 6 7 7l2-2c1-1 2-2 4-1l5 4c2 2 1 4-2 5-6 3-22-11-22-22z")); g.restore();
+}
+function pill(str, x, y, { size = 34, bg = "#fff", color = NAVY, a = 1, border = "#c4d2e4" } = {}) {
+  g.save(); g.globalAlpha *= a; g.font = `800 ${size}px ${F}`;
+  const w = g.measureText(str).width + size * 1.1, h = size * 1.7;
+  rrect(x - w / 2, y - h / 2, w, h, h / 2); g.fillStyle = bg; g.fill(); g.lineWidth = 3; g.strokeStyle = border; g.stroke(); g.restore();
+  T(str, x, y + size * 0.36, { size, color, alpha: a });
+}
+
+// ---------- sahneler ----------
+// Her sahne: süre (sn), başlık, çizim. Seslendirme metni başlıkla aynıdır.
+const SCENES = [
+  { d: 3.8, h: "Kayak tatili için *yıllık izin* almana gerek yok.", draw(t, l, a, D) {
+    guy(470, GROUND, 1.25, "sit", t);
+    sticker("YILLIK İZİN", 800, 760, t, 0.9, { strike: 2.0, a });
+  } },
+  { d: 3.4, h: "Uludağ'a *hafta sonu* gidiyoruz.", draw(t, l, a) {
+    calendar(540, GROUND - 120, 1, l, 0.2);
+    sticker("1 GECE 2 GÜN", 540, 1260, l, 1.0, { rot: 3, size: 36, bg: ORANGE, color: "#fff", a });
+  } },
+  { d: 4.2, h: "*Cumartesi* sabahı İstanbul'dan yola çıkıyoruz.", draw(t, l, a) {
+    const x = -300 + easeOut(prog(l, 0.1, 1.4)) * 860;
+    van(x, GROUND, 1.25);
+    sticker("CUMARTESİ", 300, 740, l, 0.3, { rot: -6, a });
+    T("İstanbul'da 7 kalkış noktası", 540, 1440, { size: 40, weight: 800, alpha: a * easeOut(prog(l, 1.6, 0.4)) });
+    T("Beylikdüzü · Avcılar · İncirli · Mecidiyeköy · Kadıköy · Kartal · Gebze", 540, 1500, { size: fit("Beylikdüzü · Avcılar · İncirli · Mecidiyeköy · Kadıköy · Kartal · Gebze", 960, 30, 700), weight: 700, color: "#5a6a8c", alpha: a * easeOut(prog(l, 1.9, 0.4)) });
+  } },
+  { d: 3.6, h: "Yolda *kahvaltı paketi,* eğlence ve sürpriz hediyeler.", draw(t, l, a) {
+    const p1 = pop(l, 0.3), p2 = pop(l, 0.9);
+    if (p1 > 0) { g.save(); g.translate(340, GROUND - 40); g.scale(p1, p1); cup(0, 0, 1.3, t); g.restore(); }
+    if (p2 > 0) { g.save(); g.translate(760, GROUND - 20); g.scale(p2, p2); gift(0, 0, 1.3, t); g.restore(); }
+    sticker("ARAÇTA", 300, 780, l, 0.5, { rot: -5, size: 34, a });
+    sticker("SÜRPRİZ!", 790, 760, l, 1.2, { rot: 6, size: 36, bg: RED, color: "#fff", a });
+  } },
+  { d: 3.4, h: "Öğlen *Uludağ'dasın.* Kar seni bekliyor.", draw(t, l, a) {
+    bigMountain(600, GROUND, 1.25 * (0.94 + 0.06 * easeOut(prog(l, 0, 0.8))), t);
+    guy(230, GROUND, 1.05, "cheer", t);
+    sticker("ULUDAĞ", 760, 720, l, 0.5, { rot: 5, a });
+  } },
+  { d: 5.0, h: "Kayak mı? *Takım, kask, mont* pistte kiralanır.", draw(t, l, a) {
+    skiSet(540, GROUND - 30, 1.0, l, 0.3);
+    T("Kayak takımı ve eğitmen isteğe bağlı, ücreti ayrı", 540, 1440, { size: 32, weight: 700, color: "#5a6a8c", alpha: a * easeOut(prog(l, 2.6, 0.4)) });
+  } },
+  { d: 4.0, h: "Bilmiyorsan *eğitmenle* ilk kaymanı yaparsın.", draw(t, l, a) {
+    guy(380 + easeOut(prog(l, 0, 3)) * 120, GROUND - 10, 1.05, "ski", t, { jacket: ORANGE });
+    guy(760, GROUND - 10, 0.95, "ski", t + 1, { jacket: "#2f6fd1" });
+    pine(980, GROUND, 230);
+    sticker("İLK KAYMA!", 560, 760, l, 0.9, { rot: -4, size: 38, bg: RED, color: "#fff", a });
+  } },
+  { d: 3.6, h: "Kayak istemeyene *macera parkı* var.", draw(t, l, a) {
+    zipline(540, GROUND, 1.05, t);
+    sticker("GİRİŞ DAHİL", 760, 740, l, 0.8, { rot: 5, size: 34, bg: MINT, color: "#fff", a });
+  } },
+  { d: 3.4, h: "Akşamüstü *ateş başında* müzik.", draw(t, l, a) {
+    fire(540, GROUND - 20, t, 1.25);
+    note(300, 1050, t, 0); note(780, 1000, t, 1.4); note(860, 1150, t, 2.6, 0.8);
+    guy(210, GROUND, 0.9, "stand", t, { jacket: ORANGE }); guy(880, GROUND, 0.9, "stand", t, { jacket: "#1f9d55" });
+  } },
+  { d: 3.2, h: "Otelde *akşam yemeği* hazır.", draw(t, l, a) {
+    hotel(820, GROUND, 0.95); const p = pop(l, 0.3);
+    if (p > 0) { g.save(); g.translate(400, GROUND - 120); g.scale(p, p); plate(0, 0, 1.15); g.restore(); }
+  } },
+  { d: 6.2, h: "Sonra otelde *hamam, sauna* keyfi.", draw(t, l, a, D) {
+    // Gold Majesty ve Velmore (otel ilanlarına göre)
+    const cards = [
+      { name: "Hotel Gold Majesty", price: "5.500 TL", chips: ["♨️ Hamam", "🧖 Sauna", "💨 Buhar odası", "🏊 Kapalı havuz", "💆 Masaj (ücretli)"], at: 0.6 },
+      { name: "Velmore Hotel & Spa", price: "5.499 TL", chips: ["♨️ Hamam", "🧖 Sauna"], at: 2.7 },
+    ];
+    cards.forEach((c, i) => {
+      const p = easeOut(prog(l, c.at, 0.45)); if (p <= 0) return;
+      const ch = i ? 250 : 390, y = 620 + i * 420, ox = (1 - p) * (i ? 600 : -600);
+      g.save(); g.globalAlpha = a * p; g.shadowColor = "rgba(18,48,95,0.18)"; g.shadowBlur = 24; g.shadowOffsetY = 8; rrect(80 + ox, y, 920, ch, 30); g.fillStyle = "#fff"; g.fill(); g.restore();
+      g.save(); g.globalAlpha = a * p; rrect(80 + ox, y, 920, ch, 30); g.lineWidth = 5; g.strokeStyle = NAVY; g.stroke(); g.restore();
+      T(c.name, 120 + ox, y + 70, { size: 46, weight: 900, align: "left", alpha: a * p });
+      T(c.price, 960 + ox, y + 70, { size: 44, weight: 900, color: ORANGE, align: "right", alpha: a * p });
+      c.chips.forEach((ch, j) => {
+        const q = pop(l, c.at + 0.4 + j * 0.22, 0.3); if (q <= 0) return;
+        const cx = 120 + ox + (j % 2) * 430, cy = y + 140 + Math.floor(j / 2) * 90;
+        g.save(); g.globalAlpha = a; g.translate(cx + 200, cy); g.scale(q, q); g.translate(-(cx + 200), -cy);
+        rrect(cx, cy - 36, 400, 72, 36); g.fillStyle = "#eef5fc"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#c4d2e4"; g.stroke();
+        T(ch, cx + 200, cy + 13, { size: 36, weight: 800 }); g.restore();
+      });
+    });
+    T("Tesis kullanım saatleri otele göre değişir", 540, 1440, { size: 32, weight: 700, color: "#5a6a8c", alpha: a * easeOut(prog(l, 3.0, 0.4)) });
+  } },
+  { d: 3.2, h: "Gece *club etkinliği.*", draw(t, l, a) {
+    disco(540, 760, 1, t); crowd(540, GROUND, 0.8, t);
+  } },
+  { d: 3.8, h: "*Pazar* sabahı açık büfe kahvaltı, sonra İstanbul'a dönüş.", draw(t, l, a) {
+    cup(300, GROUND - 30, 1.1, t);
+    const x = 680 + Math.pow(prog(l, 1.6, 2.4), 2) * 700; van(x, GROUND, 1.0);
+    sticker("PAZAR", 760, 780, l, 0.3, { rot: 5, a });
+  } },
+  { d: 3.4, h: "*Pazartesi* işindesin, okulundasın.", draw(t, l, a) {
+    guy(470, GROUND, 1.25, "sit", t);
+    sticker("PAZARTESİ", 780, 720, l, 0.3, { rot: -4, a });
+    sticker("İŞ BAŞI", 820, 860, l, 1.0, { rot: 6, size: 36, bg: RED, color: "#fff", a });
+  } },
+  { d: 5.4, h: "Uludağ'da 1 gece 2 gün, kişi başı *5.499 TL'den.*", draw(t, l, a) {
+    // fiyat etiketi
+    const p = pop(l, 0.4, 0.5); const cnt = Math.round(easeOut(prog(l, 0.5, 1.4)) * 5499);
+    if (p > 0) { g.save(); g.translate(540, 820); g.rotate(-0.04 + Math.sin(t * 2) * 0.02); g.scale(p, p);
+      rrect(-330, -110, 660, 220, 30); ink("#fff", 6);
+      T("ULUDAĞ · 19-20 ARALIK", 0, -45, { size: 34, weight: 900, color: GREY });
+      T(`${cnt.toLocaleString("tr-TR")} TL`, 0, 70, { size: 120, weight: 900, color: ORANGE }); g.restore(); }
+    const inc = ["Ulaşım", "Otel", "Kahvaltı", "Akşam yemeği", "Club", "Macera parkı", "Rehber", "Sigorta"];
+    inc.forEach((n, i) => {
+      const q = easeOut(prog(l, 1.8 + i * 0.22, 0.3)); if (q <= 0) return;
+      const cx = i % 2 ? 580 : 150, cy = 1030 + Math.floor(i / 2) * 82;
+      g.save(); g.globalAlpha = a * q; rrect(cx - 20, cy - 34, 370, 68, 16); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#c4d2e4"; g.stroke();
+      checkBox(cx + 22, cy, 36, true); g.restore();
+      T(n, cx + 60, cy + 13, { size: 34, weight: 800, align: "left", alpha: a * q });
+    });
+  } },
+  { d: 5.6, h: "*Otelini seç,* fiyat ona göre.", draw(t, l, a, D) {
+    const hs = D.hotels;
+    hs.forEach((h, i) => {
+      const p = easeOut(prog(l, 0.3 + i * 0.22, 0.35)); if (p <= 0) return;
+      const y = 620 + i * 118, ox = (1 - p) * (i % 2 ? 500 : -500);
+      g.save(); g.globalAlpha = a * p; rrect(100 + ox, y, 880, 98, 26); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 4; g.strokeStyle = NAVY; g.stroke(); g.restore();
+      T(h.name, 140 + ox, y + 63, { size: fit(h.name, 560, 40), weight: 800, align: "left", alpha: a * p });
+      T(h.price, 940 + ox, y + 64, { size: 42, weight: 900, color: ORANGE, align: "right", alpha: a * p });
+    });
+    const y2 = 620 + hs.length * 118 + 30;
+    const q = pop(l, 0.6 + hs.length * 0.22, 0.4);
+    if (q > 0) { g.save(); g.translate(540, y2 + 40); g.rotate(-0.02); g.scale(q, q); rrect(-420, -46, 840, 92, 46); g.fillStyle = CHIP; g.fill(); T("+3.999 TL ile bir gece daha kal", 0, 14, { size: 38, weight: 900, color: "#fff" }); g.restore(); }
+  } },
+  { d: 3.4, h: "Kayak için yıllık izin değil, *HAFTA SONU YETER.*", draw(t, l, a) {
+    crowd(540, GROUND, 0.95, t);
+    sticker("19-20 ARALIK", 540, 740, l, 0.9, { rot: -3, size: 40, bg: ORANGE, color: "#fff", a });
+  } },
+  { d: 4.8, h: "Detaylar ve kayıt için *WhatsApp'tan* yaz.", draw(t, l, a, D) {
+    const p = pop(l, 0.3, 0.45);
+    if (p > 0) { g.save(); g.translate(540, 860); g.scale(p, p);
+      g.shadowColor = "rgba(18,48,95,0.3)"; g.shadowBlur = 26; rrect(-460, -170, 920, 340, 44); g.fillStyle = NAVY; g.fill(); g.shadowColor = "transparent";
+      waIcon(-350, -80, 46);
+      T("KAYIT & BİLGİ", -280, -62, { size: 40, weight: 900, color: "#7ee2a8", align: "left", spacing: 2 });
+      T(D.phone, 0, 90, { size: 104, weight: 900, color: "#fff" }); g.restore(); }
+    T("yoldefterim.com.tr/tr/turlar", 540, 1130, { size: 44, weight: 800, alpha: a * easeOut(prog(l, 0.9, 0.4)) });
+    T("Yerler sınırlı, erken yaz", 540, 1210, { size: 40, weight: 900, color: ORANGE, alpha: a * easeOut(prog(l, 1.3, 0.4)) * (0.75 + 0.25 * Math.sin(t * 6)) });
+  } },
+];
+const STARTS = []; let DUR = 0; for (const s of SCENES) { STARTS.push(DUR); DUR += s.d; }
+DUR = Math.round((DUR + 0.6) * 10) / 10;
+
+function drawFrame(t, D) {
+  background(t);
+  // marka
+  T("YOL DEFTERİ", 1010, 300, { size: 30, weight: 900, color: ORANGE, align: "right", spacing: 4 });
+  SCENES.forEach((s, i) => {
+    const st = STARTS[i], en = st + s.d, last = i === SCENES.length - 1;
+    // geçiş: eski sahne tam bitişte kaybolur, yenisi ondan sonra gelir (yazılar üst üste binmez)
+    if (t < st - 0.01 || (!last && t > en)) return;
+    const l = t - st;
+    const a = Math.min(easeOut(prog(t, st, 0.22)), last ? 1 : 1 - prog(t, en - 0.22, 0.22));
+    if (a <= 0) return;
+    g.save(); g.globalAlpha = a;
+    s.draw(t, l, a, D);
+    g.restore();
+    headline(s.h, t, st, a);
+  });
+  // yasal not
+  const legal = `Organizasyon: ${D.organizer} · Acenta: ${D.agency}, TÜRSAB ${D.tursab}`;
+  g.save(); g.globalAlpha = 0.9; rrect(60, 1622, 960, 42, 20); g.fillStyle = "#fff"; g.fill(); g.restore();
+  T(legal, 540, 1650, { size: fit(legal, 930, 24, 700), weight: 700, color: "#5a6a8c" });
+}
+
+// ---------- kodlama ----------
+const yieldTask = () => new Promise((r) => { const ch = new MessageChannel(); ch.port1.onmessage = () => r(); ch.port2.postMessage(0); });
+async function render(D) {
+  const target = new ArrayBufferTarget();
+  const muxer = new Muxer({ target, video: { codec: "avc", width: W, height: H }, fastStart: "in-memory" });
+  const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { throw e; } });
+  enc.configure({ codec: "avc1.640028", width: W, height: H, bitrate: 5_000_000, framerate: FPS });
+  const N = Math.round(DUR * FPS);
+  for (let i = 0; i < N; i++) {
+    drawFrame(i / FPS, D);
+    const fr = new VideoFrame(cv, { timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(fr, { keyFrame: i % (FPS * 2) === 0 }); fr.close();
+    if (enc.encodeQueueSize > 10 || i % 10 === 0) await yieldTask();
+    if (i % 60 === 0) log(`${D.file}: ${Math.round((i / N) * 100)}%`);
+  }
+  await enc.flush(); muxer.finalize();
+  const res = await fetch(`/save?file=${encodeURIComponent(D.file)}`, { method: "POST", body: target.buffer });
+  if (!res.ok) throw new Error("kaydedilemedi");
+}
+
+const data = await (await fetch("/data.json")).json();
+const c = data.common;
+const D = {
+  ...c,
+  // satıştaki oteller, fiyata göre
+  hotels: c.hotels.filter((h) => h.price && !h.soldOut).sort((x, y) => parseInt(x.price.replace(/\D/g, "")) - parseInt(y.price.replace(/\D/g, ""))),
+  file: "hafta-sonu-uludag.mp4",
+};
+window.drawPreview = (sec) => drawFrame(sec, D);
+window.SCENE_TIMES = SCENES.map((s, i) => ({ start: STARTS[i], end: STARTS[i] + s.d, text: s.h.replace(/\*/g, "") }));
+window.DUR = DUR;
+const q = new URLSearchParams(location.search);
+if (q.get("preview") !== null) { drawFrame(Number(q.get("preview")), D); log(`önizleme · toplam ${DUR} sn`); document.title = "ONIZLEME"; }
+else if (q.get("render") !== null) {
+  const t0 = performance.now(); await render(D);
+  log(`BİTTİ: ${D.file}, ${DUR} sn, ${Math.round((performance.now() - t0) / 1000)} sn'de`); document.title = "BITTI";
+} else { drawFrame(1.5, D); log(`hazır · ${DUR} sn · ?render ile üret, ?preview=SN ile kare gör`); document.title = "HAZIR"; }
+</script>
+</body>
+</html>
