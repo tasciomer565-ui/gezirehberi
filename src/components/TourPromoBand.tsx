@@ -25,7 +25,7 @@ export default function TourPromoBand({ source, cities }: { source: string; citi
   const stillOn = useSyncExternalStore(noop, () => Date.now() <= endMs, () => true);
   if (!relevant || !tour || !date || !isToursLive() || !stillOn) return null;
 
-  const from = tour.hotels?.reduce((min, h) => (h.priceTL && h.priceTL < min ? h.priceTL : min), Infinity);
+  const from = tour.hotels?.reduce((min, h) => (h.priceTL && !h.soldOut && h.priceTL < min ? h.priceTL : min), Infinity);
   const price = from && Number.isFinite(from) ? `${from.toLocaleString("tr-TR")} TL'den` : null;
 
   return (

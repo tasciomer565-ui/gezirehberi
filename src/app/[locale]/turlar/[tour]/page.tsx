@@ -162,11 +162,18 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
           <p className="mb-4 text-sm text-ink/65">Fiyatlar kişi başıdır ve 1 gece 2 gün turun ulaşım, konaklama ve dahil tüm hizmetlerini kapsar. Tur sonrası ekstra gece: gece başı +3.999 TL.</p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {tour.hotels.map((h) => (
-              <li key={h.name} className="flex items-center gap-2 rounded-xl border border-ink/10 bg-paper p-3 text-sm">
-                <Hotel size={16} className="shrink-0 text-kiremit" />
-                <span className="font-bold text-ink">{h.name}</span>
-                {h.note && <span className="text-ink/65">· {h.note}</span>}
-                <span className="ml-auto shrink-0 font-bold text-kiremit">{h.priceTL ? tl(h.priceTL) : "Fiyat için sorun"}</span>
+              <li key={h.name} className={`flex items-center gap-2 rounded-xl border p-3 text-sm ${h.soldOut ? "border-ink/10 bg-ink/5" : "border-ink/10 bg-paper"}`}>
+                <Hotel size={16} className={`shrink-0 ${h.soldOut ? "text-ink/35" : "text-kiremit"}`} />
+                <span className={`font-bold ${h.soldOut ? "text-ink/45" : "text-ink"}`}>{h.name}</span>
+                {h.note && !h.soldOut && <span className="text-ink/65">· {h.note}</span>}
+                {h.soldOut ? (
+                  <span className="ml-auto flex shrink-0 items-center gap-2">
+                    {h.priceTL && <span className="text-ink/40 line-through">{tl(h.priceTL)}</span>}
+                    <span className="rounded-full bg-kiremit px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-paper">Tükendi</span>
+                  </span>
+                ) : (
+                  <span className="ml-auto shrink-0 font-bold text-kiremit">{h.priceTL ? tl(h.priceTL) : "Fiyat için sorun"}</span>
+                )}
               </li>
             ))}
           </ul>

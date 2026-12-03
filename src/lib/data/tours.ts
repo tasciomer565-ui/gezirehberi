@@ -47,6 +47,7 @@ export interface TourHotel {
   name: string;
   note?: string; // ör. "Alkolsüz her şey dahil"
   priceTL?: number; // kişi başı tur fiyatı bu otelle (1 gece 2 gün)
+  soldOut?: boolean; // kontenjan doldu: listede "Tükendi" yazar, "...den başlayan" fiyata katılmaz
 }
 
 export interface Tour {
@@ -82,7 +83,7 @@ const tours: Tour[] = [
     duration: "1 gece 2 gün (isteğe bağlı ekstra gece)",
     transport: "Otobüs (gidiş-dönüş)",
     summary:
-      "19-20 Aralık Uludağ Festivali, kişi başı 4.999 TL'den başlayan fiyatlarla: kar, club etkinliği ve macera parkında ateş başında müzik, 1 gece konaklamalı. İsteyen tur bitiminde gece başı +3.999 TL ile kalışını uzatıp Cumalıkızık, Trilye ve Gölyazı'yı da gezebilir.",
+      "19-20 Aralık Uludağ Festivali, kişi başı 5.499 TL'den başlayan fiyatlarla: kar, club etkinliği ve macera parkında ateş başında müzik, 1 gece konaklamalı. İsteyen tur bitiminde gece başı +3.999 TL ile kalışını uzatıp Cumalıkızık, Trilye ve Gölyazı'yı da gezebilir.",
     intro:
       "19-20 Aralık Uludağ Festivali için İstanbul'dan gidiş-dönüş ulaşımlı, otel konaklamalı tur. Tur 1 gece 2 gündür: Uludağ'da kar, club etkinliği, macera parkı ve ateş başında müzik eğlencesi var; yolculukta araç içi kahvaltı, eğlence ve sürpriz hediyeler. Tur tarihleri sabittir; isteyen tur bitiminde gece başı +3.999 TL ile istediği kadar ekstra gece ekleyerek kalışını uzatabilir ve Bursa çevresinde Cumalıkızık, Trilye, Gölyazı, Cin Aralığı ve Ulubat Gölü'nü de gezer. Araç sabah 04:00'te Beylikdüzü'nden yola çıkar, İstanbul'da Avcılar, İncirli, Mecidiyeköy, Kadıköy ve Kartal'dan yolcu alır.",
     departurePoints: ["Beylikdüzü", "Avcılar", "İncirli", "Mecidiyeköy", "Kadıköy", "Kartal", "Gebze"],
@@ -124,7 +125,7 @@ const tours: Tour[] = [
     ],
     hotels: [
       // Fiyatlar: organizatörün fiyat ekranı (kullanıcı 2026-12-02), kişi başı, 1 gece 2 gün.
-      { name: "Anemon Gönülferah Hotel", note: "Kampanyalı", priceTL: 4999 },
+      { name: "Anemon Gönülferah Hotel", note: "Kampanyalı", priceTL: 4999, soldOut: true }, // 2026-12-03 doldu
       { name: "Velmore Hotel", priceTL: 5499 },
       { name: "Nefes Bungalov Evleri", priceTL: 5999 },
       { name: "Holiday Inn City Centre", priceTL: 6499 },
@@ -147,7 +148,7 @@ const tours: Tour[] = [
     ],
     excluded: ["İlk gün öğle yemeği", "Son gün öğle yemeği", "Kişisel harcamalar"],
     dates: [
-      { start: "2026-12-19", end: "2026-12-20", label: "1 gece 2 gün", priceTL: 4999, note: "Tur bitiminden sonra isteğe bağlı ekstra gece: gece başı +3.999 TL" },
+      { start: "2026-12-19", end: "2026-12-20", label: "1 gece 2 gün", priceTL: 5499 /* Anemon (4.999) doldu */, note: "Tur bitiminden sonra isteğe bağlı ekstra gece: gece başı +3.999 TL" },
     ],
   },
 ];
