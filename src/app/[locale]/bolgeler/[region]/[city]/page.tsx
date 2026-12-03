@@ -26,6 +26,7 @@ import { getCity, getAllCitySlugs, allCities, getContentLastUpdated, isHiddenGem
 import { getConfusablePlaces } from "@/lib/data/confusablePlaces";
 import RelatedCities from "@/components/RelatedCities";
 import AdSlot from "@/components/AdSlot";
+import TourPromoBand from "@/components/TourPromoBand";
 import { ToursOffer } from "@/components/TripOffers";
 import { getDictionary, Locale, translateDataText, buildAlternates, buildRobots, getAccommodationTypeLabel, SITE_URL } from "@/lib/i18n";
 import { getCityImage } from "@/lib/cityImages";
@@ -514,6 +515,8 @@ export default async function CityDetailPage(props: {
         </div>
 
         <div className="my-16 border-t border-ink/10" />
+
+        {locale === "tr" && <TourPromoBand cities={[city.slug]} source={`sehir-${city.slug}`} />}
 
         <AdSlot />
 

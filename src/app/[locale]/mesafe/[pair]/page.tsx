@@ -22,6 +22,7 @@ import { getDayTripSlugs } from "@/lib/data/dayTrips";
 import { getCityAirports, airportSlug } from "@/lib/data/airports";
 import { getAirportPageSlugs } from "@/lib/data/airportTransfers";
 import AdSlot from "@/components/AdSlot";
+import TourPromoBand from "@/components/TourPromoBand";
 import { TRIP_HOTELS_AFFILIATE_URL } from "@/components/HotelOffer";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { BookOpen } from "lucide-react";
@@ -531,6 +532,8 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
           ))}
         </div>
       </div>
+
+      {locale === "tr" && <TourPromoBand cities={[cityA.slug, cityB.slug]} source={`mesafe-${params.pair}`} />}
 
       <AdSlot />
 

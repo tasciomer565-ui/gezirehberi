@@ -8,6 +8,7 @@ import { ablative, dative } from "@/lib/trSuffix";
 import { getDayTripSlugs } from "@/lib/data/dayTrips";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import AdSlot from "@/components/AdSlot";
+import TourPromoBand from "@/components/TourPromoBand";
 import { jsonLd } from "@/lib/jsonLd";
 
 // "Ankara il mesafeleri", "İstanbul'dan illere uzaklık" gibi sorgular için
@@ -185,6 +186,8 @@ export default async function CityDistanceTablePage(props: { params: Promise<{ c
           {isTr ? `${city.name} gezi rehberi: gezilecek yerler, ne yenir, nerede kalınır →` : `${name} travel guide →`}
         </Link>
       </p>
+
+      {isTr && <TourPromoBand cities={[city.slug]} source={`mesafe-sehir-${city.slug}`} />}
 
       <AdSlot />
 

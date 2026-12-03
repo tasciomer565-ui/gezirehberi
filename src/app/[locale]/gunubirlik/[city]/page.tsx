@@ -8,6 +8,7 @@ import { ablative, dative } from "@/lib/trSuffix";
 import { CITY_CODES } from "@/lib/data/cityCodes";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import AdSlot from "@/components/AdSlot";
+import TourPromoBand from "@/components/TourPromoBand";
 import { jsonLd } from "@/lib/jsonLd";
 
 // "İstanbul'a yakın günübirlik gidilecek yerler" gibi gezi sorguları için
@@ -230,6 +231,8 @@ export default async function DayTripsPage(props: { params: Promise<{ city: stri
         {" · "}
         <Link href={`/${locale}/mesafe/sehir/${city.slug}`} className="font-bold text-kiremit hover:underline">{`${from} illere mesafe tablosu →`}</Link>
       </p>
+
+      <TourPromoBand cities={[city.slug]} source={`gunubirlik-${city.slug}`} />
 
       <AdSlot />
 
