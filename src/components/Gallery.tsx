@@ -20,10 +20,11 @@ interface GalleryProps {
 export default function Gallery({ images, fallbackSeed, regionSlug }: GalleryProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const displayImages: PlaceImage[] =
-    images.length > 0
-      ? images
-      : [{ url: "", alt: fallbackSeed, caption: undefined }];
+  // Galeri yalnızca gerçek fotoğraf adresi olan görselleri gösterir
+  // (2026-12-03). Veri dosyalarındaki "/images/..." yolları sitede yok ve
+  // galeri bu adresler yerine rastgele stok fotoğraf gösteriyordu ("Ayasofya"
+  // yazısının altında başka bir yer). Gerçek fotoğraf yoksa galeri hiç çıkmaz.
+  const displayImages: PlaceImage[] = images.filter((img) => img.url.startsWith("https://"));
 
   // Report items 255-267 — keyboard accessibility: Escape closes the
   // lightbox, Left/Right arrows navigate it (native carousel behavior).
@@ -40,6 +41,8 @@ export default function Gallery({ images, fallbackSeed, regionSlug }: GalleryPro
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [lightboxIndex, displayImages.length]);
+
+  if (displayImages.length === 0) return null;
 
   return (
     <>

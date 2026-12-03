@@ -34,7 +34,7 @@ export default function RestaurantCard({ restaurant, locale = "tr", onClick }: {
     >
       <div>
         <div className="relative">
-          <PlaceholderImage seed={restaurant.id} regionSlug={restaurant.regionSlug} aspect="video" />
+          <PlaceholderImage seed={restaurant.id} kind={restaurant.diningType === "cafe" ? "cafe" : "restaurant"} aspect="video" />
           <span className="absolute left-3 top-3 rounded-full bg-turkuaz/90 px-3 py-1 text-xs font-bold uppercase tracking-wider text-paper shadow-sm">
             {DINING_LABELS[restaurant.diningType] ?? restaurant.diningType}
           </span>

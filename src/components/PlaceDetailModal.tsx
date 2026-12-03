@@ -143,7 +143,7 @@ export default function PlaceDetailModal({
         <div className="overflow-y-auto scrollbar-none flex-1">
           {/* Cover image banner */}
           <div className="relative">
-            <PlaceholderImage seed={place.id} regionSlug={place.regionSlug} aspect="wide" />
+            <PlaceholderImage seed={place.id} kind={category === "attractions" ? place.category : category === "restaurants" ? "restaurant" : category === "accommodations" ? "hotel" : "food"} aspect="wide" />
             <div className="absolute inset-0 bg-gradient-to-t from-paper via-transparent to-transparent z-10 opacity-95" />
           </div>
 

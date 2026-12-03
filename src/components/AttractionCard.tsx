@@ -24,6 +24,10 @@ export default function AttractionCard({ attraction, locale = "tr", onClick }: {
   };
 
   const importance = IMPORTANCE_LABELS[attraction.importance] ?? IMPORTANCE_LABELS["nice-to-have"];
+  // getPlacesForCity ipuçlarını tek metne çeviriyor (string); veri dosyaları dizi.
+  // Önceden tips[0] string'in ilk harfini veriyordu (kartta yalnızca "İ", "G").
+  const rawTips = attraction.tips as unknown as string[] | string | undefined;
+  const tip = Array.isArray(rawTips) ? rawTips[0] : rawTips;
 
   return (
     <motion.div
@@ -33,7 +37,7 @@ export default function AttractionCard({ attraction, locale = "tr", onClick }: {
     >
       <div>
         <div className="relative">
-          <PlaceholderImage seed={attraction.id} regionSlug={attraction.regionSlug} aspect="video" />
+          <PlaceholderImage seed={attraction.id} kind={attraction.category} aspect="video" />
           <span
             className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${importance.color} shadow-sm`}
           >
@@ -60,11 +64,11 @@ export default function AttractionCard({ attraction, locale = "tr", onClick }: {
             </span>
           </div>
 
-          {attraction.tips.length > 0 && (
+          {tip && (
             <div className="mt-3 rounded-lg bg-safran/10 p-2.5">
               <p className="flex items-start gap-1.5 text-xs text-ink/75 leading-relaxed">
                 <Star size={12} className="mt-0.5 shrink-0 text-safran" />
-                <span className="font-medium">{translateDataText(attraction.tips[0], locale as Locale)}</span>
+                <span className="font-medium">{translateDataText(tip, locale as Locale)}</span>
               </p>
             </div>
           )}

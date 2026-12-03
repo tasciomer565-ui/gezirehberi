@@ -28,7 +28,7 @@ export default function AccommodationCard({ accommodation, locale = "tr", onClic
     >
       <div>
         <div className="relative">
-          <PlaceholderImage seed={accommodation.id} regionSlug={accommodation.regionSlug} aspect="video" />
+          <PlaceholderImage seed={accommodation.id} kind="hotel" aspect="video" />
           <span className="absolute left-3 top-3 rounded-full bg-deniz/90 px-3 py-1 text-xs font-bold uppercase tracking-wider text-paper shadow-sm">
             {TYPE_LABELS[accommodation.type] ?? accommodation.type}
           </span>
