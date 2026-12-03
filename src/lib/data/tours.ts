@@ -127,9 +127,10 @@ const tours: Tour[] = [
       // Fiyatlar: organizatörün fiyat ekranı (kullanıcı 2026-12-02), kişi başı, 1 gece 2 gün.
       { name: "Anemon Gönülferah Hotel", note: "Kampanyalı", priceTL: 4999, soldOut: true }, // 2026-12-03 doldu
       { name: "Velmore Hotel", priceTL: 5499 },
+      { name: "Hotel Gold Majesty", priceTL: 5500 }, // 2026-12-03 eklendi
       { name: "Nefes Bungalov Evleri", priceTL: 5999 },
+      { name: "Ramada by Wyndham Nilüfer", priceTL: 5999 }, // 2026-12-03: 6.999 -> 5.999
       { name: "Holiday Inn City Centre", priceTL: 6499 },
-      { name: "Ramada by Wyndham Nilüfer", priceTL: 6999 },
     ],
     included: [
       "Gidiş-dönüş ulaşım",
