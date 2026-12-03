@@ -110,6 +110,12 @@ http
       const ext = path.extname(f).toLowerCase();
       res.writeHead(200, { "Content-Type": ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg" });
       return fs.createReadStream(f).pipe(res);
+    } else if (url.pathname.startsWith("/ses/")) {
+      // Seslendirme dosyaları (scripts/seslendir.ps1 ile üretilir)
+      f = path.join(root, "afisler", "video", "ses", path.basename(decodeURIComponent(url.pathname)));
+      if (!fs.existsSync(f)) return res.writeHead(404).end();
+      res.writeHead(200, { "Content-Type": "audio/wav" });
+      return fs.createReadStream(f).pipe(res);
     } else if (url.pathname === "/lib/mp4-muxer.mjs") f = path.join(root, "node_modules", "mp4-muxer", "build", "mp4-muxer.mjs");
     else if (url.pathname === "/data.json") {
       res.writeHead(200, { "Content-Type": types[".json"] });

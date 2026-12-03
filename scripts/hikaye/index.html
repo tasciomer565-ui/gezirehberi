@@ -469,16 +469,295 @@ function drawFrame2(t, D) {
   text(`Organizasyon: ${D.organizer} · Acenta: ${D.agency}, TÜRSAB ${D.tursab}`, 540, 1650, { size: 24, weight: 700, color: NAVY, shadow: false });
 }
 
+// ================= HESAP (v3): "Uludağ tatili pahalı mı? Hesaplayalım" =================
+// Kullanıcının beğendiği hesap-fişi kalıbı (2026-12-03): her dahil hizmet
+// çizimiyle gelir ve "Tur hesabı" fişine eklenir, sonra "Bir dakika!" ve tek
+// fiyat. Ayrı ayrı alım fiyatı UYDURULMAZ: fişte her satır "DAHİL" yazar,
+// toplam "?" kalır; gerçek rakam yalnızca turun kendi fiyatıdır.
+let DUR3 = 36; // seslendirme varsa sahne süreleri sese göre uzar (setTiming3)
+const CREAM = "#fbf1df", INK = "#1d2b4f", ORANGE = "#e8692c", MINT = "#1f9d55";
+const T3 = (s, x, y, o = {}) => text(s, x, y, { shadow: false, color: INK, ...o });
+const HESAP = [
+  ["bus", "Gidiş-dönüş ulaşım", "İstanbul'da 7 kalkış noktası"],
+  ["bed", "1 gece otel konaklaması", "5 otel seçeneği"],
+  ["cup", "Açık büfe kahvaltı", "Dağ manzarasıyla güne başla"],
+  ["plate", "Akşam yemeği", "Set menü & açık büfe"],
+  ["disco", "Club etkinliği", "Gece boyu eğlence"],
+  ["zip", "Macera parkı girişi", "Adrenalin dahil"],
+  ["fire", "Ateş başında müzik", "Kar, ateş ve şarkılar"],
+  ["gift", "Araç içi kahvaltı + hediyeler", "Yolda sürprizler"],
+  ["shield", "Rehber + seyahat sigortası", "İçin rahat olsun"],
+  ["tree", "Milli park giriş ücreti", "Kapıda ekstra ödeme yok"],
+];
+let H3S = 3.2, H3D = 1.35; // liste başlangıcı, öğe başına süre
+let ASK3 = 2.9, WAIT3 = 2.4, PRICE3 = 4.4, HOT3 = 3.6, EXTRA3 = 3, CTA3 = 3;
+// Sahne başlangıçları (ses ipuçları da buradan hesaplanır)
+function starts3() {
+  const listEnd = H3S + HESAP.length * H3D, s3 = listEnd + ASK3, s4 = s3 + WAIT3, s5 = s4 + PRICE3, s6 = s5 + HOT3, s7 = s6 + EXTRA3;
+  return { listEnd, s3, s4, s5, s6, s7, end: s7 + CTA3 };
+}
+// d: seslendirme süreleri (sn), sıra v3-metin.txt ile aynı. Her sahne kendi
+// cümlesi bitene kadar sürer; ipuçları [zaman, dosya indeksi] olarak döner.
+function setTiming3(d) {
+  const items = d.slice(1, 1 + HESAP.length);
+  H3S = Math.max(3.2, d[0] + 0.7);
+  H3D = Math.max(1.35, Math.max(...items) + 0.35);
+  ASK3 = Math.max(2.9, d[11] + 0.8);
+  WAIT3 = Math.max(2.4, d[12] + 0.5);
+  PRICE3 = Math.max(4.4, d[13] + 0.8);
+  HOT3 = Math.max(3.6, d[14] + 0.6);
+  EXTRA3 = Math.max(3, d[15] + 0.6);
+  CTA3 = Math.max(3, d[16] + 1.5);
+  const S = starts3();
+  DUR3 = Math.ceil(S.end * 10) / 10;
+  return [[0.25, 0], ...items.map((_, i) => [H3S + i * H3D + 0.15, i + 1]), [S.listEnd + 0.1, 11], [S.s3 + 0.15, 12], [S.s4 + 0.3, 13], [S.s5 + 0.2, 14], [S.s6 + 0.2, 15], [S.s7 + 0.2, 16]];
+}
+const flakes3 = (() => { const r = rng(7); return Array.from({ length: 70 }, () => ({ x: r() * W, y: r() * H, s: r() * 5 + 3, v: r() * 60 + 40, w: r() * 6 })); })();
+function bg3(t) {
+  g.fillStyle = CREAM; g.fillRect(0, 0, W, H);
+  const rg = g.createRadialGradient(840, 470, 20, 840, 470, 520); rg.addColorStop(0, "rgba(255,214,150,0.55)"); rg.addColorStop(1, "rgba(255,214,150,0)");
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  g.save(); g.fillStyle = "#c9dcf2";
+  for (const f of flakes3) { const y = (f.y + f.v * t) % (H + 20) - 10, x = (f.x + Math.sin(t + f.w) * 14 + W) % W; g.globalAlpha = 0.6; g.beginPath(); g.arc(x, y, f.s, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+  // Uludağ silueti (altta)
+  g.fillStyle = "#9db8dc"; g.beginPath(); g.moveTo(0, 1720);
+  [[140, 1640], [260, 1690], [420, 1580], [560, 1660], [700, 1560], [860, 1650], [980, 1610], [1080, 1660], [1080, H], [0, H]].forEach(([x, y]) => g.lineTo(x, y)); g.fill();
+  g.fillStyle = "#fff"; for (const [x, y] of [[420, 1580], [700, 1560], [140, 1640]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 36, y + 42); g.lineTo(x + 12, y + 36); g.lineTo(x - 8, y + 50); g.lineTo(x - 34, y + 40); g.closePath(); g.fill(); }
+  g.fillStyle = "#eef4fb"; g.beginPath(); g.moveTo(0, 1780); g.quadraticCurveTo(300, 1720, 560, 1770); g.quadraticCurveTo(820, 1820, 1080, 1750); g.lineTo(1080, H); g.lineTo(0, H); g.fill();
+  pine(60, 1830, 230); pine(150, 1810, 150); pine(1020, 1840, 250); pine(930, 1815, 160);
+  // teleferik hattı
+  g.save(); g.strokeStyle = "rgba(29,43,79,0.35)"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 1500); g.lineTo(W, 1380); g.stroke(); g.restore();
+  const gx = ((t * 70) % 1300) - 110; g.save(); g.translate(0, -0); gondola(gx, 1500 - (gx + 40) * (120 / W) + 46); g.restore();
+}
+// --- çizimler (merkez 0,0; ~240 px kutu) ---
+function icon3(kind, t) {
+  g.save(); g.lineCap = "round"; g.lineJoin = "round";
+  if (kind === "bus") { g.scale(0.55, 0.55); bus(-210, -110, 1); }
+  else if (kind === "bed") {
+    g.fillStyle = "#8b5e3c"; rrect(-130, -90, 30, 170, 8); g.fill(); rrect(100, -10, 30, 90, 8); g.fill();
+    g.fillStyle = "#fff"; rrect(-100, -10, 210, 50, 12); g.fill();
+    g.fillStyle = "#4f7fd1"; rrect(-40, -24, 150, 64, 14); g.fill();
+    g.fillStyle = "#fff"; rrect(-96, -46, 62, 38, 14); g.fill();
+    T3("z", 50, -70 - Math.sin(t * 3) * 8, { size: 44 }); T3("z", 85, -110 - Math.sin(t * 3 + 1) * 8, { size: 34 });
+  } else if (kind === "cup") {
+    g.fillStyle = "#fff"; g.strokeStyle = INK; g.lineWidth = 8;
+    g.beginPath(); g.ellipse(0, 70, 130, 26, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    rrect(-80, -40, 150, 110, 30); g.fill(); g.stroke();
+    g.beginPath(); g.arc(80, 10, 30, -1.2, 1.2); g.stroke();
+    g.fillStyle = "#7a4a26"; g.beginPath(); g.ellipse(-5, -40, 70, 14, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#b0b8c8"; g.lineWidth = 7;
+    for (let i = 0; i < 3; i++) { const o = Math.sin(t * 4 + i) * 8; g.beginPath(); g.moveTo(-40 + i * 35, -70); g.bezierCurveTo(-60 + i * 35 + o, -100, -20 + i * 35 - o, -120, -40 + i * 35, -150); g.stroke(); }
+  } else if (kind === "plate") {
+    g.fillStyle = "#fff"; g.strokeStyle = INK; g.lineWidth = 7;
+    g.beginPath(); g.arc(0, 0, 110, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.arc(0, 0, 76, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = "#e8692c"; g.beginPath(); g.ellipse(-12, 8, 44, 30, 0.3, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#3f9d4a"; g.beginPath(); g.arc(30, -18, 18, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(18, 30, 14, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#8a95a8"; g.lineWidth = 10; g.beginPath(); g.moveTo(-150, -90); g.lineTo(-150, 100); g.stroke(); g.beginPath(); g.moveTo(150, -90); g.lineTo(150, 100); g.stroke();
+  } else if (kind === "disco") {
+    g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.moveTo(0, -150); g.lineTo(0, -100); g.stroke();
+    const dg = g.createRadialGradient(-30, -30, 10, 0, 0, 100); dg.addColorStop(0, "#fff"); dg.addColorStop(1, "#8e7cc3");
+    g.fillStyle = dg; g.beginPath(); g.arc(0, 0, 100, 0, Math.PI * 2); g.fill();
+    g.save(); g.beginPath(); g.arc(0, 0, 100, 0, Math.PI * 2); g.clip(); g.strokeStyle = "rgba(29,43,79,0.35)"; g.lineWidth = 3;
+    for (let i = -100; i <= 100; i += 25) { g.beginPath(); g.moveTo(-100, i); g.lineTo(100, i); g.stroke(); g.beginPath(); g.moveTo(i + Math.sin(t) * 10, -100); g.lineTo(i + Math.sin(t) * 10, 100); g.stroke(); }
+    g.restore();
+    for (let i = 0; i < 5; i++) { const a = t * 2 + i * 1.3, r = 140 + Math.sin(t * 5 + i) * 10; T3("✦", Math.cos(a) * r, Math.sin(a) * r + 14, { size: 40, color: ["#ff4fd8", "#7c5cff", "#33a6ff", ORANGE, "#f2b705"][i] }); }
+  } else if (kind === "zip") {
+    g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(-160, -120); g.lineTo(160, 60); g.stroke();
+    g.fillStyle = "#3f9d4a"; g.beginPath(); g.moveTo(-190, 130); g.lineTo(-160, -130); g.lineTo(-130, 130); g.fill();
+    const k = (t * 0.6) % 1, px = -140 + k * 280, py = -108 + k * 158;
+    g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.moveTo(px, py); g.lineTo(px, py + 50); g.stroke();
+    g.fillStyle = ORANGE; g.beginPath(); g.arc(px, py + 68, 20, 0, Math.PI * 2); g.fill();
+    g.fillStyle = INK; rrect(px - 18, py + 88, 36, 56, 12); g.fill();
+    T3("WOOO!", 60, -110, { size: 40, color: ORANGE });
+  } else if (kind === "fire") { fire(0, 90, t, 0.62); }
+  else if (kind === "gift") {
+    g.fillStyle = "#d94b4b"; rrect(-110, -30, 220, 150, 12); g.fill();
+    g.fillStyle = "#e85d5d"; rrect(-125, -70, 250, 50, 10); g.fill();
+    g.fillStyle = "#f2b705"; g.fillRect(-16, -70, 32, 190);
+    g.strokeStyle = "#f2b705"; g.lineWidth = 14; g.beginPath(); g.ellipse(-40, -92, 40, 22, -0.4, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.ellipse(40, -92, 40, 22, 0.4, 0, Math.PI * 2); g.stroke();
+    for (let i = 0; i < 3; i++) T3("✦", -150 + i * 150, -130 + Math.sin(t * 4 + i) * 10, { size: 34, color: "#f2b705" });
+  } else if (kind === "shield") {
+    g.fillStyle = "#2f6fd1"; g.beginPath(); g.moveTo(0, -130); g.lineTo(110, -90); g.quadraticCurveTo(110, 70, 0, 130); g.quadraticCurveTo(-110, 70, -110, -90); g.closePath(); g.fill();
+    g.strokeStyle = "#fff"; g.lineWidth = 22; g.beginPath(); g.moveTo(-50, 0); g.lineTo(-10, 40); g.lineTo(55, -40); g.stroke();
+  } else if (kind === "tree") {
+    pine(-60, 120, 230); pine(70, 120, 180);
+    g.save(); g.rotate(-0.12); g.fillStyle = "#f2b705"; rrect(10, 40, 170, 80, 12); g.fill();
+    T3("GİRİŞ", 95, 92, { size: 30 }); g.restore();
+  }
+  g.restore();
+}
+function receipt3(t, a, upto) {
+  g.save(); g.globalAlpha = a;
+  const x = 80, y = 840, w = 920, h = 740;
+  g.shadowColor = "rgba(29,43,79,0.18)"; g.shadowBlur = 26; g.shadowOffsetY = 10; g.fillStyle = "#fff";
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h);
+  for (let i = 0; i <= 23; i++) g.lineTo(x + w - (w / 23) * i, y + h + (i % 2 ? 0 : -18));
+  g.closePath(); g.fill(); g.restore();
+  T3("🧾 TUR HESABI", 540, 905, { size: 46, alpha: a, spacing: 3 });
+  g.save(); g.globalAlpha = a; g.strokeStyle = "#c7cfdd"; g.lineWidth = 3; g.setLineDash([12, 10]);
+  g.beginPath(); g.moveTo(120, 935); g.lineTo(960, 935); g.stroke(); g.restore();
+  HESAP.forEach(([, label], i) => {
+    const p = easeOut(prog(t, H3S + i * H3D + 0.45, 0.35));
+    if (i >= upto || p <= 0) return;
+    const yy = 990 + i * 52;
+    T3(label, 130 + (1 - p) * 40, yy, { size: 32, weight: 700, align: "left", alpha: a * p });
+    g.save(); g.globalAlpha = a * p; g.fillStyle = "#c7cfdd"; g.font = `700 32px ${F}`;
+    const lw = g.measureText(label).width; for (let d = 140 + lw + 16; d < 790; d += 16) g.fillRect(d, yy - 8, 5, 5); g.restore();
+    T3("DAHİL ✓", 950, yy, { size: 30, color: MINT, align: "right", alpha: a * p });
+  });
+  if (upto >= HESAP.length) {
+    g.save(); g.globalAlpha = a; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(120, 1505); g.lineTo(960, 1505); g.stroke(); g.restore();
+    const blink = t > H3S + HESAP.length * H3D ? 0.6 + 0.4 * Math.sin(t * 10) : 1;
+    T3("TOPLAM", 130, 1555, { size: 40, align: "left", alpha: a });
+    T3("? ? ?", 950, 1555, { size: 44, color: ORANGE, align: "right", alpha: a * blink });
+  }
+}
+function drawFrame3(t, D) {
+  bg3(t);
+  T3("YOL DEFTERİ", 70, 300, { size: 34, color: ORANGE, align: "left", spacing: 5 });
+  T3("ULUDAĞ TURU", 1010, 300, { size: 30, weight: 800, color: "#5a6a8c", align: "right", spacing: 4 });
+
+  // 1) Kanca 0-3.2
+  let a = sceneAlpha(t, -1, H3S, 0.3);
+  if (a > 0) {
+    const s1 = easeBack(prog(t, 0.05, 0.5)), s2 = easeBack(prog(t, 0.5, 0.5));
+    g.save(); g.translate(540, 640); g.scale(s1, s1); T3("ULUDAĞ TATİLİ", 0, 0, { size: 118, alpha: a }); g.restore();
+    g.save(); g.translate(540, 800); g.rotate(-0.04); g.scale(s2, s2); brush(0, -40, 760, 160, 0, ORANGE, a); T3("PAHALI MI?", 0, 0, { size: 120, color: "#fff", alpha: a }); g.restore();
+    T3("Gel, birlikte hesaplayalım 🧮", 540, 990, { size: 54, weight: 800, alpha: a * easeOut(prog(t, 1.1, 0.4)) });
+    T3("19-20 Aralık · İstanbul çıkışlı · 1 gece 2 gün", 540, 1080, { size: 36, weight: 700, color: "#5a6a8c", alpha: a * easeOut(prog(t, 1.4, 0.4)) });
+    // sallanan fiyat etiketi
+    const tp = easeBack(prog(t, 1.7, 0.5));
+    g.save(); g.globalAlpha = a; g.translate(540, 1160); g.rotate(Math.sin(t * 3) * 0.12); g.scale(tp, tp);
+    g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 60); g.stroke();
+    g.fillStyle = "#f2b705"; g.beginPath(); g.moveTo(-110, 100); g.lineTo(0, 60); g.lineTo(110, 100); g.lineTo(110, 330); g.lineTo(-110, 330); g.closePath(); g.fill();
+    g.fillStyle = CREAM; g.beginPath(); g.arc(0, 100, 14, 0, Math.PI * 2); g.fill();
+    T3("?", 0, 290, { size: 190, color: INK }); g.restore();
+  }
+
+  // 2) Liste + fiş 3.2-19.6
+  const { listEnd, s3, s4, s5, s6, s7 } = starts3();
+  a = sceneAlpha(t, H3S, s3, 0.3);
+  if (a > 0) {
+    const i = Math.min(HESAP.length - 1, Math.floor((t - H3S) / H3D));
+    if (t < listEnd) {
+      const lt = t - H3S - i * H3D, pin = easeBack(clamp(lt / 0.35)), pout = 1 - easeOut(clamp((lt - H3D + 0.2) / 0.2));
+      const [kind, label, sub] = HESAP[i];
+      g.save(); g.globalAlpha = a * pout; g.translate(540, 535); g.scale(pin, pin);
+      g.fillStyle = "#fff"; g.shadowColor = "rgba(29,43,79,0.15)"; g.shadowBlur = 24; g.beginPath(); g.arc(0, 0, 175, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0;
+      icon3(kind, t); g.restore();
+      T3(label, 540, 765, { size: fitSize(label, 960, 56), alpha: a * pout * easeOut(clamp(lt / 0.3)) });
+      T3(sub, 540, 815, { size: 34, weight: 700, color: ORANGE, alpha: a * pout * easeOut(clamp((lt - 0.1) / 0.3)) });
+      T3(`${i + 1}/${HESAP.length}`, 1000, 400, { size: 30, weight: 800, color: "#8a95a8", align: "right", alpha: a });
+    } else {
+      T3("Peki bunların hepsi", 540, 640, { size: 66, alpha: a * easeOut(prog(t, listEnd, 0.4)) });
+      T3("kaça gelir?", 540, 740, { size: 90, color: ORANGE, alpha: a * easeOut(prog(t, listEnd + 0.3, 0.4)) });
+    }
+    receipt3(t, a, t < listEnd ? i + 1 : HESAP.length);
+  }
+
+  // 3) BİR DAKİKA 19.6-22
+  a = sceneAlpha(t, s3, s4, 0.25);
+  if (a > 0) {
+    const sc = easeBack(prog(t, s3, 0.4));
+    g.save(); g.translate(540, 820); g.rotate(-0.08); g.scale(sc, sc);
+    g.globalAlpha = a; g.strokeStyle = "#d9452b"; g.lineWidth = 14; rrect(-420, -140, 840, 230, 30); g.stroke();
+    T3("BİR DAKİKA!", 0, 10, { size: 140, color: "#d9452b", alpha: a }); g.restore();
+    T3("Hepsini ayrı ayrı mı ödeyeceksin?", 540, 1100, { size: 48, weight: 800, alpha: a * easeOut(prog(t, s3 + 0.5, 0.4)) });
+    T3("Hayır. Hepsi TEK fiyatta 👇", 540, 1190, { size: 56, color: ORANGE, alpha: a * easeOut(prog(t, s3 + 1.0, 0.4)) });
+  }
+
+  // 4) Fiyat 22-26.4
+  a = sceneAlpha(t, s4, s5, 0.3);
+  if (a > 0) {
+    pill("HER ŞEY DAHİL", 540, 520, { size: 52, bg: INK, color: "#fff", alpha: a * easeOut(prog(t, s4, 0.3)) });
+    T3("1 GECE 2 GÜN · 19-20 ARALIK", 540, 660, { size: 50, alpha: a * easeOut(prog(t, s4 + 0.2, 0.3)) });
+    T3("kişi başı", 540, 800, { size: 54, weight: 800, color: "#5a6a8c", alpha: a * easeOut(prog(t, s4 + 0.4, 0.3)) });
+    const cnt = Math.round(easeOut(prog(t, s4 + 0.5, 1.3)) * 4999);
+    const ps = easeBack(prog(t, s4 + 0.5, 0.5));
+    g.save(); g.translate(540, 1000); g.scale(ps, ps);
+    T3(`${cnt.toLocaleString("tr-TR")} TL'den`, 0, 0, { size: 150, color: ORANGE, alpha: a }); g.restore();
+    T3("başlayan fiyatlarla", 540, 1090, { size: 50, weight: 800, alpha: a * easeOut(prog(t, s4 + 1.9, 0.3)) });
+    ["Ulaşım", "Otel", "Kahvaltı", "Akşam yemeği", "Club", "Macera parkı"].forEach((n, i) => {
+      const p = easeBack(prog(t, s4 + 2.2 + i * 0.12, 0.3));
+      g.save(); g.translate([280, 540, 800][i % 3], 1230 + Math.floor(i / 3) * 100); g.scale(p, p);
+      pill(`✓ ${n}`, 0, 0, { size: 32, bg: "#fff", color: MINT, padX: 24, padY: 14, alpha: a }); g.restore();
+    });
+  }
+
+  // 5) Oteller 26.4-30
+  a = sceneAlpha(t, s5, s6, 0.3);
+  if (a > 0) {
+    T3("OTELİNİ SEÇ", 540, 470, { size: 96, alpha: a });
+    D.hotels.forEach((h, i) => {
+      const p = easeOut(prog(t, s5 + 0.15 + i * 0.15, 0.35));
+      const y = 560 + i * 130, ox = (1 - p) * (i % 2 ? 500 : -500);
+      g.save(); g.globalAlpha = a * p; g.fillStyle = "#fff"; g.shadowColor = "rgba(29,43,79,0.15)"; g.shadowBlur = 18; rrect(110 + ox, y, 860, 108, 28); g.fill(); g.restore();
+      T3(h.name, 150 + ox, y + (h.note ? 50 : 68), { size: fitSize(h.name, 540, 40), align: "left", alpha: a * p });
+      if (h.note) T3(h.note, 150 + ox, y + 88, { size: 26, weight: 700, color: "#5a6a8c", align: "left", alpha: a * p });
+      T3(h.price || "Fiyat için sor", 935 + ox, y + 68, { size: h.price ? 44 : 28, color: ORANGE, align: "right", alpha: a * p });
+    });
+    T3("Fiyatlar kişi başı, tümü aynı programla", 540, 560 + D.hotels.length * 130 + 50, { size: 34, weight: 700, color: "#5a6a8c", alpha: a });
+  }
+
+  // 6) Ekstra gece 30-33
+  a = sceneAlpha(t, s6, s7, 0.3);
+  if (a > 0) {
+    T3("Bir gece daha kalmak ister misin?", 540, 520, { size: 52, weight: 800, alpha: a });
+    const sc = easeBack(prog(t, s6 + 0.2, 0.45));
+    g.save(); g.translate(540, 720); g.rotate(-0.04); g.scale(sc, sc); brush(0, -40, 720, 190, 0, INK, a); T3("+3.999 TL", 0, 10, { size: 130, color: "#fff", alpha: a }); g.restore();
+    T3("gece başı · tur bitiminde", 540, 880, { size: 44, weight: 800, color: "#5a6a8c", alpha: a });
+    T3("Bursa'yı da gez:", 540, 1010, { size: 50, alpha: a * easeOut(prog(t, s6 + 0.6, 0.3)) });
+    ["Cumalıkızık", "Trilye", "Gölyazı", "Cin Aralığı"].forEach((n, i) => {
+      const p = easeBack(prog(t, s6 + 0.8 + i * 0.15, 0.3));
+      g.save(); g.translate(i % 2 ? 750 : 330, 1120 + Math.floor(i / 2) * 110); g.scale(p, p);
+      pill(n, 0, 0, { size: 42, bg: ORANGE, color: "#fff", alpha: a }); g.restore();
+    });
+  }
+
+  // 7) Çağrı 33-36
+  a = sceneAlpha(t, s7, DUR3 + 1, 0.3);
+  if (a > 0) {
+    T3("Kar, eğlence, arkadaşlar…", 540, 480, { size: 56, weight: 800, alpha: a * easeOut(prog(t, s7, 0.3)) });
+    const sc = easeBack(prog(t, s7 + 0.2, 0.45));
+    g.save(); g.translate(540, 620); g.scale(sc, sc); T3("Hayal değil,", 0, 0, { size: 92, alpha: a }); T3("19 Aralık'ta!", 0, 110, { size: 104, color: ORANGE, alpha: a }); g.restore();
+    g.save(); g.globalAlpha = a; g.fillStyle = INK; g.shadowColor = "rgba(29,43,79,0.3)"; g.shadowBlur = 24; rrect(80, 860, 920, 330, 44); g.fill(); g.restore();
+    waIcon(190, 960, 46);
+    T3("KAYIT & BİLGİ · WHATSAPP", 260, 978, { size: 36, color: "#7ee2a8", align: "left", spacing: 2, alpha: a });
+    T3(D.phone, 540, 1110, { size: 108, color: "#fff", alpha: a });
+    T3("yoldefterim.com.tr/tr/turlar", 540, 1280, { size: 44, weight: 800, color: INK, alpha: a });
+    T3("Mesaj at, yerini ayırt", 540, 1360, { size: 40, weight: 800, color: ORANGE, alpha: a * (0.75 + 0.25 * Math.sin(t * 6)) });
+  }
+  // yasal not
+  g.save(); g.fillStyle = "rgba(251,241,223,0.85)"; rrect(60, 1622, 960, 42, 20); g.fill(); g.restore();
+  const legal = `Organizasyon: ${D.organizer} · Acenta: ${D.agency}, TÜRSAB ${D.tursab}`;
+  T3(legal, 540, 1650, { size: fitSize(legal, 930, 24, 700), weight: 700 });
+}
+
 // ---------- kodlama ----------
 const yieldTask = () => new Promise((r) => { const ch = new MessageChannel(); ch.port1.onmessage = () => r(); ch.port2.postMessage(0); });
 async function render(D) {
   const target = new ArrayBufferTarget();
-  const muxer = new Muxer({ target, video: { codec: "avc", width: W, height: H }, fastStart: "in-memory" });
+  const A = D.audio; // AudioBuffer (48 kHz mono) ya da yok
+  const muxer = new Muxer({ target, video: { codec: "avc", width: W, height: H }, ...(A ? { audio: { codec: A.codec, numberOfChannels: 1, sampleRate: A.buf.sampleRate } } : {}), fastStart: "in-memory" });
+  if (A) {
+    const aenc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: (e) => { throw e; } });
+    aenc.configure({ codec: A.codec === "aac" ? "mp4a.40.2" : "opus", sampleRate: A.buf.sampleRate, numberOfChannels: 1, bitrate: 128000 });
+    const pcm = A.buf.getChannelData(0), sr = A.buf.sampleRate, step = 4800;
+    for (let o = 0; o < pcm.length; o += step) {
+      const part = pcm.slice(o, Math.min(pcm.length, o + step));
+      const ad = new AudioData({ format: "f32-planar", sampleRate: sr, numberOfFrames: part.length, numberOfChannels: 1, timestamp: Math.round((o / sr) * 1e6), data: part });
+      aenc.encode(ad); ad.close();
+    }
+    await aenc.flush();
+  }
   const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { throw e; } });
   enc.configure({ codec: "avc1.640028", width: W, height: H, bitrate: 4_000_000, framerate: FPS }); // ~14 MB: WhatsApp'ta video olarak gönderilebilir
-  const N = (D.v2 ? DUR2 : DUR) * FPS;
+  const N = (D.v3 ? DUR3 : D.v2 ? DUR2 : DUR) * FPS;
+  const draw = D.v3 ? drawFrame3 : D.v2 ? drawFrame2 : drawFrame;
   for (let i = 0; i < N; i++) {
-    (D.v2 ? drawFrame2 : drawFrame)(i / FPS, D);
+    draw(i / FPS, D);
     const fr = new VideoFrame(cv, { timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
     enc.encode(fr, { keyFrame: i % (FPS * 2) === 0 });
     fr.close();
@@ -498,12 +777,17 @@ const wrap = (s, max) => { const out = []; let cur = ""; for (const w of s.split
 const HERKES = { ref: "herkes" };
 // ?v=2 -> 20 sn hızlı Reels kurgusu (drawFrame2)
 const V2 = q.get("v") === "2";
+// ?v=3 -> 36 sn "pahalı mı? hesaplayalım" kurgusu (drawFrame3)
+const V3 = q.get("v") === "3";
+const DRAW = V3 ? drawFrame3 : V2 ? drawFrame2 : drawFrame;
 const job = (u) => {
   const pub = u === HERKES;
   const school = u && !pub ? u : null;
   return {
     v2: V2,
-    file: `${V2 ? "reels" : "hikaye"}-uludag-${u ? u.ref : "genel"}.mp4`,
+    v3: V3,
+    audio: V3 ? AUDIO3 : null,
+    file: `${V3 ? "hesap" : V2 ? "reels" : "hikaye"}-uludag-${u ? u.ref : "genel"}.mp4`,
     uni: school?.name,
     nameLines: school ? wrap(school.name.toLocaleUpperCase("tr-TR"), 22).slice(0, 3) : pub ? ["KAR · EĞLENCE · DOĞA"] : ["İSTANBUL'DAKİ TÜM", "ÜNİVERSİTELİLER"],
     tagline: pub ? "HERKES DAVETLİ" : "ÖĞRENCİLERİ İÇİN",
@@ -512,13 +796,46 @@ const job = (u) => {
   };
 };
 const find = (r) => (r === "herkes" ? HERKES : r === "genel" || !r ? null : data.unis.find((u) => u.ref === r));
+// ?v=3 seslendirmesi: afisler/video/ses/v3-XX.wav (scripts/seslendir.ps1).
+// Süreler sahneleri ayarlar, cümleler ipucu zamanlarında tek ize karıştırılır.
+let AUDIO3 = null;
+if (V3 && q.get("ses") !== "0") {
+  const SR = 48000, raw = [];
+  for (let i = 0; i <= 16; i++) {
+    const r = await fetch(`/ses/v3-${String(i).padStart(2, "0")}.wav`);
+    if (!r.ok) { raw.length = 0; break; }
+    raw.push(await r.arrayBuffer());
+  }
+  if (raw.length) {
+    const tmp = new OfflineAudioContext(1, SR, SR);
+    const clips = [];
+    // Baştaki/sondaki sessizlik kırpılır, böylece sahne süresi gerçek cümle kadar olur.
+    const trim = (c) => {
+      const d = c.getChannelData(0); let i0 = 0, i1 = d.length - 1;
+      while (i0 < i1 && Math.abs(d[i0]) < 0.01) i0++;
+      while (i1 > i0 && Math.abs(d[i1]) < 0.01) i1--;
+      i0 = Math.max(0, i0 - 480); i1 = Math.min(d.length - 1, i1 + 2400);
+      const out = tmp.createBuffer(1, i1 - i0 + 1, c.sampleRate); out.copyToChannel(d.slice(i0, i1 + 1), 0); return out;
+    };
+    for (const b of raw) clips.push(trim(await tmp.decodeAudioData(b)));
+    const cues = setTiming3(clips.map((c) => c.duration));
+    const ctx = new OfflineAudioContext(1, Math.ceil(DUR3 * SR), SR);
+    const gain = ctx.createGain(); gain.gain.value = 0.85; gain.connect(ctx.destination);
+    const comp = ctx.createDynamicsCompressor(); comp.connect(gain);
+    for (const [at, i] of cues) { const s = ctx.createBufferSource(); s.buffer = clips[i]; s.connect(comp); s.start(at); }
+    const buf = await ctx.startRendering();
+    const aac = (await AudioEncoder.isConfigSupported({ codec: "mp4a.40.2", sampleRate: SR, numberOfChannels: 1, bitrate: 128000 })).supported;
+    AUDIO3 = { buf, codec: aac ? "aac" : "opus" };
+    log(`ses: ${clips.length} cümle, ${DUR3} sn, ${AUDIO3.codec}`);
+  }
+}
 // Otel fotoğrafları (varsa) kodlamadan önce yüklenir.
 await Promise.all(
   data.common.hotels.filter((h) => h.photo).map((h) => new Promise((res) => { const im = new Image(); im.onload = () => { h.img = im; res(); }; im.onerror = res; im.src = h.photo; }))
 );
-window.drawPreview = (sec, ref) => (V2 ? drawFrame2 : drawFrame)(sec, job(find(ref)));
+window.drawPreview = (sec, ref) => DRAW(sec, job(find(ref)));
 if (q.get("preview") !== null) {
-  (V2 ? drawFrame2 : drawFrame)(Number(q.get("preview")), job(find(q.get("ref"))));
+  DRAW(Number(q.get("preview")), job(find(q.get("ref"))));
   log("önizleme");
 } else {
   const refs = q.get("refs");
