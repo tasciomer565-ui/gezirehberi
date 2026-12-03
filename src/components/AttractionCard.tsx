@@ -37,7 +37,7 @@ export default function AttractionCard({ attraction, locale = "tr", onClick }: {
     >
       <div>
         <div className="relative">
-          <PlaceholderImage seed={attraction.id} kind={attraction.category} aspect="video" />
+          <PlaceholderImage seed={attraction.id} kind={attraction.category} photo={attraction.photo} alt={attraction.name} aspect="video" />
           <span
             className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${importance.color} shadow-sm`}
           >

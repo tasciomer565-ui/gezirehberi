@@ -1,5 +1,6 @@
 import { allCities } from "@/lib/data/cities";
 import { getDistrict } from "@/lib/data/districts";
+import { getPlacePhoto } from "@/lib/placeImages";
 
 // Helper hash function to ensure stable, seed-based dynamic generation
 function hashString(str: string): number {
@@ -263,7 +264,9 @@ export function getPlacesForCity(citySlug: string, options: GetPlacesOptions = {
       diningType: item.diningType || "restaurant",
       priceRange: item.priceRange,
       bestSeason: item.bestSeason || "Yıl boyu",
-      tips: Array.isArray(item.tips) ? item.tips.join(". ") : (item.tips || "")
+      tips: Array.isArray(item.tips) ? item.tips.join(". ") : (item.tips || ""),
+      // Yerin kendi doğrulanmış fotoğrafı (yoksa kartta kategori simgesi)
+      photo: type === "attractions" ? getPlacePhoto(item.id) : undefined,
     };
   });
 

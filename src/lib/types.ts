@@ -89,6 +89,8 @@ export interface Attraction {
   // departure point is itself on the mainland (e.g. Kekova from Kaş) — still
   // fine same-day, but the transfer isn't a real drive either.
   accessMode?: "ferry" | "boat-tour";
+  // Yerin kendi fotoğrafı (getPlacesForCity ekler; src/lib/placeImages.ts)
+  photo?: { src: string; page: string; author: string; license: string };
 }
 
 export interface Restaurant {
