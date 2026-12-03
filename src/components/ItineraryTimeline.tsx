@@ -21,7 +21,7 @@ import {
   Map as MapIcon,
 } from "lucide-react";
 import { DayPlan, TransferBlock, RegionSlug } from "@/lib/types";
-import { TIME_SLOT_LABELS, optimizeTSP, estimateTransfer, buildStopDirectionsUrl, buildDayRouteUrl } from "@/lib/geo";
+import { TIME_SLOT_LABELS, estimateTransfer, buildStopDirectionsUrl, buildDayRouteUrl } from "@/lib/geo";
 import { REGION_THEMES } from "@/lib/regionTheme";
 import { getDictionary, Locale, translateDataText } from "@/lib/i18n";
 import {
@@ -30,6 +30,7 @@ import {
   ItineraryLocalState,
 } from "@/lib/itineraryLocal";
 import BudgetTracker, { DayBudget } from "./BudgetTracker";
+import { reorderAttractionStops } from "@/lib/itinerary";
 
 const Map = dynamic(() => import("./Map"), { ssr: false });
 
@@ -588,7 +589,8 @@ export default function ItineraryTimeline({
     setPlans((prev) =>
       prev.map((p) => {
         if (p.day !== day) return p;
-        const optimizedStops = optimizeTSP(p.stops);
+        // Öğün sırası korunur, yalnızca gezilecek yerler yeniden dizilir.
+        const optimizedStops = reorderAttractionStops(p.stops);
         
         // Recalculate transfers
         const transfers = [];
@@ -663,7 +665,8 @@ export default function ItineraryTimeline({
 
   return (
     <div className="print-itinerary">
-      {/* Overall Progress Header */}
+      {/* Overall Progress Header: yalnızca kullanıcı durak işaretleyince (boşken "%0" yok) */}
+      {overallProgress > 0 && (
       <div className="mb-6 flex items-center justify-between rounded-2xl bg-deniz/5 px-5 py-4 border border-deniz/10 no-print">
         <span className="text-sm font-semibold text-deniz">{dict.city.generalProgress}</span>
         <div className="flex items-center gap-3">
@@ -676,6 +679,7 @@ export default function ItineraryTimeline({
           <span className="text-sm font-bold text-deniz">{overallProgress}%</span>
         </div>
       </div>
+      )}
 
       {/* Mobile Map Component */}
       <div className="block lg:hidden w-full h-[350px] mb-6 no-print">

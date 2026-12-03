@@ -59,7 +59,9 @@ export default function BudgetTracker({
       >
         <span className="flex items-center gap-2">
           <Wallet size={15} className="text-kiremit" />
-          {dict.city.budgetTracker}: <span className="font-bold text-kiremit">{total} ₺</span>
+          {/* Boşken "0 ₺" göstermiyoruz (SEO denetimi: düşük emek sinyali). */}
+          {dict.city.budgetTracker}
+          {total > 0 && <>: <span className="font-bold text-kiremit">{total} ₺</span></>}
         </span>
         <motion.span animate={{ rotate: isOpen ? 180 : 0 }} className="text-ink/65">
           <ChevronDown size={16} />

@@ -18,7 +18,7 @@ Günde en fazla bir SEO değişikliği. /tr/mesafe ve /tr/gunubirlik başlıklar
   - İzmir sayfasında Aydın altında Didim iki kez, üstelik 158 km uzakta.
   - Bayburt sayfasında Karanlık Kanyon iki kez.
 - [x] Metin hataları (2026-12-04: withGenitive, 85 Şehir ve Tatil Beldesi, YUKK md. 7): "85 İl" (81 olmalı), "İstanbul'in" eki, pasaport 60 gün kuralı.
-- [ ] Şehir sayfası günlük rotaları: İstanbul'da Ayasofya akşam yemeğinden sonra geliyor, Aksaray'da "0 ₺". Otomatik plan sırası düzeltilmeli. En büyük güven sorunu bu.
+- [x] Şehir sayfası günlük rotaları (2026-12-04: öğün iskeleti sabit, mekân öğüne ve yere göre, boş 0 ₺ ve %0 gizli): İstanbul'da Ayasofya akşam yemeğinden sonra geliyor, Aksaray'da "0 ₺". Otomatik plan sırası düzeltilmeli. En büyük güven sorunu bu.
 - [x] /tr/yoresel-lezzetler ItemList'inde numberOfItems=800 yazıyor ama 20 öğe var. 2026-12-02: müzeler ve plajlar sayfalarında da aynı hata vardı; üçünde de numberOfItems listedeki öğe sayısına eşitlendi.
 
 ### 2. Tıklama oranı (asıl hedef)
