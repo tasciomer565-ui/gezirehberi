@@ -109,6 +109,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getCityTableSlugs().forEach((slug) => {
       sitemapRoutes.push(route(`${siteUrl}/${locale}/mesafe/sehir/${slug}`, "monthly", 0.6, "src/lib/data/distanceCache.json"));
     });
+    sitemapRoutes.push(route(`${siteUrl}/${locale}/gunubirlik`, "monthly", 0.6, ["src/lib/data/dayTrips.ts", "src/lib/data/distanceCache.json"]));
     getDayTripSlugs().forEach((slug) => {
       sitemapRoutes.push(route(`${siteUrl}/${locale}/gunubirlik/${slug}`, "monthly", 0.6, ["src/lib/data/dayTrips.ts", "src/lib/data/distanceCache.json"]));
     });

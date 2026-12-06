@@ -42,7 +42,7 @@ Günde en fazla bir SEO değişikliği. /tr/mesafe ve /tr/gunubirlik başlıklar
 - CSS render-blocking, ana sayfa 2,58 MB.
 
 ### 5. Dizin
-- /tr/gunubirlik ana sayfası 404 veriyor, 78 alt sayfası var. Hub sayfası eklenmeli.
+- [x] /tr/gunubirlik ana sayfası 404 veriyordu (2026-12-07: bölgelere göre 78 şehir, sitemap ve alt bilgi bağlantısı eklendi).
 - Sitemap'te 1.462 rota sayfası var. Talep görmeyen çiftler sitemap'ten çıkarılabilir (~483 "keşfedildi, dizine eklenmedi").
 - En/de/ru şehir sayfaları index'te. Bu kasıtlı mı, kontrol edilmeli.
 

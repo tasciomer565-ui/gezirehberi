@@ -230,6 +230,8 @@ export default async function DayTripsPage(props: { params: Promise<{ city: stri
         <Link href={`/${locale}/bolgeler/${city.regionSlug}/${city.slug}`} className="font-bold text-kiremit hover:underline">{`${city.name} gezi rehberi →`}</Link>
         {" · "}
         <Link href={`/${locale}/mesafe/sehir/${city.slug}`} className="font-bold text-kiremit hover:underline">{`${from} illere mesafe tablosu →`}</Link>
+        {" · "}
+        <Link href={`/${locale}/gunubirlik`} className="font-bold text-kiremit hover:underline">Diğer şehirlerden günübirlik rotalar →</Link>
       </p>
 
       <TourPromoBand cities={[city.slug]} source={`gunubirlik-${city.slug}`} />

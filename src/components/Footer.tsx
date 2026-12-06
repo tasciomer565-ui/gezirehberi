@@ -98,6 +98,9 @@ export default function Footer() {
                 </Link>
                 {locale === "tr" && (
                   <>
+                    <Link href={`/${locale}/gunubirlik`} className="transition-colors">
+                      Günübirlik Gezi Rotaları
+                    </Link>
                     <Link href={`/${locale}/muzeler`} className="transition-colors">
                       Türkiye Müzeleri
                     </Link>
