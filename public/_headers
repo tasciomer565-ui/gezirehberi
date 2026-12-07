@@ -12,3 +12,8 @@
 
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Kapak görselleri (2026-12-08, scripts/fetch-city-images.ts). Dosya adı
+# içerikle değişmiyor; o yüzden immutable değil, 30 gün.
+/img/kapak/*
+  Cache-Control: public, max-age=2592000

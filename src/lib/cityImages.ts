@@ -2,7 +2,11 @@
 // Each URL is that place's own Wikipedia/Wikimedia Commons page image, spot-checked to actually depict the named location.
 // Used by CityHero.tsx (city detail hero), PlaceholderImage.tsx (city cards) and region pages.
 
-export const REGION_IMAGES: Record<string, string> = {
+import localCoverImages from "@/lib/data/localCoverImages.json";
+// i18n.ts tüm dil dosyalarını içe aktarır; istemci bileşenlerine taşımamak için sabit burada.
+const SITE_URL = "https://www.yoldefterim.com.tr";
+
+export const REGION_IMAGE_SOURCES: Record<string, string> = {
   "karadeniz": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Safranbolu_traditional_houses.jpg/960px-Safranbolu_traditional_houses.jpg",
   "ege": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/%C4%B0zmir_Clock_Tower%2C_December_2018.jpg/960px-%C4%B0zmir_Clock_Tower%2C_December_2018.jpg",
   "akdeniz": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Falezlerden_Antalya_Konyaalt%C4%B1_Plaj%C4%B1na_do%C4%9Fru_bir_g%C3%B6r%C3%BCn%C3%BCm.jpg/960px-Falezlerden_Antalya_Konyaalt%C4%B1_Plaj%C4%B1na_do%C4%9Fru_bir_g%C3%B6r%C3%BCn%C3%BCm.jpg",
@@ -12,7 +16,7 @@ export const REGION_IMAGES: Record<string, string> = {
   "guneydogu-anadolu": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Mount_Nemrut.jpg/1280px-Mount_Nemrut.jpg",
 };
 
-export const CITY_IMAGES: Record<string, string> = {
+export const CITY_IMAGE_SOURCES: Record<string, string> = {
   // Bulgu (site geneli görsel taraması): aşağıdaki tümü Wikimedia Commons'tan
   // kaldırılmış dosyalara işaret ediyordu (curl ile 404 doğrulandı), gerçek/
   // çalışan alternatiflerle değiştirildi. "marmaris" girdisi tamamen
@@ -130,16 +134,40 @@ export const CITY_IMAGES: Record<string, string> = {
   zonguldak: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Zonguldak_51.jpg/960px-Zonguldak_51.jpg",
 };
 
-// Wikimedia küçük resimleri için srcset (2026-11-18). Statik sitede Next.js görsel
-// optimizasyonu yok; kapak görseli mobilde de 960px (~390 KB) iniyordu (Lighthouse
-// mobil LCP 7,2 sn). Wikimedia standart küçük resim boyutlarından 500px (~110 KB)
-// sürümünü dar ekranlara veriyor. Wikimedia dışı URL'lerde undefined döner.
-export function wikimediaSrcSet(url: string): string | undefined {
+// Kapak görselleri kendi alan adımızdan (2026-12-08). Kaynak URL'ler yukarıda
+// (atıf ve yeniden üretim için); scripts/fetch-city-images.ts bunları bir kez
+// indirip public/img/kapak/<ad>-480/-720/-960.webp üretir, eşlemeyi
+// localCoverImages.json'a yazar. Eşlemede olmayan (henüz indirilmemiş) görsel
+// Wikimedia'dan yüklenmeye devam eder.
+const LOCAL: Record<string, string> = localCoverImages;
+
+function localize(url: string): string {
+  const base = LOCAL[url];
+  return base ? `${base}-960.webp` : url;
+}
+
+function localizeMap(m: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, localize(v)]));
+}
+
+export const REGION_IMAGES: Record<string, string> = localizeMap(REGION_IMAGE_SOURCES);
+export const CITY_IMAGES: Record<string, string> = localizeMap(CITY_IMAGE_SOURCES);
+
+// srcset: yerel kapaklar 480/720/960 WebP; Wikimedia küçük resimleri (2026-11-18)
+// 500px + asıl genişlik. İkisi de değilse undefined.
+export function coverSrcSet(url: string): string | undefined {
+  const local = url.match(/^(\/img\/kapak\/[a-z0-9-]+)-960\.webp$/);
+  if (local) return [480, 720, 960].map((w) => `${local[1]}-${w}.webp ${w}w`).join(", ");
   const m = url.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/.+\/)(\d+)px-([^/]+)$/);
   if (!m) return undefined;
   const [, base, width, file] = m;
   const widths = [...new Set([500, Number(width)])].sort((a, b) => a - b);
   return widths.map((w) => `${base}${w}px-${file} ${w}w`).join(", ");
+}
+
+// Meta etiketleri ve JSON-LD mutlak URL ister.
+export function absoluteImageUrl(url: string): string {
+  return url.startsWith("/") ? `${SITE_URL}${url}` : url;
 }
 
 export function getCityImage(slug: string, regionSlug?: string): string {

@@ -122,7 +122,8 @@ export default async function RootLayout(props: {
       data-scroll-behavior="smooth"
     >
       <head>
-        <link rel="preconnect" href="https://upload.wikimedia.org" crossOrigin="anonymous" />
+        {/* Kapak görselleri 2026-12-08'den beri yerel (/img/kapak); Wikimedia yalnızca
+            yer fotoğraflarında kaldı, onlar da tembel yükleniyor: preconnect yerine dns-prefetch yeter. */}
         <link rel="dns-prefetch" href="https://upload.wikimedia.org" />
       </head>
       <body className="min-h-full flex flex-col bg-background text-ink selection:bg-kiremit/20">
