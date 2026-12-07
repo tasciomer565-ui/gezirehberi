@@ -31,14 +31,6 @@ import { getAllPlacePairData, getPlacePairData } from "@/lib/data/placePairs";
 import { ablative, dative } from "@/lib/trSuffix";
 import { jsonLd } from "@/lib/jsonLd";
 
-// Başlık deneyi grubu: deterministik, slug'ın karakter kodları toplamının
-// paritesi. GSC dışa aktarımında aynı kuralla gruplanıp karşılaştırılır.
-function titleExperimentGroup(slug: string): "A" | "B" {
-  let sum = 0;
-  for (const ch of slug) sum += ch.charCodeAt(0);
-  return sum % 2 === 1 ? "B" : "A";
-}
-
 export async function generateStaticParams() {
   return [...getAllDistancePageData(), ...getAllPlacePairData()].map((d) => ({ pair: d.slug }));
 }
@@ -88,8 +80,6 @@ export async function generateMetadata(props: { params: Promise<{ pair: string; 
   const { cityA, cityB } = data;
   const h = Math.floor(data.durationMin / 60);
   const m = data.durationMin % 60;
-  const durShort = [h > 0 ? `${h} Sa` : null, m > 0 ? `${m} Dk` : null].filter(Boolean).join(" ");
-  const durLong = [h > 0 ? `${h} Saat` : null, m > 0 ? `${m} Dk` : null].filter(Boolean).join(" ");
   const pairName = `${cityA.name} - ${cityB.name}`;
   const MAX_TITLE = locale === "tr" ? 60 : 60 - " | Yol Defteri".length;
   // BAŞLIK DENEYİ (2026-11-15'te başladı): 15 Kasım GSC verisi — rota sayfaları
@@ -97,22 +87,18 @@ export async function generateMetadata(props: { params: Promise<{ pair: string; 
   // tamamını (km + süre) veriyor, kullanıcı sonuç sayfasında cevabı alıp
   // tıklamıyor olabilir. Sayfaların yarısında (titleExperimentGroup === "B")
   // başlık rakam yerine sayfaya özgü değeri vaat ediyor; diğer yarı (A) aynı.
-  // Değerlendirme: GSC'de iki grubun TO'su karşılaştırılır (grup kuralı:
-  // slug karakter kodları toplamı tek ise B). Kazanan tüm sayfalara uygulanmalı.
+  // SONUÇ (2026-12-07, GSC 17 Kas-3 Ara, 917 rota sayfası): B (rakamsız)
+  // TO %0,127, A (rakamlı) %0,101 — göreli +%25,7, z=4,65; asıl dilim olan
+  // konum 5-8'de z=5,10, pozisyona göre düzeltilmiş fark +0,031 puan. Deney
+  // öncesi taban A %0,091 / B %0,094 idi. B tüm TR sayfalarına uygulandı,
+  // deney kodu kaldırıldı. (4 Aralık sonrası SERP daralması dışarıda tutuldu.)
   const titleCandidates =
-    locale === "tr" && titleExperimentGroup(data.slug) === "B"
+    locale === "tr"
       ? [
           `${pairName} Arası Kaç Km, Kaç Saat? Yol Tarifi ve Yakıt Hesabı`,
           `${pairName} Arası Kaç Km, Kaç Saat? Yol Tarifi ve Yakıt`,
           `${pairName} Arası Kaç Km? Yol Tarifi ve Yakıt Hesabı`,
           `${pairName} Arası Kaç Km? Yol Tarifi`,
-        ]
-      : locale === "tr"
-      ? [
-          `${pairName} Arası Kaç Km, Kaç Saat? ${roundedKm} Km, ${durShort}`,
-          `${pairName} Arası Kaç Km? ${roundedKm} Km, ${durLong}`,
-          `${pairName} Arası Kaç Km? ${roundedKm} Km, ${durShort}`,
-          `${pairName} Arası Kaç Km? ${roundedKm} Km`,
         ]
       : [
           `${cityA.name} to ${cityB.name}: ${roundedKm} km, ${[h > 0 ? `${h}h` : null, m > 0 ? `${m}min` : null].filter(Boolean).join(" ")} Drive`,
