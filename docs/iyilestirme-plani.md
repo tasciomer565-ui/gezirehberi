@@ -55,10 +55,13 @@ Durum: `[ ]` bekliyor, `[x]` yapıldı (tarih ve commit ile).
 7. [ ] **Ortaklık (affiliate) entegrasyonu** — kullanıcı Travelpayouts (Trip.com
    otel, GetYourGuide tur) ve DiscoverCars hesaplarını açıp kimliklerini verince.
    Bağlantılar `rel="sponsored nofollow"`, sayfada "Ortaklık bağlantısı" notu.
-8. [ ] **2026-12-08 sonrası: A/B başlık deneyi değerlendirmesi.** GSC'den
+8. [x] **(2026-12-07 değerlendirildi, 2026-12-08 yayın: d3e0b09 — B kazandı, TO %0,127 vs %0,101, z=4,65; deney kodu kaldırıldı)** **2026-12-08 sonrası: A/B başlık deneyi değerlendirmesi.** GSC'den
    /tr/mesafe/ sayfaları (17 Kasım sonrası) dışa aktar, gruplara ayır, TO
    karşılaştır; anlamlı fark varsa kazananı tüm sayfalara uygula, deney kodunu kaldır.
-9. [ ] **2026-12-08 sonrası: günübirlik başlık etkisi** (gösterim/TO, 17 Kasım öncesi-sonrası).
+9. [x] **(2026-12-08: analiz, değişiklik yok)** **2026-12-08 sonrası: günübirlik başlık etkisi** (gösterim/TO, 17 Kasım öncesi-sonrası).
+   Sonuç (GSC, /tr/gunubirlik/ filtresi, 11'er gün): 31 Eki–10 Kas 21 tık / 585 gösterim / TO %3,6 / konum 7,4 →
+   23 Kas–3 Ara 36 tık / 2.960 gösterim / TO %1,2 / konum 7,0. Gösterim ~5 kat (site geneli ~2 kat), tık +%71;
+   TO düşüşü yeni ve geniş "X'e yakın yerler" sorgularından. Karar: "X'e Yakın Yerler" başlıkları kalıyor.
 10. [ ] **Kısa ve uzun vadeli içerik fikirleri** (deneyler bittikten sonra, veriyle):
     GSC'de gösterimi olup sayfası olmayan sorgu kalıpları (ör. "X'e yakın tatil
     yerleri", havalimanı-ilçe çiftleri) — yalnızca gerçek veriyle cevaplanabilenler.
@@ -144,3 +147,5 @@ Durum: `[ ]` bekliyor, `[x]` yapıldı (tarih ve commit ile).
 - 2026-12-07 (otomatik bakım): Sağlık temiz (tüm URL 200, www 301, API 200; GA4 kimliği JS paketinde). Cloudflare Pages son derleme başarılı (GitHub kontrolü, b4af3ea). GSC son gün 12-04 (kısmi: 100 tık, 47,9 B gösterim — eksik veri, düşüş sayılmadı). Tam günlerle son 7 gün (11-27→12-03): 946 tık, ~719 B gösterim, TO %0,13; 28 gün 2,74 B tık, 2,19 Mn gösterim, konum 7,2. Tık 116→127-159/gün, gösterim 96 B→97-109 B/gün; yükseliş yatay-yukarı sürüyor. Yapılan: site değişikliği yok — madde 7 kullanıcı girdisi (GetYourGuide/Trip.com kimliği), 8-10 tarih (2026-12-08 sonrası) bekliyor. Sıradaki: 2026-12-08'den sonra A/B ve günübirlik başlık değerlendirmeleri (GSC sayfa dışa aktarımı gerekir); 2026-12-16 ilçe rehberi yeniden ölçümü.
 
 - 2026-12-07 (otomatik bakım, 2. çalışma): Sağlık temiz (tüm URL 200, yeni /tr/gunubirlik dahil ve sitemap'te; www 301, API 200; GA4 kimliği JS paketinde). Cloudflare Pages son derleme başarılı (GitHub kontrolü, 21235a4; eski Vercel kontrolü başarısız, etkisiz). GSC son gün 12-05: son 7 gün (11-29→12-05) 876 tık, ~603 B gösterim; 28 gün 2,76 B tık, 2,18 Mn gösterim, konum 7,2. 4-5 Ara düşüşü sürüyor (100/66 tık, 47,9 B/33,7 B gösterim, TO %0,2, konum 8,0/7,3) — bilinen SERP daralması, site kaynaklı değil, geri alma yok. Yapılan: site değişikliği yok — bugün zaten /tr/gunubirlik ana sayfası (21235a4) yayınlandı (günde tek değişiklik kuralı); madde 7 kullanıcı girdisi, 8-10 tarih bekliyor. Sıradaki: 2026-12-08 sonrası A/B ve günübirlik başlık değerlendirmeleri (11-17→12-03 aralığıyla, 12-04 sonrası hariç); 2026-12-16 ilçe rehberi yeniden ölçümü.
+
+- 2026-12-08 (otomatik bakım): Sağlık temiz (tüm URL 200, /tr/gunubirlik dahil; www 301, API 200; GA4 kimliği JS paketinde). Cloudflare Pages son derleme başarılı (GitHub kontrolü, d3e0b09; eski Vercel kontrolü başarısız, etkisiz). A/B kazananı B başlığı (rakamsız, "Yol Tarifi ve Yakıt Hesabı") bugün 09:16'da yayına girmiş, canlıda doğrulandı. GSC son gün 12-06: son 7 gün (11-30→12-06) 826 tık, ~525 B gösterim, TO %0,16; 28 gün 2,8 B tık, 2,16 Mn gösterim, konum 7,2. 4 Ara sonrası düşük gösterim sürüyor (12-06: 97 tık, 30 B gösterim, TO %0,32) — bilinen SERP daralması. Yapılan: madde 8 [x] işaretlendi (d3e0b09), madde 9 analiz edildi (günübirlik başlıkları gösterimi ~5 kat artırdı, kalıyor); bugün zaten B başlığı yayınlandığı için ek site değişikliği yok. Sıradaki: `net-cevap` dalı (2026-12-09 planlı), B başlığı etkisini ~2 hafta izle (12-04 sonrası SERP daralmasıyla karışık); 2026-12-16 ilçe rehberi yeniden ölçümü; madde 7 GetYourGuide/Trip.com kimliği bekliyor.
