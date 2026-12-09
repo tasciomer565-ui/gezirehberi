@@ -67,6 +67,25 @@ Durum: `[ ]` bekliyor, `[x]` yapıldı (tarih ve commit ile).
    (sitemap lastmod ile aynı, elle tarih yok). Başlık/açıklama değişmez. Önizlemede doğrulandı. Yapılacak: `git merge --no-ff veri-tarihi`
    (çakışma beklenmiyor; çıkarsa DUR), tsc, push. Canlı kontrol: /tr/mesafe/ankara-kastamonu'da "Veri tarihi" ve `<time datetime="2026-10-01">`.
    Not: eski plandaki "12 Ara: H1 ve girişte iki yön" ayrıca yapılmayacak — net cevap cümlesi (12-09) dönüş yönünü zaten veriyor; H1'e ters yön eklemek anahtar kelime doldurma olur.
+6d. [ ] **2026-12-14 ve sonrası: "X'e en yakın iller" cevabı + yanlış "en uzak şehir" düzeltmesi (madde 10 analizinden, 2026-12-09).**
+   Neden: GSC son 28 gün, "yakın" içeren 386 sorgu / 4.712 gösterim / 28 tık, konum 5–7 ("konyaya yakın iller", "diyarbakıra en yakın il",
+   "istanbul'a en yakın şehir"...). Gösterimin ~%65'i /tr/mesafe/sehir/X'e, ~%35'i /tr/gunubirlik/X'e gidiyor. "en uzak" 61 sorgu / 742 gösterim.
+   Sorunlar (src/app/[locale]/mesafe/sehir/[city]/page.tsx):
+   (a) "En yakın" kutusu ve SSS il olmayan yerleri de sayıyor: Konya'nın 4. yakını "Kapadokya", Antalya'nınkiler arasında Kaş/Fethiye,
+       Denizli'de Marmaris. "En yakın il" sorusuna il olmayan yer cevap olmamalı.
+   (b) Bazı tablolar eksik (Diyarbakır 19, Denizli 20, Isparta 16, Hatay 16, Şırnak 18, Balıkesir 16 satır; tam olanlar 84):
+       "Diyarbakır'dan en uzak şehir: İstanbul" yanlış (Edirne daha uzak). Eksik tabloda "en uzak" iddiası yanlış bilgi.
+   Yapılacak (tek dosya, gerçek veri):
+   - İl eşleme: `CITY_CODES[slug][0]` = bağlı il (src/lib/data/cityCodes.ts, 81 benzersiz il). Ad karşılaştırmasında aksan normalize et
+     (veride "Hakkari", CITY_CODES'ta "Hakkâri"). Muğla/Nevşehir/Bartın/Karabük ayrı satır değil; Bodrum/Marmaris/Kapadokya/Amasra/Safranbolu
+     ile temsil ediliyor → listede "Kapadokya (Nevşehir)" biçiminde göster (mesafe merkeze değil o yere, etiket bunu dürüstçe söylüyor).
+     Bir il birden çok satırla temsil ediliyorsa (Muğla: Bodrum, Marmaris, Fethiye...) yalnızca en yakını say.
+   - H1'in altına tek net cümle (yalnız tr): "{X}'e karayoluyla en yakın iller: A (N km), B (N km), C, D, E." — il bazında ilk 5.
+     SSS "en yakın şehir" sorusu → "{X}'e en yakın il hangisi?", cevap il bazında ilk; ardından "en yakın iller: …".
+   - "En uzak" kutusu ve SSS'si yalnızca tablo 81 ilin hepsini (eşlemeyle) kapsıyorsa gösterilir (2026-12-09: İstanbul/Konya/Antalya
+     tam, 84 satır; Diyarbakır, Denizli, Isparta, Hatay, Şırnak, Balıkesir eksik). Eksikse kutuda "3 saatte: N il" göster, SSS'den çıkar.
+   - Başlık/açıklama DEĞİŞMEZ (deneyle karışmasın). tsc, önizlemede /tr/mesafe/sehir/konya (Kapadokya listede yok) ve
+     /tr/mesafe/sehir/diyarbakir ("en uzak" görünmüyor) kontrol et, push. Ölçüm: 2026-12-28'de "*yakın" filtresiyle TO/konum, öncesi: 28 tık/4.712.
 7. [ ] **Ortaklık (affiliate) entegrasyonu** — kullanıcı Travelpayouts (Trip.com
    otel, GetYourGuide tur) ve DiscoverCars hesaplarını açıp kimliklerini verince.
    Bağlantılar `rel="sponsored nofollow"`, sayfada "Ortaklık bağlantısı" notu.
@@ -77,7 +96,7 @@ Durum: `[ ]` bekliyor, `[x]` yapıldı (tarih ve commit ile).
    Sonuç (GSC, /tr/gunubirlik/ filtresi, 11'er gün): 31 Eki–10 Kas 21 tık / 585 gösterim / TO %3,6 / konum 7,4 →
    23 Kas–3 Ara 36 tık / 2.960 gösterim / TO %1,2 / konum 7,0. Gösterim ~5 kat (site geneli ~2 kat), tık +%71;
    TO düşüşü yeni ve geniş "X'e yakın yerler" sorgularından. Karar: "X'e Yakın Yerler" başlıkları kalıyor.
-10. [ ] **Kısa ve uzun vadeli içerik fikirleri** (deneyler bittikten sonra, veriyle):
+10. [x] **(2026-12-09 analiz → madde 6d)** **Kısa ve uzun vadeli içerik fikirleri** (deneyler bittikten sonra, veriyle):
     GSC'de gösterimi olup sayfası olmayan sorgu kalıpları (ör. "X'e yakın tatil
     yerleri", havalimanı-ilçe çiftleri) — yalnızca gerçek veriyle cevaplanabilenler.
 
@@ -167,3 +186,7 @@ Durum: `[ ]` bekliyor, `[x]` yapıldı (tarih ve commit ile).
 
 - 2026-12-09 (otomatik bakım): Sağlık temiz (tüm URL 200, /tr/gunubirlik dahil; www 301, API 200; GA4 kimliği JS paketinde). Cloudflare Pages son derleme başarılı (GitHub kontrolü, fa5abf7; eski Vercel kontrolü başarısız, etkisiz). GSC son gün 12-07: son 7 gün (12-01→12-07) 755 tık, ~453 B gösterim, TO %0,17, konum ~7,0-7,4; 4 Ara sonrası düşük gösterim sürüyor (5-7 Ara: 66/97/74 tık, 34 B/30 B/27 B gösterim) — bilinen SERP daralması, 12-07 kısmi olabilir. Yapılan: planlı `net-cevap` dalı yayınlandı (b45a2cf + a14f2b7) — /tr/mesafe/[çift] sayfalarında H1 altında tek cümlelik iki yönlü net cevap ("X ile Y arası karayoluyla N km; arabayla molasız yaklaşık S sürer. Y'den X'e dönüş yolu da yaklaşık aynı mesafededir."), sayılar kutucuklarla aynı gerçek veri; "aynı" → "yaklaşık aynı" (SSS ile tutarlı). Başlık/açıklama değişmedi. Build 8.819 dosya; canlıda doğrulandı. Madde 7 kullanıcı girdisi (GetYourGuide/Trip.com kimliği) beklediği için atlandı. Ölçüm: ~2 hafta sonra (2026-12-23) rota sayfalarında TO/konum ve AI Bakışı'nda alıntı; B başlığı (12-08) ile etkisi karışık, 12-04 sonrası SERP daralmasını hesaba kat. Sıradaki: 2026-12-16 ilçe rehberi yeniden ölçümü; madde 10 (veriyle içerik fikirleri) için GSC sorgu dışa aktarımı.
 - 2026-12-09 (elle, kullanıcı sorusu): "Düşüş reklamdan sonra mı oldu?" incelendi — hayır. Reklam değişiklikleri 12-02 akşamı (npa=1 herkese, ana sayfa/bölgeler/rehberler yükleyicisi); AdSlot mesafe, günübirlik, bölgeler, havalimanı vb. sayfaların hepsinde aynı. GSC 6–8 Ara vs 30 Kas–2 Ara: /tr/mesafe gösterim 311 B → 74 B (%24), konum aynı (ör. ankara-yalova 5,5 → 5,5); aynı reklamı taşıyan /tr/gunubirlik %140, /tr/bolgeler %153. Düşüş yalnızca "kaç km" sorgularında → Google SERP'i (yol tarifi kutusu + AI Bakışı) daralttı. Reklam kaldırmak çözüm değil. Madde 6b (hız, `hiz-gorsel`) 12-10'a eklendi.
+- 2026-12-09: Madde 10 analizi (GSC, son 28 gün, ilk 1000 sorgu): gösterimin %99,5'i "kaç km/arası/yol tarifi" (648k);
+  geri kalan küçük. Kalıplar: "X'e (en) yakın il(ler)" 386 sorgu/4.712 gösterim/28 tık/konum 5–7; "en uzak şehir" 61/742;
+  havalimanı km 122/910 (konum ~9, sayfalar var); "gezilecek yerler" 70/148 (değmez). Yeni sayfa türü gerekmiyor; mevcut
+  /tr/mesafe/sehir/X sayfasında il dışı yerlerin "en yakın" sayılması ve eksik tablolarda yanlış "en uzak" bulundu → madde 6d (12-14).
