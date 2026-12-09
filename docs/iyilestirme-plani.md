@@ -68,6 +68,11 @@ Durum: `[ ]` bekliyor, `[x]` yapıldı (tarih ve commit ile).
    (çakışma beklenmiyor; çıkarsa DUR), tsc, push. Canlı kontrol: /tr/mesafe/ankara-kastamonu'da "Veri tarihi" ve `<time datetime="2026-10-01">`.
    Not: eski plandaki "12 Ara: H1 ve girişte iki yön" ayrıca yapılmayacak — net cevap cümlesi (12-09) dönüş yönünü zaten veriyor; H1'e ters yön eklemek anahtar kelime doldurma olur.
 6d. [ ] **2026-12-14 ve sonrası: "X'e en yakın iller" cevabı + yanlış "en uzak şehir" düzeltmesi (madde 10 analizinden, 2026-12-09).**
+   HAZIR: yerel dal `en-yakin-iller` (f0ce9f8), yalnızca src/app/[locale]/mesafe/sehir/[city]/page.tsx; kullanıcı onayladı (2026-12-09),
+   önizlemede doğrulandı (Konya: "...Nevşehir (Kapadokya) 234 km...", en uzak il Hakkari; Diyarbakır: "en uzak" yok, kutuda "3 saate kadar 5 il";
+   Antalya: Fethiye → "Muğla (Fethiye)"; /en sayfası değişmedi). Yapılacak: `git merge --no-ff en-yakin-iller` (çakışma çıkarsa DUR), tsc, push.
+   Canlı kontrol: /tr/mesafe/sehir/konya'da "karayoluyla en yakın iller" ve /tr/mesafe/sehir/diyarbakir'da "En uzak" geçmemeli.
+   Aşağıdaki ayrıntılar dalın yaptığı işin tarifidir:
    Neden: GSC son 28 gün, "yakın" içeren 386 sorgu / 4.712 gösterim / 28 tık, konum 5–7 ("konyaya yakın iller", "diyarbakıra en yakın il",
    "istanbul'a en yakın şehir"...). Gösterimin ~%65'i /tr/mesafe/sehir/X'e, ~%35'i /tr/gunubirlik/X'e gidiyor. "en uzak" 61 sorgu / 742 gösterim.
    Sorunlar (src/app/[locale]/mesafe/sehir/[city]/page.tsx):
