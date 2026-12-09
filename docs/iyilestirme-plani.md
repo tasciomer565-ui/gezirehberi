@@ -60,6 +60,13 @@ Durum: `[ ]` bekliyor, `[x]` yapıldı (tarih ve commit ile).
    Canlı kontrol: https://www.yoldefterim.com.tr/img/kapak/kastamonu-960.webp 200 ve image/webp; /tr/bolgeler/karadeniz/kastamonu
    HTML'inde kapak `src="/img/kapak/kastamonu-960.webp"`, og:image mutlak URL. Sonra (aynı gün değil, ertesi gün) İstanbul şehir
    sayfasında Lighthouse mobil LCP ölç (önce 6,2 sn) ve buraya yaz.
+6c. [ ] **2026-12-12 ve sonrası: rota sayfalarında kaynak + veri tarihi — kullanıcı onayladı (2026-12-09).**
+   Hazır yerel dal `veri-tarihi` (4ac2d0d), yalnızca src/app/[locale]/mesafe/[pair]/page.tsx: net cevap cümlesinin altında
+   küçük satır "Kaynak: mesafe ve süre, OpenStreetMap yol ağı üzerinde OSRM rota motoruyla hesaplandı · Veri tarihi: 1 Ekim 2026.
+   Gerçek süre trafik, yol çalışması ve molalara göre değişir." Tarih sitemapDates.json'daki distanceCache.json tarihinden
+   (sitemap lastmod ile aynı, elle tarih yok). Başlık/açıklama değişmez. Önizlemede doğrulandı. Yapılacak: `git merge --no-ff veri-tarihi`
+   (çakışma beklenmiyor; çıkarsa DUR), tsc, push. Canlı kontrol: /tr/mesafe/ankara-kastamonu'da "Veri tarihi" ve `<time datetime="2026-10-01">`.
+   Not: eski plandaki "12 Ara: H1 ve girişte iki yön" ayrıca yapılmayacak — net cevap cümlesi (12-09) dönüş yönünü zaten veriyor; H1'e ters yön eklemek anahtar kelime doldurma olur.
 7. [ ] **Ortaklık (affiliate) entegrasyonu** — kullanıcı Travelpayouts (Trip.com
    otel, GetYourGuide tur) ve DiscoverCars hesaplarını açıp kimliklerini verince.
    Bağlantılar `rel="sponsored nofollow"`, sayfada "Ortaklık bağlantısı" notu.
