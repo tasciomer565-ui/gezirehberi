@@ -348,6 +348,17 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
           : `${cityA.name} to ${cityB.name} Distance`}
       </h1>
 
+      {/* Net cevap (2026-12-09): 4 Aralık'tan beri Google bu sorgularda yol
+          tarifi kutusu + AI Bakışı gösterip sayfa 1'i 6 sonuca indirdi. AI
+          Bakışı'nın kaynak olarak alıntılayabileceği, soruyu tek cümlede iki
+          yönüyle cevaplayan paragraf. Sayılar kutucuklarla aynı gerçek veri. */}
+      {locale === "tr" && (
+        <p className="mb-6 text-lg leading-relaxed text-ink/85">
+          <strong>{`${cityA.name} ile ${cityB.name} arası karayoluyla ${Math.round(distanceKm)} km`}</strong>
+          {`; arabayla molasız yaklaşık ${durationText} sürer. ${ablative(cityB.name)} ${dative(cityA.name)} dönüş yolu da aynı mesafededir.`}
+        </p>
+      )}
+
       <div className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-lg border border-ink/10 bg-paper p-4 shadow-sm">
           <div className="text-xs font-bold uppercase tracking-wider text-kiremit mb-1 flex items-center gap-1.5">
