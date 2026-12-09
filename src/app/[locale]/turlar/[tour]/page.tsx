@@ -118,6 +118,7 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
                   {d.priceTL ? `Kişi başı ${tl(d.priceTL)}'den başlayan fiyatlarla` : "Fiyat için WhatsApp'tan sorun"}
                   {d.note ? ` · ${d.note}` : ""}
                 </p>
+                {d.hotels && d.hotels.length > 0 && <p className="text-sm text-ink/70">Oteller: {d.hotels.join(", ")}</p>}
               </div>
               <TourWhatsAppButton href={whatsappHref(tour, d)} tourCode={tour.code} label="Bu tarih için yaz" enabled={live} small />
             </li>
@@ -158,7 +159,7 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
 
       {tour.hotels && tour.hotels.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-2 font-display text-2xl italic text-ink">Konaklama seçenekleri</h2>
+          <h2 className="mb-2 font-display text-2xl italic text-ink">{`Konaklama seçenekleri${tour.hotelsLabel ? ` (${tour.hotelsLabel})` : ""}`}</h2>
           <p className="mb-4 text-sm text-ink/65">Fiyatlar kişi başıdır ve 1 gece 2 gün turun ulaşım, konaklama ve dahil tüm hizmetlerini kapsar. Tur sonrası ekstra gece: gece başı +3.999 TL.</p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {tour.hotels.map((h) => (

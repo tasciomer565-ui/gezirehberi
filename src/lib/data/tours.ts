@@ -36,6 +36,7 @@ export interface TourDate {
   label?: string; // ör. "1 gece 2 gün"
   priceTL?: number; // kişi başı; bilinmiyorsa boş bırak, sayfada "WhatsApp'tan sorun" yazar
   note?: string; // ör. "Son 10 koltuk"
+  hotels?: string[]; // bu tarihin otelleri, tur geneli listeden farklıysa (fiyatsız ad listesi)
 }
 
 export interface TourDay {
@@ -64,6 +65,7 @@ export interface Tour {
   departureTimes?: { time: string; place: string }[]; // gidiş günü araç kalkış saatleri
   program: TourDay[];
   hotels?: TourHotel[];
+  hotelsLabel?: string; // hotels listesi yalnızca bir tarih içinse, ör. "19-20 Aralık"
   included: string[];
   excluded: string[];
   dates: TourDate[];
@@ -83,9 +85,9 @@ const tours: Tour[] = [
     duration: "1 gece 2 gün (isteğe bağlı ekstra gece)",
     transport: "Otobüs (gidiş-dönüş)",
     summary:
-      "19-20 Aralık Uludağ Festivali, kişi başı 5.499 TL'den başlayan fiyatlarla: kar, club etkinliği ve macera parkında ateş başında müzik, 1 gece konaklamalı. İsteyen tur bitiminde gece başı +3.999 TL ile kalışını uzatıp Cumalıkızık, Trilye ve Gölyazı'yı da gezebilir.",
+      "19-20 Aralık ve 9-10 Ocak Uludağ Festivali, kişi başı 5.499 TL'den başlayan fiyatlarla (19-20 Aralık): kar, club etkinliği ve macera parkında ateş başında müzik, 1 gece konaklamalı. İsteyen tur bitiminde gece başı +3.999 TL ile kalışını uzatıp Cumalıkızık, Trilye ve Gölyazı'yı da gezebilir.",
     intro:
-      "19-20 Aralık Uludağ Festivali için İstanbul'dan gidiş-dönüş ulaşımlı, otel konaklamalı tur. Tur 1 gece 2 gündür: Uludağ'da kar, club etkinliği, macera parkı ve ateş başında müzik eğlencesi var; yolculukta araç içi kahvaltı, eğlence ve sürpriz hediyeler. Tur tarihleri sabittir; isteyen tur bitiminde gece başı +3.999 TL ile istediği kadar ekstra gece ekleyerek kalışını uzatabilir ve Bursa çevresinde Cumalıkızık, Trilye, Gölyazı, Cin Aralığı ve Ulubat Gölü'nü de gezer. Araç sabah 04:00'te Beylikdüzü'nden yola çıkar, İstanbul'da Avcılar, İncirli, Mecidiyeköy, Kadıköy ve Kartal'dan yolcu alır.",
+      "19-20 Aralık ve 9-10 Ocak Uludağ Festivali için İstanbul'dan gidiş-dönüş ulaşımlı, otel konaklamalı tur. Tur 1 gece 2 gündür: Uludağ'da kar, club etkinliği, macera parkı ve ateş başında müzik eğlencesi var; yolculukta araç içi kahvaltı, eğlence ve sürpriz hediyeler. Tur tarihleri sabittir; isteyen tur bitiminde gece başı +3.999 TL ile istediği kadar ekstra gece ekleyerek kalışını uzatabilir ve Bursa çevresinde Cumalıkızık, Trilye, Gölyazı, Cin Aralığı ve Ulubat Gölü'nü de gezer. Araç sabah 04:00'te Beylikdüzü'nden yola çıkar, İstanbul'da Avcılar, İncirli, Mecidiyeköy, Kadıköy ve Kartal'dan yolcu alır.",
     departurePoints: ["Beylikdüzü", "Avcılar", "İncirli", "Mecidiyeköy", "Kadıköy", "Kartal", "Gebze"],
     departureTimes: [
       { time: "04:00", place: "Beylikdüzü, Migros önü" },
@@ -101,11 +103,11 @@ const tours: Tour[] = [
     ],
     program: [
       {
-        title: "Tur programı (19-20 Aralık, 1 gece 2 gün)",
+        title: "Tur programı (1 gece 2 gün)",
         items: [
           "Sabah erken saatlerde kalkış, araç içi kahvaltı paketi, eğlence ve sürpriz hediyeler",
           "Uludağ'da kar keyfi ve macera parkı",
-          "Macera parkında ateş başında müzik eğlencesi",
+          "Macera parkında ateş başında müzik eğlencesi (19-20 Aralık)",
           "Club etkinliği",
           "1 gece otel konaklaması, akşam yemeği ve açık büfe kahvaltı",
           "İstanbul'a dönüş",
@@ -123,6 +125,7 @@ const tours: Tour[] = [
         ],
       },
     ],
+    hotelsLabel: "19-20 Aralık",
     hotels: [
       // Fiyatlar: organizatörün fiyat ekranı (kullanıcı 2026-12-02), kişi başı, 1 gece 2 gün.
       { name: "Anemon Gönülferah Hotel", note: "Kampanyalı", priceTL: 4999, soldOut: true }, // 2026-12-03 doldu
@@ -139,9 +142,9 @@ const tours: Tour[] = [
       "1 sabah kahvaltısı (açık büfe)",
       "1 akşam yemeği (set menü ve açık büfe)",
       "Macera parkı giriş alanı",
-      "Macera parkında ateş başında müzik eğlencesi",
+      "Macera parkında ateş başında müzik eğlencesi (19-20 Aralık)",
       "Araç içi kahvaltı paketi",
-      "Araç içi eğlence ve sürpriz hediyeler",
+      "Araç içi eğlence ve sürpriz hediyeler (19-20 Aralık)",
       "Rehberlik hizmeti",
       "Seyahat sigortası",
       "Milli park giriş ücreti",
@@ -150,6 +153,9 @@ const tours: Tour[] = [
     excluded: ["İlk gün öğle yemeği", "Son gün öğle yemeği", "Kişisel harcamalar"],
     dates: [
       { start: "2026-12-19", end: "2026-12-20", label: "1 gece 2 gün", priceTL: 5499 /* Anemon (4.999) doldu */, note: "Tur bitiminden sonra isteğe bağlı ekstra gece: gece başı +3.999 TL" },
+      // 2026-12-09 kullanıcı iletti: organizatörün 9-10 Ocak duyurusu. Fiyat duyuruda yok → boş (sayfada "WhatsApp'tan sorun").
+      // Program, dahil/hariç ve kalkış saatleri 19-20 Aralık ile aynı.
+      { start: "2027-01-09", end: "2027-01-10", label: "1 gece 2 gün", note: "Tur bitiminden sonra isteğe bağlı ekstra gece: gece başı +3.999 TL", hotels: ["Anemon Gönülferah Hotel", "Ramada by Wyndham"] },
     ],
   },
 ];

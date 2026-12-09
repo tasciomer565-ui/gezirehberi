@@ -19,14 +19,18 @@ const noop = () => () => {};
 export default function TourPromoBand({ source, cities }: { source: string; cities: string[] }) {
   const relevant = cities.some((s) => TOUR_SLUG_CITIES.has(s));
   const tour = getAllTours()[0];
-  const date = tour?.dates[0];
-  const endMs = date ? new Date(`${date.end}T23:59:59+03:00`).getTime() : 0;
-  // Sunucuda (derlemede) görünür kabul edilir; tarayıcıda tarih geçtiyse gizlenir.
-  const stillOn = useSyncExternalStore(noop, () => Date.now() <= endMs, () => true);
-  if (!relevant || !tour || !date || !isToursLive() || !stillOn) return null;
+  // Sunucuda (derlemede) ilk tarih; tarayıcıda bitmemiş ilk tarih. Geçen tarihin
+  // yerine sıradakini gösterir, hiç kalmadıysa gizlenir.
+  const idx = useSyncExternalStore(
+    noop,
+    () => (tour ? tour.dates.findIndex((d) => Date.now() <= new Date(`${d.end}T23:59:59+03:00`).getTime()) : -1),
+    () => 0,
+  );
+  const date = idx >= 0 ? tour?.dates[idx] : undefined;
+  if (!relevant || !tour || !date || !isToursLive()) return null;
 
-  const from = tour.hotels?.reduce((min, h) => (h.priceTL && !h.soldOut && h.priceTL < min ? h.priceTL : min), Infinity);
-  const price = from && Number.isFinite(from) ? `${from.toLocaleString("tr-TR")} TL'den` : null;
+  // Fiyat yalnızca o tarihin kendi fiyatından (fiyatı bilinmeyen tarihte gösterilmez).
+  const price = date.priceTL ? `${date.priceTL.toLocaleString("tr-TR")} TL'den` : null;
 
   return (
     <Link
