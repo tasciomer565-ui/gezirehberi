@@ -355,7 +355,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
       {locale === "tr" && (
         <p className="mb-6 text-lg leading-relaxed text-ink/85">
           <strong>{`${cityA.name} ile ${cityB.name} arası karayoluyla ${Math.round(distanceKm)} km`}</strong>
-          {`; arabayla molasız yaklaşık ${durationText} sürer. ${ablative(cityB.name)} ${dative(cityA.name)} dönüş yolu da aynı mesafededir.`}
+          {`; arabayla molasız yaklaşık ${durationText} sürer. ${ablative(cityB.name)} ${dative(cityA.name)} dönüş yolu da yaklaşık aynı mesafededir.`}
         </p>
       )}
 
