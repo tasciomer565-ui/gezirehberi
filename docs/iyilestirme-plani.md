@@ -88,8 +88,8 @@ Durum: `[ ]` bekliyor, `[x]` yapıldı (tarih ve commit ile).
      /tr/mesafe/sehir/diyarbakir ("en uzak" görünmüyor) kontrol et, push. Ölçüm: 2026-12-28'de "*yakın" filtresiyle TO/konum, öncesi: 28 tık/4.712.
 6e. [ ] **2026-12-21 ve sonrası: Uludağ turunda geçmiş 19-20 Aralık bilgisini temizle (SEO değişikliği sayılmaz, aynı gün başka işle yapılabilir).**
    src/lib/data/tours.ts: dates'ten 2026-12-19 satırını sil; `hotels` (Aralık fiyat listesi) ve `hotelsLabel`'ı kaldır; summary/intro'daki
-   "19-20 Aralık ve" ifadesini ve "5.499 TL'den başlayan fiyatlarla (19-20 Aralık)" kısmını çıkar (Ocak fiyatı bilinmiyor, uydurma);
-   included/program'daki "(19-20 Aralık)" etiketli iki maddeyi sil. Ocak fiyatı kullanıcıdan gelmişse ekle, gelmediyse boş kalsın.
+   "19-20 Aralık ve" ifadesini çıkar; Ocak otellerini (Anemon 4.999, Ramada 5.999) dates[].hotels'ten tur geneli `hotels`'e taşı;
+   included/program'daki "(19-20 Aralık)" etiketli iki maddeyi sil. Ocak fiyatları 2026-12-09'da afişten girildi.
    tsc, push; canlıda /tr/turlar/istanbul-cikisli-uludag-turu'da yalnızca "9-10 Ocak 2027" görünmeli.
 7. [ ] **Ortaklık (affiliate) entegrasyonu** — kullanıcı Travelpayouts (Trip.com
    otel, GetYourGuide tur) ve DiscoverCars hesaplarını açıp kimliklerini verince.

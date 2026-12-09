@@ -118,7 +118,7 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
                   {d.priceTL ? `Kişi başı ${tl(d.priceTL)}'den başlayan fiyatlarla` : "Fiyat için WhatsApp'tan sorun"}
                   {d.note ? ` · ${d.note}` : ""}
                 </p>
-                {d.hotels && d.hotels.length > 0 && <p className="text-sm text-ink/70">Oteller: {d.hotels.join(", ")}</p>}
+                {d.hotels && d.hotels.length > 0 && <p className="text-sm text-ink/70">Oteller: {d.hotels.map((h) => (h.priceTL ? `${h.name} ${tl(h.priceTL)}` : h.name)).join(", ")}</p>}
               </div>
               <TourWhatsAppButton href={whatsappHref(tour, d)} tourCode={tour.code} label="Bu tarih için yaz" enabled={live} small />
             </li>
