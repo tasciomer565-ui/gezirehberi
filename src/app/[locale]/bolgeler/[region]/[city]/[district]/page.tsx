@@ -3,6 +3,7 @@ import { clampDescription } from "@/lib/metaText";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, BedDouble, UtensilsCrossed, MapPinned, Soup, Route as RouteIcon } from "lucide-react";
 import CityHero from "@/components/CityHero";
+import { getCoverCredit } from "@/lib/coverCredits";
 import WishlistButton from "@/components/WishlistButton";
 import CityContentSections from "@/components/CityContentSections";
 import StickyPlanBar from "@/components/StickyPlanBar";
@@ -251,7 +252,7 @@ export default async function DistrictDetailPage(props: {
       />
 
       <div className="relative">
-        <CityHero city={districtObj} locale={locale} />
+        <CityHero city={districtObj} locale={locale} credit={getCoverCredit(districtObj.slug, districtObj.regionSlug)} />
         <div className="absolute right-4 top-20 sm:right-8 sm:top-24">
           <WishlistButton citySlug={district.slug} regionSlug={city.regionSlug} cityName={district.name} />
         </div>

@@ -6,6 +6,7 @@ import { MapPin } from "lucide-react";
 import { getRegionMeta } from "@/lib/data/regionMeta";
 import { translateDataText, Locale, getDictionary } from "@/lib/i18n";
 import { getCityImage, coverSrcSet } from "@/lib/cityImages";
+import type { CoverCredit } from "@/lib/coverCredits";
 
 interface CityHeroProps {
   city: {
@@ -16,9 +17,10 @@ interface CityHeroProps {
     regionSlug: string;
   };
   locale?: string;
+  credit?: CoverCredit; // sunucu sayfası getCoverCredit ile verir
 }
 
-export default function CityHero({ city, locale = "tr" }: CityHeroProps) {
+export default function CityHero({ city, locale = "tr", credit }: CityHeroProps) {
   const regionData = getRegionMeta(city.regionSlug);
   const colorAccent = regionData?.gradientFrom ?? "#0F5257";
 
@@ -75,6 +77,17 @@ export default function CityHero({ city, locale = "tr" }: CityHeroProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-paper via-transparent to-transparent z-10 opacity-95" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent z-10" />
       </div>
+      {/* Commons lisansı yazar ve lisansın görünmesini ister (2026-12-10). */}
+      {credit && (
+        <a
+          href={credit.page}
+          target="_blank"
+          rel="nofollow noopener noreferrer"
+          className="absolute right-2 top-2 z-30 max-w-[70%] truncate rounded bg-black/45 px-2 py-0.5 text-[10px] leading-4 text-white/85 hover:text-white"
+        >
+          {`${locale === "tr" ? "Fotoğraf" : "Photo"}: ${credit.author}${credit.license ? ` · ${credit.license}` : ""} · Wikimedia Commons`}
+        </a>
+      )}
 
       <motion.div
         variants={containerVariants}

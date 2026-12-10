@@ -23,11 +23,11 @@ function slugifyKey(key: string) {
 }
 
 async function download(url: string): Promise<Buffer> {
-  for (let attempt = 1; attempt <= 4; attempt++) {
+  for (let attempt = 1; attempt <= 6; attempt++) {
     const res = await fetch(url, { headers: { "User-Agent": UA } });
     if (res.ok) return Buffer.from(await res.arrayBuffer());
     if (res.status === 429 || res.status >= 500) {
-      await new Promise((r) => setTimeout(r, 3000 * attempt));
+      await new Promise((r) => setTimeout(r, 10000 * attempt));
       continue;
     }
     throw new Error(`${res.status} ${url}`);
@@ -52,7 +52,12 @@ async function main() {
       skipped++;
       continue;
     }
-    const base = `/img/kapak/${slugifyKey(key)}`;
+    // Kaynak değişince eski dosyanın üzerine yazılmaz: /img/kapak/* 30 gün
+    // önbelleklendiği için aynı ad eski görseli gösterirdi. Ad başka bir URL'de
+    // kullanılıyorsa -v2, -v3... eklenir.
+    const used = new Set(Object.entries(map).filter(([u]) => u !== url).map(([, b]) => b));
+    let base = `/img/kapak/${slugifyKey(key)}`;
+    for (let v = 2; used.has(base); v++) base = `/img/kapak/${slugifyKey(key)}-v${v}`;
     try {
       const buf = await download(url);
       for (const w of WIDTHS) {
@@ -65,13 +70,21 @@ async function main() {
       map[url] = base;
       made++;
       console.log(`ok  ${key}`);
-      await new Promise((r) => setTimeout(r, 400));
+      await new Promise((r) => setTimeout(r, 3000));
     } catch (e) {
       failed.push(`${key}: ${(e as Error).message}`);
       console.log(`HATA ${key}: ${(e as Error).message}`);
     }
   }
 
+  // Artık kaynaklarda olmayan URL'ler haritadan çıkar; dosyaları elle silinir.
+  const live = new Set(entries.map(([, u]) => u));
+  for (const u of Object.keys(map)) {
+    if (!live.has(u)) {
+      console.log(`eski (silinebilir): ${map[u]}-{480,720,960}.webp`);
+      delete map[u];
+    }
+  }
   const sorted = Object.fromEntries(Object.entries(map).sort(([a], [b]) => a.localeCompare(b)));
   fs.writeFileSync(MAP_FILE, JSON.stringify(sorted, null, 1) + "\n");
   console.log(`\nyeni: ${made}, atlanan: ${skipped}, hata: ${failed.length}`);
