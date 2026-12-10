@@ -29,7 +29,7 @@ import AdSlot from "@/components/AdSlot";
 import TourPromoBand from "@/components/TourPromoBand";
 import { ToursOffer } from "@/components/TripOffers";
 import { getDictionary, Locale, translateDataText, buildAlternates, buildRobots, getAccommodationTypeLabel, SITE_URL } from "@/lib/i18n";
-import { getCityImage } from "@/lib/cityImages";
+import { getCityImage, absoluteImageUrl } from "@/lib/cityImages";
 import FAQSection from "@/components/FAQSection";
 import ArrivalOptionsTable from "@/components/ArrivalOptionsTable";
 import { getCostLevelText } from "@/lib/costLevel";
@@ -137,7 +137,7 @@ export async function generateMetadata(props: {
       description,
       images: [
         {
-          url: bgImage,
+          url: absoluteImageUrl(bgImage),
           width: 960,
           height: 600,
           alt: translateDataText(city.name, locale),
@@ -227,7 +227,7 @@ export default async function CityDetailPage(props: {
     "@type": "TouristDestination",
     "name": translateDataText(city.name, locale),
     "description": translateDataText(city.summary, locale),
-    "image": bgImage,
+    "image": absoluteImageUrl(bgImage),
     "geo": {
       "@type": "GeoCoordinates",
       "latitude": city.location.lat,

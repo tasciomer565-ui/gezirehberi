@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { MapPin } from "lucide-react";
 import { getRegionMeta } from "@/lib/data/regionMeta";
 import { translateDataText, Locale, getDictionary } from "@/lib/i18n";
-import { getCityImage, wikimediaSrcSet } from "@/lib/cityImages";
+import { getCityImage, coverSrcSet } from "@/lib/cityImages";
 
 interface CityHeroProps {
   city: {
@@ -54,11 +54,11 @@ export default function CityHero({ city, locale = "tr" }: CityHeroProps) {
       {/* Background Image Container */}
       <div className="absolute inset-0 z-0">
         {/* Düz <img> + srcset: statik sitede next/image boyut üretemiyor; mobil
-            ekranlar Wikimedia'nın 500px küçük resmini alır (bkz. wikimediaSrcSet). */}
+            ekranlar 480px WebP kapağı alır (bkz. coverSrcSet). */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={bgImage}
-          srcSet={wikimediaSrcSet(bgImage)}
+          srcSet={coverSrcSet(bgImage)}
           sizes="(max-width: 640px) 420px, 100vw"
           alt={locale === "tr" ? `${city.name} gezilecek yerler ve gezi rehberi` : translateDataText(city.name, locale as Locale)}
           loading="eager"

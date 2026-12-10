@@ -15,7 +15,7 @@ import {
   Waves,
   type LucideIcon,
 } from "lucide-react";
-import { CITY_IMAGES, wikimediaSrcSet } from "@/lib/cityImages";
+import { CITY_IMAGES, coverSrcSet } from "@/lib/cityImages";
 
 // Görsel doğruluğu (2026-12-03, kullanıcı bildirimi): bu bileşen önceden
 // yer kartlarında kategoriye ve bölgeye göre rastgele Unsplash stok
@@ -133,7 +133,7 @@ export default function PlaceholderImage({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={imgUrl}
-          srcSet={wikimediaSrcSet(imgUrl)}
+          srcSet={coverSrcSet(imgUrl)}
           alt={alt ?? label ?? ""}
           sizes={sizes}
           loading="lazy"

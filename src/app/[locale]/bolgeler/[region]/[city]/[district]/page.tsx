@@ -23,7 +23,7 @@ import { getPlacePairsForPlace } from "@/lib/data/placePairs";
 import { getPlacesForCity } from "@/lib/places";
 import { getCostLevelText } from "@/lib/costLevel";
 import { getDictionary, Locale, translateDataText, buildAlternates, buildRobots, SITE_URL } from "@/lib/i18n";
-import { getCityImage } from "@/lib/cityImages";
+import { getCityImage, absoluteImageUrl } from "@/lib/cityImages";
 import { jsonLd } from "@/lib/jsonLd";
 import { withLocative } from "@/lib/turkish";
 import { ablative, dative } from "@/lib/trSuffix";
@@ -94,7 +94,7 @@ export async function generateMetadata(props: {
       description,
       images: [
         {
-          url: bgImage,
+          url: absoluteImageUrl(bgImage),
           width: 960,
           height: 600,
           alt: district.name,
@@ -189,7 +189,7 @@ export default async function DistrictDetailPage(props: {
     "@type": "TouristDestination",
     "name": district.name,
     "description": district.summary,
-    "image": bgImage,
+    "image": absoluteImageUrl(bgImage),
     "geo": {
       "@type": "GeoCoordinates",
       "latitude": district.location.lat,

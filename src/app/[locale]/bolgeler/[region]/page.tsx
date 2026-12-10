@@ -8,7 +8,7 @@ import { getCitiesByRegion } from "@/lib/data/cities";
 import { RegionSlug } from "@/lib/types";
 import PlaceholderImage from "@/components/PlaceholderImage";
 import { getDictionary, Locale, translateDataText, buildAlternates, SITE_URL } from "@/lib/i18n";
-import { REGION_IMAGES } from "@/lib/cityImages";
+import { REGION_IMAGES, absoluteImageUrl } from "@/lib/cityImages";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import KnownForSection from "@/components/KnownForSection";
 import { getRegionCulture } from "@/lib/data/regionCulture";
@@ -67,7 +67,7 @@ export async function generateMetadata(props: { params: Promise<{ region: string
       description,
       images: [
         {
-          url: regionImg,
+          url: absoluteImageUrl(regionImg),
           width: 960,
           height: 450,
           alt: translateDataText(region.name, locale),

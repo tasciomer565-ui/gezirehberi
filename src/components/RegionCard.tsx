@@ -2,7 +2,7 @@ import Link from "@/components/PlainLink";
 import { ArrowUpRight } from "lucide-react";
 import { Region } from "@/lib/types";
 import { translateDataText, Locale } from "@/lib/i18n";
-import { REGION_IMAGES, wikimediaSrcSet } from "@/lib/cityImages";
+import { REGION_IMAGES, coverSrcSet } from "@/lib/cityImages";
 
 // eager: mobilde ilk kart ekranın ilk görünümünde ve LCP öğesi (Lighthouse
 // 2026-09-29: ana sayfada 2,4 sn "load delay", düşük öncelikle yükleniyordu).
@@ -45,7 +45,7 @@ export default function RegionCard({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={bgImage}
-          srcSet={wikimediaSrcSet(bgImage)}
+          srcSet={coverSrcSet(bgImage)}
           alt={locale === "tr" ? `${region.name} Bölgesi gezi rehberi` : region.name}
           sizes="(max-width: 768px) 420px, (max-width: 1200px) 50vw, 33vw"
           loading={eager ? "eager" : "lazy"}
