@@ -96,6 +96,17 @@ Durum: `[ ]` bekliyor, `[x]` yapıldı (tarih ve commit ile).
    "19-20 Aralık ve" ifadesini çıkar; Ocak otellerini (Anemon 4.999, Ramada 5.999) dates[].hotels'ten tur geneli `hotels`'e taşı;
    included/program'daki "(19-20 Aralık)" etiketli iki maddeyi sil. Ocak fiyatları 2026-12-09'da afişten girildi.
    tsc, push; canlıda /tr/turlar/istanbul-cikisli-uludag-turu'da yalnızca "9-10 Ocak 2027" görünmeli.
+6f. [ ] **2026-12-15 ve sonrası: zayıf 19 kapak görselinin yenilenmesi + kapakta fotoğrafçı/lisans — kullanıcı onayladı (2026-12-10).**
+   Hazır yerel dal `kapak-yenile` (7557834). Kullanıcı Gemini ile yapay zekâ görseli önerdi; gerçek yerlerin yapay görseli yanıltıcı
+   olacağı için (gezi sitesi, güven, Google görselleri) Commons'tan gerçek, serbest lisanslı fotoğraf seçildi, her birinin yeri dosya
+   açıklamasından doğrulandı. Yenilenen: alacati, ankara (Anıtkabir), ardahan (kale), denizli (Pamukkale), duzce, gokceada (Kardamos),
+   hatay (Hatay Arkeoloji Müzesi mozaiği — 2023 depremi öncesi Antakya manzarası kaldırıldı), karaman (kale), kars (kale), kas (liman),
+   kirikkale (Nur Camii), kirsehir, kutahya (kale ve şehir), samsun (sahil), sariyer (Rumelihisarı), siirt (çarşı), tekirdag (müze),
+   usak (Sebaste), yalova (sahil). Dosyalar `<slug>-v2-*.webp` (aynı ad 30 gün önbellekli olduğundan üzerine yazılmadı), eski 57 dosya silindi.
+   Yeni: src/lib/data/coverCredits.json (102 kaynağın yazar/lisans/sayfa bilgisi, scripts/fetch-cover-credits.ts), şehir ve ilçe kapağının
+   sağ üstünde "Fotoğraf: Yazar · Lisans · Wikimedia Commons" bağlantısı (CC lisansı atıf ister). Önizlemede Ankara doğrulandı.
+   Yapılacak: `git merge --no-ff kapak-yenile` (çakışma çıkarsa DUR), tsc, push. Canlı kontrol: /img/kapak/ankara-v2-960.webp 200 image/webp;
+   /tr/bolgeler/ic-anadolu/ankara HTML'inde "Fotoğraf: Diego Delso". Kahramanmaraş ve Kilis için iyi aday bulunamadı, değişmedi.
 7. [ ] **Ortaklık (affiliate) entegrasyonu** — kullanıcı Travelpayouts (Trip.com
    otel, GetYourGuide tur) ve DiscoverCars hesaplarını açıp kimliklerini verince.
    Bağlantılar `rel="sponsored nofollow"`, sayfada "Ortaklık bağlantısı" notu.
