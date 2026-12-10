@@ -52,7 +52,7 @@ Durum: `[ ]` bekliyor, `[x]` yapıldı (tarih ve commit ile).
 6. [x] **(2026-11-20: incelendi, değişiklik yok; GSC 28 gün 8,92 B gösterim, 16 tık, konum 9,1; sorgular 'X havalimanı Y kaç km' ve başlık zaten 'Kaç Km, Kaç Dk?' içeriyor; 2 hafta sonra yeniden bak)** Havalimanı sayfaları içerik kontrolü.** 48 sayfa, 6.665 gösterim, TO %0,18.
    Hangi sorgulardan geldiğine bak (GSC), başlık/açıklama sorguyla eşleşiyor mu.
    (Deney dışı sayfa türü; tek seferde değiştir, sonra 2 hafta ölç.)
-6b. [ ] **2026-12-10 ve sonrası: kapak görselleri yerel WebP (hız) — kullanıcı onayladı (2026-12-09).**
+6b. [x] **(2026-12-10, b80a5cc)** **2026-12-10 ve sonrası: kapak görselleri yerel WebP (hız) — kullanıcı onayladı (2026-12-09).**
    Hazır yerel dal `hiz-gorsel` (f3c1bb1): 102 şehir/ilçe/bölge kapağı public/img/kapak/<ad>-480/-720/-960.webp,
    cityImages.ts yerel yolları döndürür (`coverSrcSet`, OG/JSON-LD için `absoluteImageUrl`), _headers'ta 30 gün önbellek,
    layout'tan Wikimedia preconnect kaldırıldı. Önizlemede doğrulandı (kırık görsel yok). Yapılacak: cloudflare-statik'e
@@ -200,3 +200,4 @@ Durum: `[ ]` bekliyor, `[x]` yapıldı (tarih ve commit ile).
   geri kalan küçük. Kalıplar: "X'e (en) yakın il(ler)" 386 sorgu/4.712 gösterim/28 tık/konum 5–7; "en uzak şehir" 61/742;
   havalimanı km 122/910 (konum ~9, sayfalar var); "gezilecek yerler" 70/148 (değmez). Yeni sayfa türü gerekmiyor; mevcut
   /tr/mesafe/sehir/X sayfasında il dışı yerlerin "en yakın" sayılması ve eksik tablolarda yanlış "en uzak" bulundu → madde 6d (12-14).
+- 2026-12-10 (otomatik bakım): Sağlık temiz (tüm URL 200, www 301, API 200; GA4 kimliği JS paketinde). Cloudflare Pages son derleme başarılı (GitHub kontrolü, 33ba69d; eski Vercel kontrolü başarısız, etkisiz). GSC'de son gün hâlâ 12-07 (veri gecikmesi): son 7 gün (12-01→12-07) 755 tık, ~453 B gösterim, TO %0,2, konum 7,1; 28 gün 2,82 B tık, 2,14 Mn gösterim, konum 7,2. 4 Ara sonrası düşük gösterim sürüyor (bilinen SERP daralması), yeni gün verisi yok. Yapılan: madde 6b — `hiz-gorsel` dalı birleştirildi (b80a5cc): 102 kapak yerel WebP (480/720/960), og:image mutlak URL, /img/kapak/* 30 gün önbellek. tsc/eslint temiz, build 9.127 dosya; canlıda doğrulandı. Not: layout'ta Wikimedia `dns-prefetch` duruyor (preconnect kalktı; durak görselleri hâlâ Wikimedia'dan, zararsız). Sıradaki: 2026-12-11 İstanbul şehir sayfasında Lighthouse mobil LCP ölçümü (önce 6,2 sn); 2026-12-12 madde 6c (`veri-tarihi`); 2026-12-14 madde 6d; madde 7 affiliate kimliği bekliyor.
