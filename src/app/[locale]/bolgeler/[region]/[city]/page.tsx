@@ -2,6 +2,7 @@ import Link from "@/components/PlainLink";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, BedDouble, UtensilsCrossed, MapPinned, Soup } from "lucide-react";
 import CityHero from "@/components/CityHero";
+import { getCoverCredit } from "@/lib/coverCredits";
 import WishlistButton from "@/components/WishlistButton";
 import ItinerarySection from "@/components/ItinerarySection";
 import CityContentSections from "@/components/CityContentSections";
@@ -291,7 +292,7 @@ export default async function CityDetailPage(props: {
         />
       ))}
       <div className="relative">
-        <CityHero city={city} locale={locale} />
+        <CityHero city={city} locale={locale} credit={getCoverCredit(city.slug, city.regionSlug)} />
         <div className="absolute right-4 top-20 sm:right-8 sm:top-24">
           <WishlistButton citySlug={city.slug} regionSlug={city.regionSlug} cityName={city.name} />
         </div>
