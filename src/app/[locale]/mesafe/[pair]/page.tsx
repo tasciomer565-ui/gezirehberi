@@ -30,6 +30,14 @@ import PlaceDistanceView, { buildPlaceDistanceMetadata } from "@/components/Plac
 import { getAllPlacePairData, getPlacePairData } from "@/lib/data/placePairs";
 import { ablative, dative } from "@/lib/trSuffix";
 import { jsonLd } from "@/lib/jsonLd";
+import sitemapDates from "@/lib/data/sitemapDates.json";
+
+// Görünür veri tarihi ve kaynak (2026-12-13 planı). Tarih, sitemap lastmod'u ile
+// aynı kaynaktan: distanceCache.json'un son git değişikliği (generate-sitemap-dates.ts).
+// Elle yazılmış tarih yok; veri yeniden üretilince kendiliğinden güncellenir.
+const ROUTE_DATA_DATE: string | undefined = (sitemapDates as { paths: Record<string, string> }).paths[
+  "src/lib/data/distanceCache.json"
+];
 
 export async function generateStaticParams() {
   return [...getAllDistancePageData(), ...getAllPlacePairData()].map((d) => ({ pair: d.slug }));
@@ -356,6 +364,20 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
         <p className="mb-6 text-lg leading-relaxed text-ink/85">
           <strong>{`${cityA.name} ile ${cityB.name} arası karayoluyla ${Math.round(distanceKm)} km`}</strong>
           {`; arabayla molasız yaklaşık ${durationText} sürer. ${ablative(cityB.name)} ${dative(cityA.name)} dönüş yolu da yaklaşık aynı mesafededir.`}
+        </p>
+      )}
+      {locale === "tr" && (
+        <p className="-mt-3 mb-6 text-xs leading-relaxed text-ink/55">
+          {"Kaynak: mesafe ve süre, OpenStreetMap yol ağı üzerinde OSRM rota motoruyla hesaplandı"}
+          {ROUTE_DATA_DATE && (
+            <>
+              {" · Veri tarihi: "}
+              <time dateTime={ROUTE_DATA_DATE.slice(0, 10)}>
+                {new Date(ROUTE_DATA_DATE).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" })}
+              </time>
+            </>
+          )}
+          {". Gerçek süre trafik, yol çalışması ve molalara göre değişir."}
         </p>
       )}
 
