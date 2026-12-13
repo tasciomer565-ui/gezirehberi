@@ -1,8 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useState } from "react";
-import { hasAnalyticsConsent } from "@/lib/cookieConsent";
+import { useAnalyticsConsent } from "@/lib/cookieConsent";
 
 // Report items 264-267 — code-side prep only. Renders nothing until
 // NEXT_PUBLIC_GA4_MEASUREMENT_ID is set (real GA4 property [B], account
@@ -16,16 +15,7 @@ declare global {
 
 export default function GoogleAnalytics() {
   const measurementId = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID;
-  const [consented, setConsented] = useState(false);
-
-  useEffect(() => {
-    setConsented(hasAnalyticsConsent());
-    function handleChange(e: Event) {
-      setConsented((e as CustomEvent).detail === "accepted");
-    }
-    window.addEventListener("yoldefteri_cookie_consent_change", handleChange);
-    return () => window.removeEventListener("yoldefteri_cookie_consent_change", handleChange);
-  }, []);
+  const consented = useAnalyticsConsent();
 
   if (!measurementId || !consented) return null;
 

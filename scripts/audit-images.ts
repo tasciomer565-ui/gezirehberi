@@ -26,8 +26,8 @@ async function checkUrl(label: string, url: string): Promise<boolean> {
       return false;
     }
     return true;
-  } catch (e: any) {
-    console.log(`[${label}] fetch hatası (${e?.message || e}): ${url}`);
+  } catch (e) {
+    console.log(`[${label}] fetch hatası (${e instanceof Error ? e.message : e}): ${url}`);
     return false;
   }
 }

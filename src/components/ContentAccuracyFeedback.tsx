@@ -52,7 +52,7 @@ export default function ContentAccuracyFeedback({ citySlug, locale, lastUpdated 
           {lastUpdated && (
             <span className="hidden items-center gap-1 text-[10px] font-semibold text-ink/50 sm:flex">
               <CalendarCheck size={11} />
-              {t.feedbackLastUpdated}: {new Date(lastUpdated).toLocaleDateString(t.dateLocale)}
+              {t.feedbackLastUpdated}: {new Date(lastUpdated).toLocaleDateString(t.dateLocale, { timeZone: "UTC" })}
             </span>
           )}
         </div>
@@ -82,7 +82,7 @@ export default function ContentAccuracyFeedback({ citySlug, locale, lastUpdated 
       {lastUpdated && (
         <span className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-ink/50 sm:hidden">
           <CalendarCheck size={11} />
-          {t.feedbackLastUpdated}: {new Date(lastUpdated).toLocaleDateString(t.dateLocale)}
+          {t.feedbackLastUpdated}: {new Date(lastUpdated).toLocaleDateString(t.dateLocale, { timeZone: "UTC" })}
         </span>
       )}
 

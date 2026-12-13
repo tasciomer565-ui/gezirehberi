@@ -25,8 +25,9 @@ export default function UserRouteCard({ route, locale }: UserRouteCardProps) {
   const t = dict.community;
   const [isOpen, setIsOpen] = useState(false);
   const [comments, setComments] = useState<CommunityComment[]>([]);
-  const [commentsLoading, setCommentsLoading] = useState(false);
   const [commentsLoaded, setCommentsLoaded] = useState(false);
+  // Açıkken ve henüz yüklenmediyse yükleniyor (ayrı durum tutmaya gerek yok).
+  const commentsLoading = isOpen && !commentsLoaded;
 
   // Rota kartı ilk açıldığında (localStorage'dan gerçek DB veriye taşınmadan
   // önceki UI ile aynı davranış) yorumlar yükleniyor — sadece bir kez.
@@ -57,10 +58,8 @@ export default function UserRouteCard({ route, locale }: UserRouteCardProps) {
 
   useEffect(() => {
     if (!isOpen || commentsLoaded) return;
-    setCommentsLoading(true);
     fetchCommunityComments(route.id).then((res) => {
       setComments(res.comments);
-      setCommentsLoading(false);
       setCommentsLoaded(true);
     });
   }, [isOpen, commentsLoaded, route.id]);

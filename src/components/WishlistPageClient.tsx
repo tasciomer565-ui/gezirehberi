@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo, useSyncExternalStore } from "react";
 import Link from "@/components/PlainLink";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
@@ -12,8 +12,8 @@ import {
   Rows3,
   MapPinned
 } from "lucide-react";
-import { getWishlist, removeFromWishlist, subscribeWishlist, WishlistItem } from "@/lib/wishlist";
-import { getSavedPlaces, subscribeSavedPlaces, SavedPlaceItem } from "@/lib/savedPlaces";
+import { getWishlistServerSnapshot, getWishlistSnapshot, removeFromWishlist, subscribeWishlist, WishlistItem } from "@/lib/wishlist";
+import { getSavedPlaces, getSavedPlacesServerSnapshot, savedPlaceAsRecord, subscribeSavedPlaces, SavedPlaceItem } from "@/lib/savedPlaces";
 import { regionMeta as regions } from "@/lib/data/regionMeta";
 import { getDictionary, Locale, translateDataText } from "@/lib/i18n";
 import { useParams } from "next/navigation";
@@ -24,6 +24,7 @@ import RestaurantCard from "@/components/RestaurantCard";
 import AccommodationCard from "@/components/AccommodationCard";
 import FoodCard from "@/components/FoodCard";
 import PlaceDetailModal from "@/components/PlaceDetailModal";
+import type { Attraction, Restaurant, Accommodation, FoodItem } from "@/lib/types";
 
 type ViewMode = "region" | "list";
 
@@ -36,28 +37,12 @@ export default function WishlistPageClient() {
   const [activeMainTab, setActiveMainTab] = useState<"cities" | "places">("cities");
 
   // State Management
-  const [cities, setCities] = useState<WishlistItem[]>([]);
-  const [places, setPlaces] = useState<SavedPlaceItem[]>([]);
+  // Kayıtlar localStorage'da (harici durum): sunucuda boş liste, tarayıcıda gerçek liste.
+  const cities = useSyncExternalStore(subscribeWishlist, getWishlistSnapshot, getWishlistServerSnapshot);
+  const places = useSyncExternalStore(subscribeSavedPlaces, getSavedPlaces, getSavedPlacesServerSnapshot);
   const [viewMode, setViewMode] = useState<ViewMode>("region");
   const [selectedPlace, setSelectedPlace] = useState<SavedPlaceItem | null>(null);
 
-  // Load Saved Cities (Wishlist)
-  useEffect(() => {
-    setCities(getWishlist());
-    const unsubscribe = subscribeWishlist(() => {
-      setCities(getWishlist());
-    });
-    return unsubscribe;
-  }, []);
-
-  // Load Saved Places
-  useEffect(() => {
-    setPlaces(getSavedPlaces());
-    const unsubscribe = subscribeSavedPlaces(() => {
-      setPlaces(getSavedPlaces());
-    });
-    return unsubscribe;
-  }, []);
 
   // Saved Cities Grouping by Region
   const groupedCities = useMemo(() => {
@@ -247,16 +232,16 @@ export default function WishlistPageClient() {
                 {places.map((item) => (
                   <div key={item.id} className="h-full">
                     {item.category === "attractions" && (
-                      <AttractionCard attraction={item as any} locale={locale} onClick={() => setSelectedPlace(item)} />
+                      <AttractionCard attraction={savedPlaceAsRecord(item) as Attraction} locale={locale} onClick={() => setSelectedPlace(item)} />
                     )}
                     {item.category === "restaurants" && (
-                      <RestaurantCard restaurant={item as any} locale={locale} onClick={() => setSelectedPlace(item)} />
+                      <RestaurantCard restaurant={savedPlaceAsRecord(item) as Restaurant} locale={locale} onClick={() => setSelectedPlace(item)} />
                     )}
                     {item.category === "accommodations" && (
-                      <AccommodationCard accommodation={item as any} locale={locale} onClick={() => setSelectedPlace(item)} />
+                      <AccommodationCard accommodation={savedPlaceAsRecord(item) as Accommodation} locale={locale} onClick={() => setSelectedPlace(item)} />
                     )}
                     {item.category === "localFood" && (
-                      <FoodCard food={item as any} locale={locale} onClick={() => setSelectedPlace(item)} />
+                      <FoodCard food={savedPlaceAsRecord(item) as FoodItem} locale={locale} onClick={() => setSelectedPlace(item)} />
                     )}
                   </div>
                 ))}
@@ -270,7 +255,7 @@ export default function WishlistPageClient() {
       <AnimatePresence>
         {selectedPlace && (
           <PlaceDetailModal
-            place={selectedPlace}
+            place={savedPlaceAsRecord(selectedPlace)}
             category={selectedPlace.category}
             locale={locale}
             onClose={() => setSelectedPlace(null)}

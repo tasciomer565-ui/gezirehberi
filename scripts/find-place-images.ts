@@ -43,10 +43,15 @@ async function api(params: Record<string, string>) {
   for (let i = 0; i < 5; i++) {
     const r = await fetch(u, { headers: { "User-Agent": UA } });
     if (r.status === 429 || r.status >= 500) { await sleep(5000 * (i + 1)); continue; }
-    return r.json() as Promise<any>;
+    return r.json() as Promise<WikiJson>;
   }
   throw new Error("API erişilemedi");
 }
+
+// Wikipedia/Wikidata API yanıtları derin ve serbest biçimli; tek seferlik bakım
+// betiğinde her alanı modellemek yerine bilinçli olarak gevşek tipli.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type WikiJson = any;
 
 type Page = { title: string; coord?: Pt; image?: string; qid?: string };
 // Türkçe maddelerin çoğunda koordinat yok; Wikidata'daki (P625) kullanılır.
@@ -57,7 +62,7 @@ async function fillCoords(ps: Page[]) {
     const u = new URL("https://www.wikidata.org/w/api.php");
     for (const [k, v] of Object.entries({ action: "wbgetentities", ids: need.slice(i, i + 50).join("|"), props: "claims", format: "json" })) u.searchParams.set(k, v);
     const r = await fetch(u, { headers: { "User-Agent": UA } });
-    const j: any = await r.json();
+    const j = (await r.json()) as WikiJson;
     for (const id of need.slice(i, i + 50)) {
       const v = j.entities?.[id]?.claims?.P625?.[0]?.mainsnak?.datavalue?.value;
       wdCache.set(id, v ? { lat: v.latitude, lng: v.longitude } : null);
@@ -132,7 +137,7 @@ async function main() {
   for (const t of targets) {
     if (found.has(t.id) || t.isCity) continue;
     const s = await api({ action: "query", list: "search", srsearch: `${t.name} ${t.city}`, srlimit: "5", srnamespace: "0" });
-    const titles: string[] = (s.query?.search ?? []).map((r: any) => r.title).filter((x: string) => nameMatch(x, t.name));
+    const titles: string[] = (s.query?.search ?? []).map((r: { title: string }) => r.title).filter((x: string) => nameMatch(x, t.name));
     if (titles.length) {
       const ps = await pages(titles);
       for (const ti of titles) { const p = ps.get(ti); if (await ok(p, t.name, t.city, t.at, t.maxKm)) { found.set(t.id, { page: p!, how: p!.coord ? "arama+konum" : "arama+metin" }); break; } }

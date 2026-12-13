@@ -173,6 +173,7 @@
     "newsletter": "Newsletter Subscription",
     "subscribed": "Subscribed Successfully!",
     "email": "Your email address",
-    "imageSource": "Region and city images are sourced from Wikimedia Commons and Unsplash."
+    "imageSource": "Region and city images are sourced from Wikimedia Commons and Unsplash.",
+    "rights": "All rights reserved."
   }
 }

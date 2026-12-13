@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "@/components/PlainLink";
 import { Cookie } from "lucide-react";
-import { getCookieConsent, setCookieConsent } from "@/lib/cookieConsent";
+import { setCookieConsent, useCookieConsent } from "@/lib/cookieConsent";
 import { Locale } from "@/lib/i18n";
 
 // A real accept/decline banner (report items 30, 132, 143) — until now the
@@ -15,15 +14,12 @@ import { Locale } from "@/lib/i18n";
 export default function CookieConsentBanner() {
   const params = useParams();
   const locale = (params?.locale || "tr") as Locale;
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    setVisible(getCookieConsent() === null);
-  }, []);
+  // Sunucuda ve hidrasyonda "ssr": bant gizli; tarayıcıda karar yoksa görünür.
+  const consent = useCookieConsent();
+  const visible = consent === null;
 
   const decide = (value: "accepted" | "declined") => {
     setCookieConsent(value);
-    setVisible(false);
   };
 
   const t = {

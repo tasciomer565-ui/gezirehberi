@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Cloudflare wrangler yerel derleme çıktısı (gitignore içinde, üretilmiş kod)
+    ".wrangler/**",
   ]),
 ]);
 

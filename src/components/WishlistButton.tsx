@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
 import { useParams } from "next/navigation";
@@ -24,15 +24,8 @@ export default function WishlistButton({
   const locale = (params?.locale || "tr") as Locale;
   const dict = getDictionary(locale);
 
-  const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    setSaved(isInWishlist(citySlug));
-    const unsubscribe = subscribeWishlist(() => {
-      setSaved(isInWishlist(citySlug));
-    });
-    return unsubscribe;
-  }, [citySlug]);
+  // localStorage'daki liste harici durum: sunucuda false, tarayıcıda gerçek değer.
+  const saved = useSyncExternalStore(subscribeWishlist, () => isInWishlist(citySlug), () => false);
 
   const handleToggle = () => {
     toggleWishlist({ citySlug, regionSlug, cityName });

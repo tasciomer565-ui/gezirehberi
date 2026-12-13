@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { Users, Plus, Loader2, RefreshCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { fetchCommunityRoutes, fetchCommunityStats, CommunityRoute, CommunityStats } from "@/lib/communityApi";
@@ -29,18 +29,27 @@ export default function CommunityRoutes({ identitySlug, regionSlug, attractions,
   const [sort, setSort] = useState<"newest" | "popular">("newest");
   const [stats, setStats] = useState<CommunityStats | null>(null);
 
-  const loadRoutes = useCallback(async () => {
+  // Yenile düğmesi bu sayacı artırır; yükleniyor durumu olay anında kurulur,
+  // efekt yalnızca sonucu yazar (efekt içinde eşzamanlı setState yok).
+  const [reloadKey, setReloadKey] = useState(0);
+  const loadRoutes = () => {
     setIsLoading(true);
     setLoadError(null);
-    const res = await fetchCommunityRoutes(identitySlug, sort);
-    setRoutes(res.routes);
-    if (res.error) setLoadError(res.error);
-    setIsLoading(false);
-  }, [identitySlug, sort]);
+    setReloadKey((k) => k + 1);
+  };
 
   useEffect(() => {
-    loadRoutes();
-  }, [loadRoutes]);
+    let cancelled = false;
+    fetchCommunityRoutes(identitySlug, sort).then((res) => {
+      if (cancelled) return;
+      setRoutes(res.routes);
+      setLoadError(res.error ?? null);
+      setIsLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [identitySlug, sort, reloadKey]);
 
   useEffect(() => {
     fetchCommunityStats(identitySlug).then(setStats);
@@ -149,7 +158,12 @@ export default function CommunityRoutes({ identitySlug, regionSlug, attractions,
               {(["newest", "popular"] as const).map((option) => (
                 <button
                   key={option}
-                  onClick={() => setSort(option)}
+                  onClick={() => {
+                    if (option === sort) return;
+                    setIsLoading(true);
+                    setLoadError(null);
+                    setSort(option);
+                  }}
                   className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
                     sort === option
                       ? "bg-kiremit text-paper"

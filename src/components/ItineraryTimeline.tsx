@@ -469,7 +469,12 @@ export default function ItineraryTimeline({
   const [plans, setPlans] = useState<DayPlan[]>(dayPlans);
   const dict = getDictionary(locale as Locale);
 
+  // Kullanıcının tarayıcıda kaydettiği işaret/not/bütçe, sayfa açıldıktan sonra
+  // yüklenir ve sonra kullanıcı düzenler (düzenlenebilir yerel kopya). Sunucuda
+  // localStorage yok; ilk render'da okumak hidrasyon uyumsuzluğu yaratırdı. Bu
+  // yüzden tek seferlik yükleme efektte kalıyor — kuralın bilinçli istisnası.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLocalState(loadItineraryLocalState(citySlug, days));
   }, [citySlug, days]);
 

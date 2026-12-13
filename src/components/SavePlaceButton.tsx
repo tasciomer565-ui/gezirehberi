@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
-import { isPlaceSaved, toggleSavedPlace, subscribeSavedPlaces } from "@/lib/savedPlaces";
+import { isPlaceSaved, toggleSavedPlace, subscribeSavedPlaces, type SaveablePlace } from "@/lib/savedPlaces";
 
 interface SavePlaceButtonProps {
-  place: any;
+  place: SaveablePlace;
   category: string;
   citySlug: string;
   size?: number;
@@ -18,15 +18,7 @@ export default function SavePlaceButton({
   citySlug,
   size = 18,
 }: SavePlaceButtonProps) {
-  const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    setSaved(isPlaceSaved(place.id));
-    const unsubscribe = subscribeSavedPlaces(() => {
-      setSaved(isPlaceSaved(place.id));
-    });
-    return unsubscribe;
-  }, [place.id]);
+  const saved = useSyncExternalStore(subscribeSavedPlaces, () => isPlaceSaved(place.id), () => false);
 
   const handleToggle = (e: React.MouseEvent) => {
     e.stopPropagation();

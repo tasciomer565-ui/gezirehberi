@@ -313,3 +313,14 @@ export interface RoutePage {
   budgetNote: string;
   bestSeason: string;
 }
+
+// Gezilecek yer / restoran / konaklama / yöresel yemek kayıtlarının ortak
+// görünümü (2026-12-14). Listeler bu dört tipi karışık taşıdığı için her alan
+// isteğe bağlı ve dört tipteki karşılığının birleşimi olarak tanımlı; tek bir
+// tipe özgü alanı okuyan kod önce varlığını kontrol eder.
+export type AnyPlace = Attraction | Restaurant | Accommodation | FoodItem;
+type KeysOfUnion<T> = T extends T ? keyof T : never;
+type ValueOfUnion<T, K extends PropertyKey> = T extends Record<K, infer V> ? V : T extends Partial<Record<K, infer V>> ? V : never;
+export type PlaceRecord = { id: string; name: string } & {
+  [K in KeysOfUnion<AnyPlace>]?: ValueOfUnion<AnyPlace, K>;
+};

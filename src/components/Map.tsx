@@ -54,6 +54,9 @@ export default function Map({
   const mapRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const polylineRef = useRef<L.Polyline | null>(null);
+  // Harita bir kez kurulur; başlangıç görünümü ilk değerlerden alınır, sonraki
+  // center/zoom değişiklikleri aşağıdaki işaretçi efektinde setView ile uygulanır.
+  const initialViewRef = useRef({ center, zoom });
 
   useEffect(() => {
     if (!mapContainerRef.current) return;
@@ -71,8 +74,8 @@ export default function Map({
 
     // Initialize map
     const map = L.map(mapContainerRef.current, {
-      center: center,
-      zoom: zoom,
+      center: initialViewRef.current.center,
+      zoom: initialViewRef.current.zoom,
       zoomControl: false,
       scrollWheelZoom: true,
     });

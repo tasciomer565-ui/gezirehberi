@@ -112,12 +112,12 @@ export const TIME_SLOT_LABELS: Record<"morning" | "afternoon" | "evening", { lab
   * Starts at the first stop (usually breakfast) and reorders subsequent stops
   * to minimize total travel distance and prevent backtracking.
   */
-export function optimizeTSP(stops: any[]): any[] {
-  if (stops.length <= 2) return stops;
+export function optimizeTSP<T extends { location?: GeoPoint }>(stops: T[]): (T & { order: number })[] {
+  if (stops.length <= 2) return stops.map((s, idx) => ({ ...s, order: idx + 1 }));
 
-  const result = [];
+  const result: T[] = [];
   const unvisited = [...stops];
-  const start = unvisited.shift(); // Keep the first stop as starting point
+  const start = unvisited.shift()!; // Keep the first stop as starting point (en az 3 durak var)
   result.push(start);
 
   let current = start;

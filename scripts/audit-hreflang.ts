@@ -45,8 +45,8 @@ async function fetchMeta(url: string): Promise<PageMeta> {
       hreflang.set(m[1], m[2].replace(/&amp;/g, "&"));
     }
     return { url, robotsNoindex, hreflang };
-  } catch (e: any) {
-    return { url, robotsNoindex: true, hreflang: new Map(), fetchError: e?.message || String(e) };
+  } catch (e) {
+    return { url, robotsNoindex: true, hreflang: new Map(), fetchError: e instanceof Error ? e.message : String(e) };
   }
 }
 

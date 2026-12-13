@@ -207,7 +207,9 @@ export default function Footer() {
         </div>
 
         <p className="mt-12 text-xs pt-6 text-center font-medium border-t" style={{ color: `${footerFg}80`, borderColor: `${footerFg}1a` }}>
-          © {new Date().getFullYear()} {dict.nav.logo}. {locale === "tr" ? "Tüm hakları saklıdır." : locale === "de" ? "Alle Rechte vorbehalten." : locale === "ar" ? "جميع الحقوق محفوظة." : locale === "ru" ? "Все права защищены." : "All rights reserved."}
+          {/* Yıl derlemede basılır; yılbaşında yeni derleme gelene kadar tarayıcı
+              farklı yıl hesaplayabilir. Tek metin düğümü, bilinçli olarak susturuldu. */}
+          © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {dict.nav.logo}. {dict.footer.rights}
         </p>
         {/* General, truthful source note — we don't have per-image photographer/license
             data to generate accurate individual credits (report item 29), but this much

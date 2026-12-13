@@ -19,7 +19,7 @@ import RestaurantCard from "./RestaurantCard";
 import FoodCard from "./FoodCard";
 import AccommodationCard from "./AccommodationCard";
 import PlaceDetailModal from "./PlaceDetailModal";
-import { Attraction, Restaurant, FoodItem, Accommodation } from "@/lib/types";
+import { Attraction, Restaurant, FoodItem, Accommodation, PlaceRecord } from "@/lib/types";
 import { getDictionary, Locale } from "@/lib/i18n";
 
 // Dynamically load the Leaflet Map component on the client side to avoid SSR errors
@@ -37,7 +37,7 @@ interface CityContentSectionsProps {
   // Server-rendered first page for the default tab (attractions/popularity/no query),
   // so the initial HTML (and search-engine crawlers) see real results instead of an
   // empty "0 kayıttan 0 adeti gösteriliyor" state before the client fetch resolves.
-  initialItems?: any[];
+  initialItems?: PlaceRecord[];
   initialTotalCount?: number;
   initialHasMore?: boolean;
 }
@@ -58,7 +58,7 @@ export default function CityContentSections({
 
   // Tab State
   const [activeTab, setActiveTab] = useState<string>("attractions"); // attractions, restaurants, accommodations, localFood
-  const [selectedPlace, setSelectedPlace] = useState<any | null>(null);
+  const [selectedPlace, setSelectedPlace] = useState<PlaceRecord | null>(null);
 
   // Search & Filtering State
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -67,7 +67,7 @@ export default function CityContentSections({
   const [subFilter, setSubFilter] = useState<string>("all"); // must-see/should-see OR budget/mid/luxury
 
   // Infinite Scroll / Paging State — seeded from the server-rendered first page when available
-  const [items, setItems] = useState<any[]>(initialItems || []);
+  const [items, setItems] = useState<PlaceRecord[]>(initialItems || []);
   const [offset, setOffset] = useState<number>(0);
   const [totalCount, setTotalCount] = useState<number>(initialTotalCount ?? 0);
   const [hasMore, setHasMore] = useState<boolean>(initialHasMore ?? true);
@@ -166,7 +166,7 @@ export default function CityContentSections({
     };
 
     fetchPlaces();
-  }, [activeTab, sortOption, debouncedQuery, citySlug, districtSlug]);
+  }, [activeTab, sortOption, debouncedQuery, citySlug, districtSlug, initialItems]);
 
   // 3. Load More Paginated Data (Offset shift)
   const handleLoadMore = async () => {
@@ -200,11 +200,6 @@ export default function CityContentSections({
     }
   };
 
-  // Reset Sub-filters and Sort Option when tab changes
-  useEffect(() => {
-    setSubFilter("all");
-    setSortOption("popularity");
-  }, [activeTab]);
 
   // 4. Compute categories lists based on active tab and filters
   const processedItems = useMemo(() => {
@@ -257,7 +252,7 @@ export default function CityContentSections({
     if (activeTab === "attractions") {
       return [
         { value: "popularity", label: locale === "tr" ? "🌟 Öne Çıkanlar" : "🌟 Highlights first" },
-        { value: "constructionYear", label: locale === "tr" ? "⏳ Tarihsel Yaş (En Eski)" : "⏳ Oldest Year" },
+        // "Tarihsel Yaş" sıralaması kaldırıldı (2026-12-14): hiçbir kayıtta yapım yılı yok, sıralama hiçbir şey değiştirmiyordu.
         { value: "alphabetical", label: locale === "tr" ? "🔤 Alfabetik (A-Z)" : "🔤 Alphabetical (A-Z)" },
       ];
     } else if (activeTab === "restaurants" || activeTab === "accommodations") {
@@ -280,7 +275,12 @@ export default function CityContentSections({
         {tabs.map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
+            onClick={() => {
+              // Sekme değişince alt filtre ve sıralama sıfırlanır.
+              setActiveTab(tab.id);
+              setSubFilter("all");
+              setSortOption("popularity");
+            }}
             className={`flex items-center gap-2 border-b-2 px-5 py-3.5 text-sm font-bold uppercase tracking-wider transition-all whitespace-nowrap ${
               activeTab === tab.id
                 ? "border-kiremit text-kiremit"
@@ -400,16 +400,16 @@ export default function CityContentSections({
                       transition={{ duration: 0.25 }}
                     >
                       {activeTab === "attractions" && (
-                        <AttractionCard attraction={item} locale={locale} onClick={() => setSelectedPlace(item)} />
+                        <AttractionCard attraction={item as Attraction} locale={locale} onClick={() => setSelectedPlace(item)} />
                       )}
                       {activeTab === "restaurants" && (
-                        <RestaurantCard restaurant={item} locale={locale} onClick={() => setSelectedPlace(item)} />
+                        <RestaurantCard restaurant={item as Restaurant} locale={locale} onClick={() => setSelectedPlace(item)} />
                       )}
                       {activeTab === "accommodations" && (
-                        <AccommodationCard accommodation={item} locale={locale} onClick={() => setSelectedPlace(item)} />
+                        <AccommodationCard accommodation={item as Accommodation} locale={locale} onClick={() => setSelectedPlace(item)} />
                       )}
                       {activeTab === "localFood" && (
-                        <FoodCard food={item} locale={locale} onClick={() => setSelectedPlace(item)} />
+                        <FoodCard food={item as FoodItem} locale={locale} onClick={() => setSelectedPlace(item)} />
                       )}
                     </motion.div>
                   ))}
