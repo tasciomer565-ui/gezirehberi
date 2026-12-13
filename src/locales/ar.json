@@ -7,7 +7,9 @@
     "distances": "المسافات",
     "wishlist": "قائمتي",
     "search": "ابحث عن مدينة أو منطقة...",
-    "logo": "دفتر الطريق"
+    "logo": "دفتر الطريق",
+    "airports": "المطارات",
+    "allRegions": "كل المناطق"
   },
   "home": {
     "badge": "تركيا منطقة تلو الأخرى",
@@ -154,5 +156,23 @@
     "feedbackThanks": "شكرًا لملاحظتك، سيقوم فريقنا بمراجعتها.",
     "feedbackError": "تعذّر إرسال الملاحظة، حاول مرة أخرى.",
     "feedbackLastUpdated": "آخر تحديث للمحتوى"
+  },
+  "footer": {
+    "explore": "استكشف",
+    "tools": "أدوات",
+    "company": "عن الموقع",
+    "guidesLink": "أدلة السفر",
+    "distancesLink": "المسافات بين المدن",
+    "compareLink": "قارن المدن",
+    "airportTransfers": "المواصلات من المطار",
+    "about": "من نحن",
+    "contact": "اتصل بنا",
+    "privacy": "سياسة الخصوصية",
+    "cookies": "سياسة ملفات تعريف الارتباط",
+    "terms": "شروط الاستخدام",
+    "newsletter": "الاشتراك في النشرة البريدية",
+    "subscribed": "تم الاشتراك بنجاح!",
+    "email": "بريدك الإلكتروني",
+    "imageSource": "صور المناطق والمدن مصدرها Wikimedia Commons وUnsplash."
   }
 }

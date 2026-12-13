@@ -3,7 +3,7 @@
 import Link from "@/components/PlainLink";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Heart, Search, ChevronDown, BookOpen, GitCompareArrows, Plane, Route as RouteIcon } from "lucide-react";
+import { Heart, Search, ChevronDown, BookOpen, GitCompareArrows, Plane, Snowflake, Route as RouteIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { SearchableCity } from "@/lib/search";
@@ -65,7 +65,9 @@ export default function Header({
           <SearchBar index={searchIndex} />
         </div>
         
-        <nav className="hidden items-center gap-5 text-sm font-semibold text-ink/80 lg:flex">
+        {/* 1024-1279 px arasında bağlantı ikonları gizlenir ve aralık daralır:
+            Havalimanı ve Turlar eklenince menü 1024 px'te taştı (2026-12-13 ölçümü). */}
+        <nav className="hidden items-center gap-4 text-sm font-semibold text-ink/80 lg:flex xl:gap-5 max-xl:[&>a>svg]:hidden">
           {/* All 7 regions in one dropdown instead of only the first 3 inline
               (report item 19) — keeps every region link reachable and internally
               linked without overflowing the nav bar. */}
@@ -95,7 +97,7 @@ export default function Header({
                     onClick={() => setIsRegionsOpen(false)}
                     className="block rounded-lg px-2.5 py-1.5 text-xs font-bold text-kiremit hover:bg-kiremit/5 transition-colors"
                   >
-                    {locale === "tr" ? "Tüm Bölgeler" : "All Regions"}
+                    {dict.nav.allRegions}
                   </Link>
                   <div className="my-1 h-px bg-ink/5" />
                   {activeRegions.map((r) => (
@@ -127,8 +129,13 @@ export default function Header({
             href={`/${locale}/havalimani`}
             className="flex items-center gap-1.5 hover:text-kiremit transition-colors"
           >
-            <Plane size={15} /> {locale === "tr" ? "Havalimanı" : "Airports"}
+            <Plane size={15} /> {dict.nav.airports}
           </Link>
+          {locale === "tr" && isToursLive() && (
+            <Link href="/tr/turlar" className="flex items-center gap-1.5 hover:text-kiremit transition-colors">
+              <Snowflake size={15} /> Turlar
+            </Link>
+          )}
           <Link
             href={`/${locale}/rehberler`}
             className="flex items-center gap-1.5 hover:text-kiremit transition-colors"
@@ -191,7 +198,7 @@ export default function Header({
           { href: `/${locale}/mesafe`, label: dict.nav.distances },
           { href: `/${locale}/rehberler`, label: dict.nav.guides },
           { href: `/${locale}/karsilastir`, label: dict.nav.compare },
-          { href: `/${locale}/havalimani`, label: locale === "tr" ? "Havalimanı" : "Airports" },
+          { href: `/${locale}/havalimani`, label: dict.nav.airports },
           ...(locale === "tr" && isToursLive() ? [{ href: "/tr/turlar", label: "Turlar" }] : []),
           { href: `/${locale}/kayitlerim`, label: dict.nav.wishlist },
         ].map((item) => (

@@ -7,7 +7,9 @@
     "distances": "Mesafeler",
     "wishlist": "Kayıtlarım",
     "search": "İl veya bölge ara...",
-    "logo": "Yol Defteri"
+    "logo": "Yol Defteri",
+    "airports": "Havalimanı",
+    "allRegions": "Tüm Bölgeler"
   },
   "home": {
     "badge": "Bölge Bölge Türkiye",
@@ -154,5 +156,23 @@
     "feedbackThanks": "Geri bildirimin için teşekkürler, ekibimiz kontrol edecek.",
     "feedbackError": "Geri bildirim gönderilemedi, lütfen tekrar deneyin.",
     "feedbackLastUpdated": "İçerik son güncelleme"
+  },
+  "footer": {
+    "explore": "Keşfet",
+    "tools": "Araçlar",
+    "company": "Kurumsal",
+    "guidesLink": "Gezi Rehberleri",
+    "distancesLink": "Şehirler Arası Mesafe",
+    "compareLink": "Şehir Karşılaştır",
+    "airportTransfers": "Havalimanı Ulaşım",
+    "about": "Hakkımızda",
+    "contact": "İletişim",
+    "privacy": "Gizlilik Politikası",
+    "cookies": "Çerez Politikası",
+    "terms": "Kullanım Şartları",
+    "newsletter": "E-Bülten Aboneliği",
+    "subscribed": "Başarıyla Abone Olundu!",
+    "email": "E-posta adresiniz",
+    "imageSource": "Bölge ve şehir görselleri Wikimedia Commons ve Unsplash kaynaklıdır."
   }
 }

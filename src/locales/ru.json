@@ -7,7 +7,9 @@
     "distances": "Расстояния",
     "wishlist": "Мой список",
     "search": "Поиск города или региона...",
-    "logo": "Yol Defteri"
+    "logo": "Yol Defteri",
+    "airports": "Аэропорты",
+    "allRegions": "Все регионы"
   },
   "home": {
     "badge": "Турция по регионам",
@@ -154,5 +156,23 @@
     "feedbackThanks": "Спасибо за отзыв, наша команда проверит это.",
     "feedbackError": "Не удалось отправить отзыв, попробуйте снова.",
     "feedbackLastUpdated": "Контент последний раз обновлён"
+  },
+  "footer": {
+    "explore": "Обзор",
+    "tools": "Инструменты",
+    "company": "О проекте",
+    "guidesLink": "Путеводители",
+    "distancesLink": "Расстояния между городами",
+    "compareLink": "Сравнить города",
+    "airportTransfers": "Трансфер из аэропорта",
+    "about": "О нас",
+    "contact": "Контакты",
+    "privacy": "Политика конфиденциальности",
+    "cookies": "Политика cookie",
+    "terms": "Условия использования",
+    "newsletter": "Подписка на рассылку",
+    "subscribed": "Вы успешно подписались!",
+    "email": "Ваш e-mail",
+    "imageSource": "Фотографии регионов и городов взяты с Wikimedia Commons и Unsplash."
   }
 }

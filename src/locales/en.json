@@ -7,7 +7,9 @@
     "distances": "Distances",
     "wishlist": "My Wishlist",
     "search": "Search city or region...",
-    "logo": "Yol Defteri"
+    "logo": "Yol Defteri",
+    "airports": "Airports",
+    "allRegions": "All Regions"
   },
   "home": {
     "badge": "Region by Region Turkey",
@@ -154,5 +156,23 @@
     "feedbackThanks": "Thanks for the feedback, our team will review it.",
     "feedbackError": "Couldn't submit feedback, please try again.",
     "feedbackLastUpdated": "Content last updated"
+  },
+  "footer": {
+    "explore": "Explore",
+    "tools": "Tools",
+    "company": "Company",
+    "guidesLink": "Travel Guides",
+    "distancesLink": "Driving Distances",
+    "compareLink": "Compare Cities",
+    "airportTransfers": "Airport Transfers",
+    "about": "About Us",
+    "contact": "Contact",
+    "privacy": "Privacy Policy",
+    "cookies": "Cookie Policy",
+    "terms": "Terms of Use",
+    "newsletter": "Newsletter Subscription",
+    "subscribed": "Subscribed Successfully!",
+    "email": "Your email address",
+    "imageSource": "Region and city images are sourced from Wikimedia Commons and Unsplash."
   }
 }

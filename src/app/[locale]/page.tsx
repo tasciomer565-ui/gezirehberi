@@ -1,7 +1,7 @@
 import Link from "@/components/PlainLink";
 import { getCostLevelText } from "@/lib/costLevel";
 import { Compass, Utensils, Wallet, MapPinned, Route as RouteIcon, BookOpen, Snowflake } from "lucide-react";
-import { getAllTours, isToursLive, formatTourDate } from "@/lib/data/tours";
+import { getAllTours, isToursLive } from "@/lib/data/tours";
 import { regions } from "@/lib/data/regions";
 import { allCities, getSearchIndex } from "@/lib/data/cities";
 import { getAllDistancePageData, getPopularDistances, formatDuration } from "@/lib/data/distances";
@@ -14,6 +14,7 @@ import { SOCIAL_SAME_AS } from "@/lib/social";
 import AdSlot from "@/components/AdSlot";
 import SearchBar from "@/components/SearchBar";
 import RouteFinder from "@/components/RouteFinder";
+import TourNextDate from "@/components/TourNextDate";
 
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
@@ -59,9 +60,9 @@ export default async function Home(props: {
   const popularDistances = getPopularDistances();
   const latestGuides = getAllGuides().slice(0, 6);
   const featuredTour = getAllTours()[0];
-  // Derleme günü bitmemiş ilk tarih (geçmiş tarih gösterilmesin; site her gün yeniden derleniyor).
+  // Derleme günü bitmemiş ilk tarihin sırası; TourNextDate tarayıcıda bugüne göre yeniden seçer.
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
-  const featuredTourDate = featuredTour?.dates.find((d) => d.end >= today);
+  const featuredTourDateIdx = featuredTour ? featuredTour.dates.findIndex((d) => d.end >= today) : -1;
   // Arama kutusu ve "Nereden → Nereye" için mesafe sayfası listesi (yalnızca ana sayfa).
   const routeSlugs = locale === "tr" ? getAllDistancePageData().map((d) => d.slug) : [];
   const routeCities =
@@ -178,7 +179,7 @@ export default async function Home(props: {
                 <p className="text-xs font-bold uppercase tracking-widest text-safran">İstanbul Çıkışlı Turlar</p>
                 <p className="mt-1 font-display text-2xl italic leading-tight">{featuredTour.name}</p>
                 <p className="mt-1 text-sm text-paper/80">
-                  {featuredTourDate ? `${formatTourDate(featuredTourDate)} · ` : ""}
+                  <TourNextDate buildIndex={featuredTourDateIdx} suffix=" · " />
                   {featuredTour.duration} · Kayıt WhatsApp&apos;tan
                 </p>
               </div>
@@ -235,7 +236,7 @@ export default async function Home(props: {
                         <MapPinned size={13} /> {city.attractions.length} {locale === "tr" ? "Durak" : dict.city.stopsCount}
                       </span>
                       <span className="flex items-center gap-1 rounded-full bg-kiremit/10 px-2.5 py-1 font-semibold text-kiremit">
-                        <Wallet size={13} /> {locale === "tr" ? "Bütçe: " : ""}
+                        <Wallet size={13} /> {`${dict.city.budget}: `}
                         {getCostLevelText(city.costLevel, locale, "short")}
                       </span>
                       <span className="flex items-center gap-1 rounded-full bg-ink/[0.04] px-2.5 py-1">

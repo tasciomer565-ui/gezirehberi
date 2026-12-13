@@ -9,6 +9,14 @@ import { SOCIAL_LINKS } from "@/lib/social";
 import SocialIcon from "@/components/SocialIcon";
 import { isToursLive } from "@/lib/data/tours";
 
+// Bülten onay cümlesi (TR metni KVKK bağlantısıyla ayrıca yazılı): önce, bağlantı, sonra.
+const CONSENT: Partial<Record<Locale, [string, string, string]>> & { en: [string, string, string] } = {
+  en: ["I have read the ", "privacy notice", " and consent to my email being processed to send this newsletter."],
+  de: ["Ich habe die ", "Datenschutzhinweise", " gelesen und willige ein, dass meine E-Mail-Adresse für den Versand dieses Newsletters verarbeitet wird."],
+  ar: ["لقد قرأت ", "إشعار الخصوصية", " وأوافق على معالجة بريدي الإلكتروني لإرسال هذه النشرة."],
+  ru: ["Я ознакомился с ", "уведомлением о конфиденциальности", " и согласен на обработку моего e-mail для отправки этой рассылки."],
+};
+
 export default function Footer() {
   const pathname = usePathname() || "";
   const segments = pathname.split("/");
@@ -78,10 +86,10 @@ export default function Footer() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-2 lg:col-span-2">
             {[
               {
-                title: tr ? "Keşfet" : "Explore",
+                title: dict.footer.explore,
                 links: [
                   { href: `/${locale}/bolgeler`, label: dict.nav.regions },
-                  { href: `/${locale}/rehberler`, label: tr ? "Gezi Rehberleri" : dict.nav.guides },
+                  { href: `/${locale}/rehberler`, label: dict.footer.guidesLink },
                   ...(tr
                     ? [
                         ...(isToursLive() ? [{ href: "/tr/turlar", label: "İstanbul Çıkışlı Turlar" }] : []),
@@ -94,22 +102,22 @@ export default function Footer() {
                 ],
               },
               {
-                title: tr ? "Araçlar" : "Tools",
+                title: dict.footer.tools,
                 links: [
-                  { href: `/${locale}/mesafe`, label: tr ? "Şehirler Arası Mesafe" : dict.nav.distances },
-                  { href: `/${locale}/karsilastir`, label: tr ? "Şehir Karşılaştır" : dict.nav.compare },
-                  { href: `/${locale}/havalimani`, label: tr ? "Havalimanı Ulaşım" : "Airport Transfers" },
+                  { href: `/${locale}/mesafe`, label: dict.footer.distancesLink },
+                  { href: `/${locale}/karsilastir`, label: dict.footer.compareLink },
+                  { href: `/${locale}/havalimani`, label: dict.footer.airportTransfers },
                   ...(tr ? [{ href: "/tr/plaka-kodlari", label: "Plaka ve Alan Kodları" }] : []),
                 ],
               },
               {
-                title: tr ? "Kurumsal" : "Company",
+                title: dict.footer.company,
                 links: [
-                  { href: `/${locale}/hakkimizda`, label: tr ? "Hakkımızda" : "About Us" },
-                  { href: `/${locale}/iletisim`, label: tr ? "İletişim" : "Contact" },
-                  { href: `/${locale}/gizlilik-politikasi`, label: tr ? "Gizlilik Politikası" : "Privacy Policy" },
-                  { href: `/${locale}/cerez-politikasi`, label: tr ? "Çerez Politikası" : "Cookie Policy" },
-                  { href: `/${locale}/kullanim-sartlari`, label: tr ? "Kullanım Şartları" : "Terms of Use" },
+                  { href: `/${locale}/hakkimizda`, label: dict.footer.about },
+                  { href: `/${locale}/iletisim`, label: dict.footer.contact },
+                  { href: `/${locale}/gizlilik-politikasi`, label: dict.footer.privacy },
+                  { href: `/${locale}/cerez-politikasi`, label: dict.footer.cookies },
+                  { href: `/${locale}/kullanim-sartlari`, label: dict.footer.terms },
                 ],
               },
             ].map((col) => (
@@ -131,7 +139,7 @@ export default function Footer() {
           {/* Newsletter subscription form */}
           <div className="space-y-4">
             <p className="text-xs font-bold uppercase tracking-wider" style={{ color: footerAccent }}>
-              {locale === "tr" ? "E-Bülten Aboneliği" : "Newsletter Subscription"}
+              {dict.footer.newsletter}
             </p>
             <p className="text-xs font-medium" style={{ color: `${footerFg}99` }}>
               {locale === "tr"
@@ -141,7 +149,7 @@ export default function Footer() {
 
             {subscribed ? (
               <div className="rounded-lg p-3 text-xs font-bold" style={{ backgroundColor: `${footerAccent}26`, color: footerAccent }}>
-                ✓ {locale === "tr" ? "Başarıyla Abone Olundu!" : "Subscribed Successfully!"}
+                ✓ {dict.footer.subscribed}
               </div>
             ) : (
               <form onSubmit={handleSubscribe} className="space-y-2.5">
@@ -149,7 +157,7 @@ export default function Footer() {
                   <input
                     type="email"
                     required
-                    placeholder={locale === "tr" ? "E-posta adresiniz" : "Your email address"}
+                    placeholder={dict.footer.email}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     style={{ borderColor: `${footerFg}1a`, backgroundColor: `${footerFg}0d`, color: footerFg }}
@@ -184,11 +192,11 @@ export default function Footer() {
                       </>
                     ) : (
                       <>
-                        I have read the{" "}
+                        {CONSENT[locale]?.[0] ?? CONSENT.en[0]}
                         <Link href={`/${locale}/gizlilik-politikasi#kvkk`} className="underline footer-link-accent">
-                          privacy notice
-                        </Link>{" "}
-                        and consent to my email being processed to send this newsletter.
+                          {CONSENT[locale]?.[1] ?? CONSENT.en[1]}
+                        </Link>
+                        {CONSENT[locale]?.[2] ?? CONSENT.en[2]}
                       </>
                     )}
                   </span>
@@ -199,19 +207,13 @@ export default function Footer() {
         </div>
 
         <p className="mt-12 text-xs pt-6 text-center font-medium border-t" style={{ color: `${footerFg}80`, borderColor: `${footerFg}1a` }}>
-          © {new Date().getFullYear()} {dict.nav.logo}. {locale === "tr" ? "Tüm hakları saklıdır." : locale === "de" ? "Alle Rechte vorbehalten." : locale === "ar" ? "جميع الحقوق محفوظة." : "All rights reserved."}
+          © {new Date().getFullYear()} {dict.nav.logo}. {locale === "tr" ? "Tüm hakları saklıdır." : locale === "de" ? "Alle Rechte vorbehalten." : locale === "ar" ? "جميع الحقوق محفوظة." : locale === "ru" ? "Все права защищены." : "All rights reserved."}
         </p>
         {/* General, truthful source note — we don't have per-image photographer/license
             data to generate accurate individual credits (report item 29), but this much
             is true and reduces the undisclosed-source legal risk in the meantime. */}
         <p className="mt-2 text-[11px] text-center font-medium" style={{ color: `${footerFg}80` }}>
-          {locale === "tr"
-            ? "Bölge ve şehir görselleri Wikimedia Commons ve Unsplash kaynaklıdır."
-            : locale === "de"
-            ? "Regions- und Stadtbilder stammen von Wikimedia Commons und Unsplash."
-            : locale === "ar"
-            ? "صور المناطق والمدن مصدرها Wikimedia Commons وUnsplash."
-            : "Region and city images are sourced from Wikimedia Commons and Unsplash."}
+          {dict.footer.imageSource}
         </p>
       </div>
 
