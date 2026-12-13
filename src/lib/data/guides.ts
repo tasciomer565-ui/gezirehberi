@@ -710,3 +710,18 @@ export function getGuideBySlug(slug: string): GuideArticle | undefined {
 export function getGuidesForCity(citySlug: string): GuideArticle[] {
   return guides.filter((g) => g.relatedCitySlugs?.includes(citySlug));
 }
+
+// Kart rozetleri (2026-12-13): yalnızca rehberin kendi metninden çıkan
+// bilgi — başlıkta açıkça yazan gün sayısı ("1 Günde", "3 Günlük"), özette
+// geçen tek km değeri ve okuma süresi. Bilgi yoksa rozet gösterilmez, uydurulmaz.
+export function getGuideBadges(g: GuideArticle): string[] {
+  const out: string[] = [];
+  const day = g.title.match(/(\d+)\s*Gün(?:de|lük)/i);
+  if (day) out.push(`${day[1]} Gün`);
+  // Birden çok etap km'si geçen özette ilk sayı toplam rota sanılır; yalnızca tek km varsa göster.
+  const kms = [...g.summary.matchAll(/(\d[\d.]*)\s*km/g)];
+  if (kms.length === 1) out.push(`~${kms[0][1]} km`);
+  const words = g.body.split(/\s+/).length;
+  out.push(`${Math.max(1, Math.round(words / 200))} dk okuma`);
+  return out;
+}

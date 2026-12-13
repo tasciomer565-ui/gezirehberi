@@ -3,7 +3,7 @@
 import Link from "@/components/PlainLink";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Heart, Search, ChevronDown, BookOpen, GitCompareArrows, Route as RouteIcon } from "lucide-react";
+import { Heart, Search, ChevronDown, BookOpen, GitCompareArrows, Plane, Route as RouteIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { SearchableCity } from "@/lib/search";
@@ -12,6 +12,7 @@ import ThemeToggle from "./ThemeToggle";
 import SearchBar from "./SearchBar";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { getDictionary, Locale, translateDataText } from "@/lib/i18n";
+import { isToursLive } from "@/lib/data/tours";
 
 // activeRegionSlugs sunucudan geliyor (layout/not-found) — bu istemci
 // bileşeni şehir sayısı için regions.ts'i import ederse tüm şehir verisi
@@ -121,6 +122,13 @@ export default function Header({
           >
             <RouteIcon size={15} /> {dict.nav.distances}
           </Link>
+          {/* Masaüstü ve mobil menü aynı bağlantıları taşısın (2026-12-13). */}
+          <Link
+            href={`/${locale}/havalimani`}
+            className="flex items-center gap-1.5 hover:text-kiremit transition-colors"
+          >
+            <Plane size={15} /> {locale === "tr" ? "Havalimanı" : "Airports"}
+          </Link>
           <Link
             href={`/${locale}/rehberler`}
             className="flex items-center gap-1.5 hover:text-kiremit transition-colors"
@@ -181,9 +189,11 @@ export default function Header({
         {[
           { href: `/${locale}/bolgeler`, label: dict.nav.regions },
           { href: `/${locale}/mesafe`, label: dict.nav.distances },
-          { href: `/${locale}/havalimani`, label: locale === "tr" ? "Havalimanı" : "Airports" },
           { href: `/${locale}/rehberler`, label: dict.nav.guides },
           { href: `/${locale}/karsilastir`, label: dict.nav.compare },
+          { href: `/${locale}/havalimani`, label: locale === "tr" ? "Havalimanı" : "Airports" },
+          ...(locale === "tr" && isToursLive() ? [{ href: "/tr/turlar", label: "Turlar" }] : []),
+          { href: `/${locale}/kayitlerim`, label: dict.nav.wishlist },
         ].map((item) => (
           <Link
             key={item.href}

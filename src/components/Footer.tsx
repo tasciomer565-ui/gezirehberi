@@ -7,6 +7,7 @@ import { getDictionary, Locale } from "@/lib/i18n";
 import { ArrowRight } from "lucide-react";
 import { SOCIAL_LINKS } from "@/lib/social";
 import SocialIcon from "@/components/SocialIcon";
+import { isToursLive } from "@/lib/data/tours";
 
 export default function Footer() {
   const pathname = usePathname() || "";
@@ -16,6 +17,7 @@ export default function Footer() {
     : ("tr" as Locale);
 
   const dict = getDictionary(locale);
+  const tr = locale === "tr";
 
   const [email, setEmail] = useState("");
   const [kvkkConsent, setKvkkConsent] = useState(false);
@@ -44,7 +46,7 @@ export default function Footer() {
   return (
     <footer className="mt-16 border-t border-ink/10 no-print" style={{ backgroundColor: footerBg, color: `${footerFg}cc` }}>
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
           {/* Logo & Description */}
           <div className="space-y-4">
             <p className="font-display text-2xl italic" style={{ color: footerFg }}>
@@ -71,67 +73,59 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Quick Links Nav */}
-          <div className="flex flex-col md:items-center">
-            <div className="space-y-3">
-              <p className="text-xs font-bold uppercase tracking-wider" style={{ color: footerAccent }}>
-                {locale === "tr" ? "Kurumsal" : "Corporate"}
-              </p>
-              <nav className="flex flex-col gap-2.5 text-sm font-medium footer-nav">
-                <Link href={`/${locale}`} className="transition-colors">
-                  {dict.nav.home}
-                </Link>
-                <Link href={`/${locale}/bolgeler`} className="transition-colors">
-                  {dict.nav.regions}
-                </Link>
-                <Link href={`/${locale}/rehberler`} className="transition-colors">
-                  {dict.nav.guides}
-                </Link>
-                <Link href={`/${locale}/karsilastir`} className="transition-colors">
-                  {dict.nav.compare}
-                </Link>
-                <Link href={`/${locale}/mesafe`} className="transition-colors">
-                  {dict.nav.distances}
-                </Link>
-                <Link href={`/${locale}/havalimani`} className="transition-colors">
-                  {locale === "tr" ? "Havalimanı Ulaşım" : "Airport Transfers"}
-                </Link>
-                {locale === "tr" && (
-                  <>
-                    <Link href={`/${locale}/gunubirlik`} className="transition-colors">
-                      Günübirlik Gezi Rotaları
+          {/* Bağlantılar üç başlıkta (2026-12-13): tek "Kurumsal" listesi
+              altında keşif, araç ve kurumsal sayfalar karışıktı. */}
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-2 lg:col-span-2">
+            {[
+              {
+                title: tr ? "Keşfet" : "Explore",
+                links: [
+                  { href: `/${locale}/bolgeler`, label: dict.nav.regions },
+                  { href: `/${locale}/rehberler`, label: tr ? "Gezi Rehberleri" : dict.nav.guides },
+                  ...(tr
+                    ? [
+                        ...(isToursLive() ? [{ href: "/tr/turlar", label: "İstanbul Çıkışlı Turlar" }] : []),
+                        { href: "/tr/gunubirlik", label: "Günübirlik Gezi Rotaları" },
+                        { href: "/tr/plajlar", label: "Plajlar ve Koylar" },
+                        { href: "/tr/muzeler", label: "Türkiye Müzeleri" },
+                        { href: "/tr/yoresel-lezzetler", label: "Yöresel Lezzetler" },
+                      ]
+                    : []),
+                ],
+              },
+              {
+                title: tr ? "Araçlar" : "Tools",
+                links: [
+                  { href: `/${locale}/mesafe`, label: tr ? "Şehirler Arası Mesafe" : dict.nav.distances },
+                  { href: `/${locale}/karsilastir`, label: tr ? "Şehir Karşılaştır" : dict.nav.compare },
+                  { href: `/${locale}/havalimani`, label: tr ? "Havalimanı Ulaşım" : "Airport Transfers" },
+                  ...(tr ? [{ href: "/tr/plaka-kodlari", label: "Plaka ve Alan Kodları" }] : []),
+                ],
+              },
+              {
+                title: tr ? "Kurumsal" : "Company",
+                links: [
+                  { href: `/${locale}/hakkimizda`, label: tr ? "Hakkımızda" : "About Us" },
+                  { href: `/${locale}/iletisim`, label: tr ? "İletişim" : "Contact" },
+                  { href: `/${locale}/gizlilik-politikasi`, label: tr ? "Gizlilik Politikası" : "Privacy Policy" },
+                  { href: `/${locale}/cerez-politikasi`, label: tr ? "Çerez Politikası" : "Cookie Policy" },
+                  { href: `/${locale}/kullanim-sartlari`, label: tr ? "Kullanım Şartları" : "Terms of Use" },
+                ],
+              },
+            ].map((col) => (
+              <div key={col.title} className="space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider" style={{ color: footerAccent }}>
+                  {col.title}
+                </p>
+                <nav aria-label={col.title} className="flex flex-col gap-2.5 text-sm font-medium footer-nav">
+                  {col.links.map((l) => (
+                    <Link key={l.href} href={l.href} className="transition-colors">
+                      {l.label}
                     </Link>
-                    <Link href={`/${locale}/muzeler`} className="transition-colors">
-                      Türkiye Müzeleri
-                    </Link>
-                    <Link href={`/${locale}/plajlar`} className="transition-colors">
-                      Plajlar ve Koylar
-                    </Link>
-                    <Link href={`/${locale}/yoresel-lezzetler`} className="transition-colors">
-                      Yöresel Lezzetler
-                    </Link>
-                    <Link href={`/${locale}/plaka-kodlari`} className="transition-colors">
-                      Plaka ve Alan Kodları
-                    </Link>
-                  </>
-                )}
-                <Link href={`/${locale}/hakkimizda`} className="transition-colors">
-                  {locale === "tr" ? "Hakkımızda" : "About Us"}
-                </Link>
-                <Link href={`/${locale}/gizlilik-politikasi`} className="transition-colors">
-                  {locale === "tr" ? "Gizlilik Politikası" : "Privacy Policy"}
-                </Link>
-                <Link href={`/${locale}/cerez-politikasi`} className="transition-colors">
-                  {locale === "tr" ? "Çerez Politikası" : "Cookie Policy"}
-                </Link>
-                <Link href={`/${locale}/kullanim-sartlari`} className="transition-colors">
-                  {locale === "tr" ? "Kullanım Şartları" : "Terms of Use"}
-                </Link>
-                <Link href={`/${locale}/iletisim`} className="transition-colors">
-                  {locale === "tr" ? "İletişim" : "Contact"}
-                </Link>
-              </nav>
-            </div>
+                  ))}
+                </nav>
+              </div>
+            ))}
           </div>
 
           {/* Newsletter subscription form */}
@@ -141,7 +135,7 @@ export default function Footer() {
             </p>
             <p className="text-xs font-medium" style={{ color: `${footerFg}99` }}>
               {locale === "tr"
-                ? "Yeni rotalar ve güncel fiyat seyahat tüyolarından ilk siz haberdar olun."
+                ? "Yeni rotalar, güncel bütçe rehberleri ve seyahat tüyolarından ilk siz haberdar olun."
                 : "Be the first to know about new routes and daily travel tips."}
             </p>
 

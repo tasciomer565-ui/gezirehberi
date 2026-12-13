@@ -3,15 +3,17 @@ import { getCostLevelText } from "@/lib/costLevel";
 import { Compass, Utensils, Wallet, MapPinned, Route as RouteIcon, BookOpen, Snowflake } from "lucide-react";
 import { getAllTours, isToursLive, formatTourDate } from "@/lib/data/tours";
 import { regions } from "@/lib/data/regions";
-import { allCities } from "@/lib/data/cities";
+import { allCities, getSearchIndex } from "@/lib/data/cities";
 import { getAllDistancePageData, getPopularDistances, formatDuration } from "@/lib/data/distances";
-import { getAllGuides } from "@/lib/data/guides";
+import { getAllGuides, getGuideBadges } from "@/lib/data/guides";
 import RegionCard from "@/components/RegionCard";
 import PlaceholderImage from "@/components/PlaceholderImage";
 import { getDictionary, Locale, translateDataText, buildAlternates, SITE_URL } from "@/lib/i18n";
 import { jsonLd } from "@/lib/jsonLd";
 import { SOCIAL_SAME_AS } from "@/lib/social";
 import AdSlot from "@/components/AdSlot";
+import SearchBar from "@/components/SearchBar";
+import RouteFinder from "@/components/RouteFinder";
 
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
@@ -57,6 +59,17 @@ export default async function Home(props: {
   const popularDistances = getPopularDistances();
   const latestGuides = getAllGuides().slice(0, 6);
   const featuredTour = getAllTours()[0];
+  // Derleme günü bitmemiş ilk tarih (geçmiş tarih gösterilmesin; site her gün yeniden derleniyor).
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
+  const featuredTourDate = featuredTour?.dates.find((d) => d.end >= today);
+  // Arama kutusu ve "Nereden → Nereye" için mesafe sayfası listesi (yalnızca ana sayfa).
+  const routeSlugs = locale === "tr" ? getAllDistancePageData().map((d) => d.slug) : [];
+  const routeCities =
+    locale === "tr"
+      ? [...new Map(getAllDistancePageData().flatMap((d) => [d.cityA, d.cityB]).map((c) => [c.slug, { slug: c.slug, name: c.name }])).values()].sort((a, b) =>
+          a.name.localeCompare(b.name, "tr"),
+        )
+      : [];
 
   // Site-wide identity schema (report items 193-194). No SearchAction here — the
   // header's search bar is an autocomplete dropdown, not a URL-addressable results
@@ -96,13 +109,18 @@ export default async function Home(props: {
           {dict.home.title}
           {locale === "tr" && (
             <span className="mt-3 block font-sans text-lg not-italic font-bold text-kiremit sm:text-xl">
-              Türkiye gezi rehberi: 85 şehir, 7 bölge, şehirler arası mesafeler
+              Türkiye gezi rehberi: 85 destinasyon, 7 bölge, şehirler arası mesafeler
             </span>
           )}
         </h1>
         <p className="mt-6 max-w-xl text-base text-ink/70 sm:text-lg">
           {dict.home.subtitle}
         </p>
+        {locale === "tr" && (
+          <div className="mt-6">
+            <SearchBar index={getSearchIndex()} variant="hero" placeholder="Şehir veya rota ara…" routes={routeSlugs} />
+          </div>
+        )}
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href={`/${locale}/bolgeler`}
@@ -111,10 +129,10 @@ export default async function Home(props: {
             {dict.home.explore}
           </Link>
           <Link
-            href={`/${locale}/bolgeler/karadeniz`}
+            href={`/${locale}/mesafe`}
             className="rounded-full border border-ink/20 px-6 py-3 text-sm font-semibold text-ink transition-all hover:border-kiremit hover:text-kiremit hover:scale-105"
           >
-            {dict.home.startBlacksea}
+            {dict.home.routeCta}
           </Link>
           {locale === "tr" && isToursLive() && (
             <Link
@@ -133,7 +151,7 @@ export default async function Home(props: {
               { href: "/tr/muzeler", label: "Türkiye Müzeleri" },
               { href: "/tr/havalimani", label: "Havalimanı Ulaşım" },
               { href: "/tr/mesafe", label: "Şehirler Arası Mesafe" },
-              { href: "/tr/plaka-kodlari", label: "Plaka Kodları" },
+              { href: "/tr/rehberler", label: "Gezi Rehberleri" },
             ].map((item) => (
               <Link
                 key={item.href}
@@ -160,7 +178,7 @@ export default async function Home(props: {
                 <p className="text-xs font-bold uppercase tracking-widest text-safran">İstanbul Çıkışlı Turlar</p>
                 <p className="mt-1 font-display text-2xl italic leading-tight">{featuredTour.name}</p>
                 <p className="mt-1 text-sm text-paper/80">
-                  {featuredTour.dates[0] ? `${formatTourDate(featuredTour.dates[0])} · ` : ""}
+                  {featuredTourDate ? `${formatTourDate(featuredTourDate)} · ` : ""}
                   {featuredTour.duration} · Kayıt WhatsApp&apos;tan
                 </p>
               </div>
@@ -211,14 +229,17 @@ export default async function Home(props: {
                     </h3>
                     <p className="mt-2 text-sm text-ink/70 line-clamp-2">{translateDataText(city.summary, locale)}</p>
                     <div className="mt-4 flex flex-wrap gap-3 text-xs text-ink/65 border-t border-ink/5 pt-4">
-                      <span className="flex items-center gap-1">
-                        <MapPinned size={13} /> {city.attractions.length} {dict.city.stopsCount}
+                      {/* Etiketli rozetler (2026-12-13): "29 durak Yüksek 10 Yöresel Yemek"
+                          metin olarak okununca ne olduğu belli değildi. */}
+                      <span className="flex items-center gap-1 rounded-full bg-ink/[0.04] px-2.5 py-1">
+                        <MapPinned size={13} /> {city.attractions.length} {locale === "tr" ? "Durak" : dict.city.stopsCount}
                       </span>
-                      <span className="flex items-center gap-1 font-semibold text-kiremit">
-                        <Wallet size={13} /> {getCostLevelText(city.costLevel, locale, "short")}
+                      <span className="flex items-center gap-1 rounded-full bg-kiremit/10 px-2.5 py-1 font-semibold text-kiremit">
+                        <Wallet size={13} /> {locale === "tr" ? "Bütçe: " : ""}
+                        {getCostLevelText(city.costLevel, locale, "short")}
                       </span>
-                      <span className="flex items-center gap-1">
-                        <Utensils size={13} /> {city.localFood.length} {dict.city.foodCount}
+                      <span className="flex items-center gap-1 rounded-full bg-ink/[0.04] px-2.5 py-1">
+                        <Utensils size={13} /> {city.localFood.length} {locale === "tr" ? "Yöresel Lezzet" : dict.city.foodCount}
                       </span>
                     </div>
                   </div>
@@ -239,6 +260,7 @@ export default async function Home(props: {
               {locale === "tr" ? "Tüm mesafeler" : "All distances"}
             </Link>
           </div>
+          {locale === "tr" && <RouteFinder cities={routeCities} routes={routeSlugs} />}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {popularDistances.map((d) => (
               <Link
@@ -281,6 +303,13 @@ export default async function Home(props: {
                       {g.title}
                     </span>
                     <span className="mt-0.5 block text-xs text-ink/65 line-clamp-2">{g.summary}</span>
+                    <span className="mt-2 flex flex-wrap gap-1.5">
+                      {getGuideBadges(g).map((b) => (
+                        <span key={b} className="rounded-full bg-ink/[0.05] px-2 py-0.5 text-[10px] font-bold text-ink/70">
+                          {b}
+                        </span>
+                      ))}
+                    </span>
                   </span>
                 </Link>
               ))}

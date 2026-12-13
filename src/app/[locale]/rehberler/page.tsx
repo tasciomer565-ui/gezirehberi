@@ -1,7 +1,7 @@
 import Link from "@/components/PlainLink";
 import { BookOpen } from "lucide-react";
 import { getDictionary, Locale, buildAlternates, buildRobots, buildPageSocialMeta } from "@/lib/i18n";
-import { getAllGuides } from "@/lib/data/guides";
+import { getAllGuides, getGuideBadges } from "@/lib/data/guides";
 import AdSlot from "@/components/AdSlot";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
@@ -66,6 +66,15 @@ export default async function GuidesIndexPage(props: { params: Promise<{ locale:
             >
               <h2 className="font-bold text-ink mb-2">{g.title}</h2>
               <p className="text-sm text-ink/65 leading-relaxed">{g.summary}</p>
+              {locale === "tr" && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {getGuideBadges(g).map((b) => (
+                    <span key={b} className="rounded-full bg-ink/[0.05] px-2 py-0.5 text-[11px] font-bold text-ink/70">
+                      {b}
+                    </span>
+                  ))}
+                </div>
+              )}
             </Link>
           ))}
         </div>

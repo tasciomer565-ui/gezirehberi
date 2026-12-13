@@ -80,3 +80,23 @@ export function searchCities(query: string, index: SearchableCity[], limit = 8):
 
   return results.sort((a, b) => b.score - a.score).slice(0, limit);
 }
+
+// "istanbul izmir", "ankara - antalya" gibi iki şehir içeren aramada mesafe
+// sayfasını bulur (2026-12-13). routes: mevcut mesafe sayfası slug'ları.
+export function findRoute(
+  query: string,
+  index: SearchableCity[],
+  routes: string[],
+): { slug: string; from: string; to: string } | undefined {
+  const q = ` ${normalize(query).replace(/[^a-z0-9]+/g, " ").trim()} `;
+  if (q.trim().length < 5) return undefined;
+  const hits = index
+    .map((c) => ({ c, at: q.indexOf(` ${normalize(c.name).replace(/[^a-z0-9]+/g, " ")} `) }))
+    .filter((h) => h.at >= 0)
+    .sort((a, b) => a.at - b.at);
+  if (hits.length < 2) return undefined;
+  const [a, b] = [hits[0].c, hits[1].c];
+  const set = new Set(routes);
+  const slug = set.has(`${a.slug}-${b.slug}`) ? `${a.slug}-${b.slug}` : set.has(`${b.slug}-${a.slug}`) ? `${b.slug}-${a.slug}` : undefined;
+  return slug ? { slug, from: a.name, to: b.name } : undefined;
+}
