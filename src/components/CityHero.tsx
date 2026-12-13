@@ -1,7 +1,5 @@
-"use client";
-
-import { motion } from "framer-motion";
-
+// Sunucu bileşeni (2026-12-14): animasyon zaten initial={false} ile kapalıydı;
+// framer-motion ve "use client" yalnızca LCP başlığını hidrasyona bağlıyordu.
 import { MapPin } from "lucide-react";
 import { getRegionMeta } from "@/lib/data/regionMeta";
 import { translateDataText, Locale, getDictionary, ui } from "@/lib/i18n";
@@ -23,26 +21,6 @@ interface CityHeroProps {
 export default function CityHero({ city, locale = "tr", credit }: CityHeroProps) {
   const regionData = getRegionMeta(city.regionSlug);
   const colorAccent = regionData?.gradientFrom ?? "#0F5257";
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8 },
-    },
-  };
 
   const bgImage = getCityImage(city.slug, city.regionSlug);
 
@@ -89,21 +67,16 @@ export default function CityHero({ city, locale = "tr", credit }: CityHeroProps)
         </a>
       )}
 
-      <motion.div
-        variants={containerVariants}
-        initial={false}
-        animate="visible"
+      <div
         className="absolute inset-0 flex flex-col justify-end p-6 sm:p-12 z-20"
       >
-        <motion.p
-          variants={itemVariants}
+        <p
           className="mb-3 inline-flex w-fit items-center gap-2 rounded-full bg-safran/20 px-4 py-2 text-xs font-bold uppercase tracking-wide text-kiremit shadow-sm"
         >
           <MapPin size={14} /> {translateDataText(city.region, locale as Locale)}
-        </motion.p>
+        </p>
 
-        <motion.h1
-          variants={itemVariants}
+        <h1
           className="font-display text-4xl italic leading-tight text-paper sm:text-6xl drop-shadow-md"
         >
           {translateDataText(city.name, locale as Locale)}
@@ -112,15 +85,14 @@ export default function CityHero({ city, locale = "tr", credit }: CityHeroProps)
           <span className="mt-2 block font-sans text-base not-italic font-bold tracking-wide text-paper/85 sm:text-xl">
             {getDictionary(locale as Locale).city.h1Subtitle}
           </span>
-        </motion.h1>
+        </h1>
 
-        <motion.p
-          variants={itemVariants}
+        <p
           className="mt-4 max-w-2xl text-lg text-paper/90 font-semibold sm:text-xl drop-shadow"
         >
           {translateDataText(city.heroTagline, locale as Locale)}
-        </motion.p>
-      </motion.div>
+        </p>
+      </div>
     </div>
   );
 }
