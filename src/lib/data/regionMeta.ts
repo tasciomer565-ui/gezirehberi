@@ -66,7 +66,7 @@ export const regionMeta: RegionMeta[] = [
   {
     slug: "guneydogu-anadolu",
     name: "Güneydoğu Anadolu",
-    tagline: "Bin yıllık taş şehirler, mezopotamya lezzetleri",
+    tagline: "Bin yıllık taş şehirler, Mezopotamya lezzetleri",
     description:
       "Mardin'in taş evleri, Göbeklitepe'nin gizemi ve Gaziantep mutfağıyla Türkiye'nin en köklü topraklarından biri; bin yıllık taş şehirlerin bölgesi.",
     gradientFrom: "#8A2B45",

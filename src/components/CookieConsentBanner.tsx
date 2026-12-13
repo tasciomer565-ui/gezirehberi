@@ -28,31 +28,31 @@ export default function CookieConsentBanner() {
 
   const t = {
     tr: {
-      text: "Yol Defteri, temel site işlevleri ve (varsa) reklam/analiz amaçlı çerezler kullanır.",
+      text: "Yol Defteri; temel site işlevleri, ziyaret istatistikleri (Google Analytics) ve reklamlar (Google AdSense) için çerez kullanır.",
       accept: "Kabul Et",
       decline: "Reddet",
       policy: "Çerez Politikası",
     },
     en: {
-      text: "Yol Defteri uses cookies for core site features and, where enabled, for advertising/analytics.",
+      text: "Yol Defteri uses cookies for core site features, visitor statistics (Google Analytics) and ads (Google AdSense).",
       accept: "Accept",
       decline: "Decline",
       policy: "Cookie Policy",
     },
     de: {
-      text: "Yol Defteri verwendet Cookies für Kernfunktionen und, sofern aktiviert, für Werbung/Analyse.",
+      text: "Yol Defteri verwendet Cookies für Kernfunktionen, Besucherstatistiken (Google Analytics) und Werbung (Google AdSense).",
       accept: "Akzeptieren",
       decline: "Ablehnen",
       policy: "Cookie-Richtlinie",
     },
     ar: {
-      text: "يستخدم Yol Defteri ملفات تعريف الارتباط للوظائف الأساسية للموقع، وعند التفعيل، للإعلانات والتحليلات.",
+      text: "يستخدم Yol Defteri ملفات تعريف الارتباط للوظائف الأساسية للموقع وإحصاءات الزوار (Google Analytics) والإعلانات (Google AdSense).",
       accept: "قبول",
       decline: "رفض",
       policy: "سياسة ملفات تعريف الارتباط",
     },
     ru: {
-      text: "Yol Defteri использует файлы cookie для основных функций сайта и, если включено, для рекламы/аналитики.",
+      text: "Yol Defteri использует файлы cookie для основных функций сайта, статистики посещений (Google Analytics) и рекламы (Google AdSense).",
       accept: "Принять",
       decline: "Отклонить",
       policy: "Политика использования cookie",

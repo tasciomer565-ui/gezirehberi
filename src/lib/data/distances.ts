@@ -164,22 +164,22 @@ export function getDistancePageData(slug: string): DistancePageData | undefined 
   };
 }
 
-// GSC'de en çok gösterim alan mesafe çiftleri (2026-09-29 dışa aktarımı) —
-// ana sayfa ve /mesafe hub'ında öne çıkarılıyor. Yeni bir dışa aktarımda
-// farklı çiftler öne çıkarsa burası güncellenmeli.
+// Ana sayfa ve /mesafe hub'ında öne çıkan 12 çift (2026-12-13, kullanıcı
+// kararı: karışık). İlk 6'sı ülke genelinde en çok aranan rotalar, son 6'sı
+// GSC'de bize en çok gösterim getiren çiftler (2026-09-29 dışa aktarımı).
 const POPULAR_DISTANCE_SLUGS = [
+  "istanbul-izmir",
+  "ankara-istanbul",
+  "antalya-istanbul",
+  "ankara-antalya",
+  "bursa-istanbul",
+  "bodrum-izmir",
   "gaziantep-mardin",
   "bodrum-fethiye",
   "batman-siirt",
   "izmir-kutahya",
   "ankara-corum",
   "burdur-isparta",
-  "bolu-safranbolu",
-  "hatay-osmaniye",
-  "giresun-samsun",
-  "aksaray-kapadokya",
-  "gumushane-trabzon",
-  "eskisehir-kutahya",
 ];
 // Sayfası olmayan slug sessizce atlanır.
 export function getPopularDistances(): DistancePageData[] {
