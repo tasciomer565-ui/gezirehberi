@@ -1,13 +1,13 @@
 import { Scale } from "lucide-react";
 import { getCostLevelText } from "@/lib/costLevel";
 import { allCities } from "@/lib/data/cities";
-import { getDictionary, Locale, translateDataText, buildAlternates, buildPageSocialMeta } from "@/lib/i18n";
+import { getDictionary, Locale, translateDataText, buildAlternates, buildPageSocialMeta, ui } from "@/lib/i18n";
 import CityComparator, { CitySummary } from "@/components/CityComparator";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
-  const title = locale === "tr" ? "İki Şehri Karşılaştır" : "Compare Two Cities";
+  const title = ui(locale, "compareTitle");
   const description =
     locale === "tr"
       ? "Türkiye'deki iki şehri bütçe, gezilecek yer sayısı, en iyi ziyaret zamanı ve daha fazlasına göre yan yana karşılaştırın."

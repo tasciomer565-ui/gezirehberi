@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 
 import { MapPin } from "lucide-react";
 import { getRegionMeta } from "@/lib/data/regionMeta";
-import { translateDataText, Locale, getDictionary } from "@/lib/i18n";
+import { translateDataText, Locale, getDictionary, ui } from "@/lib/i18n";
 import { getCityImage, coverSrcSet } from "@/lib/cityImages";
 import type { CoverCredit } from "@/lib/coverCredits";
 
@@ -85,7 +85,7 @@ export default function CityHero({ city, locale = "tr", credit }: CityHeroProps)
           rel="nofollow noopener noreferrer"
           className="absolute right-2 top-2 z-30 max-w-[70%] truncate rounded bg-black/45 px-2 py-0.5 text-[10px] leading-4 text-white/85 hover:text-white"
         >
-          {`${locale === "tr" ? "Fotoğraf" : "Photo"}: ${credit.author}${credit.license ? ` · ${credit.license}` : ""} · Wikimedia Commons`}
+          {`${ui(locale, "photo")}: ${credit.author}${credit.license ? ` · ${credit.license}` : ""} · Wikimedia Commons`}
         </a>
       )}
 

@@ -170,7 +170,7 @@ export default function Footer() {
                     className="absolute right-1 top-1 flex h-10 w-10 items-center justify-center rounded-lg hover:scale-105 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
                     aria-label="Subscribe"
                   >
-                    <ArrowRight size={16} />
+                    <ArrowRight size={16} className="rtl:-scale-x-100" />
                   </button>
                 </div>
                 <label className="flex items-start gap-2 text-[11px] leading-snug cursor-pointer" style={{ color: `${footerFg}99` }}>

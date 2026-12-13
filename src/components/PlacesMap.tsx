@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { GeoPoint, PlaceRecord } from "@/lib/types";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { ui } from "@/lib/i18n";
 
 interface PlacesMapProps {
   center: [number, number];
@@ -247,7 +248,7 @@ export default function PlacesMap({
           : "";
 
         const ratingText = p.rating 
-          ? `<span style="color:#b33a25; font-weight:bold;">★ ${p.rating}</span> (${p.reviewCount} ${locale === "tr" ? "yorum" : "reviews"})` 
+          ? `<span style="color:#b33a25; font-weight:bold;">★ ${p.rating}</span> (${p.reviewCount} ${ui(locale, "reviews")})` 
           : "";
 
         const marker = L.marker(m.position, { icon: singleIcon })

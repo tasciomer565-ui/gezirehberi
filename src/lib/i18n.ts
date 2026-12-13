@@ -237,3 +237,22 @@ export function translateDataText(text: string, locale: Locale): string {
   // For a premium feel, let's keep it clean.
   return translated;
 }
+
+// Arayüz metinleri (2026-12-14): eskiden bileşenlerde `locale === "tr" ? … : …`
+// olarak yazılıydı ve de/ar/ru sayfaları İngilizceye düşüyordu. Metinler
+// locales/*.json içindeki `ui` bölümünde, 5 dilde.
+export type UiKey = keyof typeof tr.ui;
+export function ui(locale: string, key: UiKey): string {
+  const dict = getDictionary((LOCALES as readonly string[]).includes(locale) ? (locale as Locale) : "tr");
+  return dict.ui[key];
+}
+
+// {ad} yer tutuculu arayüz metni: uiFormat(locale, "allDistancesFrom", { n: 12, city: "İzmir" }).
+export function uiFormat(locale: string, key: UiKey, vars: Record<string, string | number>): string {
+  return ui(locale, key).replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
+}
+
+// Tarih/sayı biçimlendirme için BCP 47 dil etiketi.
+export function intlLocale(locale: string): string {
+  return ({ tr: "tr-TR", en: "en-US", de: "de-DE", ar: "ar", ru: "ru-RU" } as Record<string, string>)[locale] ?? "tr-TR";
+}

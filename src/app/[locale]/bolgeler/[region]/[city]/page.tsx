@@ -29,7 +29,7 @@ import RelatedCities from "@/components/RelatedCities";
 import AdSlot from "@/components/AdSlot";
 import TourPromoBand from "@/components/TourPromoBand";
 import { ToursOffer } from "@/components/TripOffers";
-import { getDictionary, Locale, translateDataText, buildAlternates, buildRobots, getAccommodationTypeLabel, SITE_URL } from "@/lib/i18n";
+import { getDictionary, Locale, translateDataText, buildAlternates, buildRobots, getAccommodationTypeLabel, SITE_URL, ui } from "@/lib/i18n";
 import { getCityImage, absoluteImageUrl } from "@/lib/cityImages";
 import FAQSection from "@/components/FAQSection";
 import ArrivalOptionsTable from "@/components/ArrivalOptionsTable";
@@ -49,6 +49,7 @@ import { getDistrictsByCity } from "@/lib/data/districts";
 import { Route as RouteIcon } from "lucide-react";
 import { BookOpen } from "lucide-react";
 import { jsonLd } from "@/lib/jsonLd";
+import DirArrow from "@/components/DirArrow";
 
 export async function generateStaticParams() {
   const slugs = getAllCitySlugs();
@@ -201,7 +202,7 @@ export default async function CityDetailPage(props: {
       {
         "@type": "ListItem",
         "position": 1,
-        "name": locale === "tr" ? "Ana Sayfa" : "Home",
+        "name": ui(locale, "home"),
         "item": `${SITE_URL}/${locale}`
       },
       {
@@ -301,7 +302,7 @@ export default async function CityDetailPage(props: {
       <div className="mx-auto max-w-6xl px-4 py-12 pb-24 sm:px-6 sm:pb-12">
         <Breadcrumbs
           items={[
-            { label: locale === "tr" ? "Ana Sayfa" : "Home", href: `/${locale}` },
+            { label: ui(locale, "home"), href: `/${locale}` },
             { label: dict.nav.regions, href: `/${locale}/bolgeler` },
             { label: translateDataText(city.region, locale), href: `/${locale}/bolgeler/${city.regionSlug}` },
             { label: translateDataText(city.name, locale) },
@@ -312,7 +313,7 @@ export default async function CityDetailPage(props: {
             href={`/${locale}/bolgeler/${city.regionSlug}`}
             className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-sm font-semibold text-ink hover:border-kiremit hover:text-kiremit transition-colors"
           >
-            <ArrowLeft size={16} /> {dict.city.back}
+            <ArrowLeft size={16} className="rtl:-scale-x-100" /> {dict.city.back}
           </Link>
           <div className="flex items-center gap-3">
             {isHiddenGem(city.slug) && <HiddenGemBadge locale={locale} />}
@@ -559,7 +560,7 @@ export default async function CityDetailPage(props: {
         {relatedGuides.length > 0 && (
           <div className="mt-16 border-t border-ink/10 pt-16 no-print">
             <h3 className="font-display text-2xl italic text-ink mb-5">
-              {locale === "tr" ? "İlgili Rehberler" : "Related Guides"}
+              {ui(locale, "relatedGuides")}
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {relatedGuides.map((guide) => (
@@ -653,7 +654,7 @@ export default async function CityDetailPage(props: {
                   className="group rounded-xl border border-ink/10 bg-paper p-5 shadow-sm transition-colors hover:border-kiremit/50"
                 >
                   <p className="font-bold text-ink group-hover:text-kiremit">
-                    {locale === "tr" ? `${d.name} gezilecek yerler →` : `${d.name} →`}
+                    {locale === "tr" ? `${d.name} gezilecek yerler →` : <>{translateDataText(d.name, locale)} <DirArrow /></>}
                   </p>
                   {locale === "tr" && <p className="mt-1.5 text-sm leading-relaxed text-ink/70">{d.summary}</p>}
                 </Link>
@@ -734,7 +735,7 @@ export default async function CityDetailPage(props: {
             </h2>
             {distanceLinks.length >= CITY_TABLE_MIN_ROWS && (
               <Link href={`/${locale}/mesafe/sehir/${city.slug}`} className="-mt-2 mb-5 inline-block text-sm font-bold text-kiremit hover:underline">
-                {locale === "tr" ? `${ablative(city.name)} illere mesafe tablosu (km ve süre) →` : "Full distance table →"}
+                {locale === "tr" ? `${ablative(city.name)} illere mesafe tablosu (km ve süre) →` : <>{ui(locale, "fullDistanceTable")} <DirArrow /></>}
               </Link>
             )}
             <div className="flex flex-wrap gap-3">
@@ -759,8 +760,8 @@ export default async function CityDetailPage(props: {
           howToGetThere={translateDataText(city.howToGetThere, locale)}
           budget={getCostLevelText(city.costLevel, locale)}
           whatToEat={city.localFood.length > 0
-            ? `${city.localFood.slice(0, 3).map(f => translateDataText(f.name, locale)).join(", ")} ${locale === "tr" ? "gibi yöresel lezzetleri mutlaka denemelisiniz." : "are among the famous local foods you must try."}`
-            : (locale === "tr" ? "Bölgeye özgü yöresel lezzetleri ve tescilli tatları yerel lokantalarda denemelisiniz." : "You should try region-specific local dishes at local restaurants.")
+            ? `${city.localFood.slice(0, 3).map(f => translateDataText(f.name, locale)).join(", ")} ${ui(locale, "tryLocalFoodsSuffix")}`
+            : (ui(locale, "tryLocalFoodsGeneric"))
           }
           bestDuration={translateDataText(city.bestDuration, locale)}
           topAttractionNames={city.attractions.slice(0, 4).map((a) => translateDataText(a.name, locale))}

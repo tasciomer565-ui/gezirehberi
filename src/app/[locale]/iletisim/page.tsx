@@ -1,10 +1,10 @@
-import { Locale, buildAlternates, buildPageSocialMeta } from "@/lib/i18n";
+import { Locale, buildAlternates, buildPageSocialMeta, ui } from "@/lib/i18n";
 import ContactForm from "@/components/ContactForm";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
-  const title = locale === "tr" ? "İletişim & Geri Bildirim" : "Contact & Feedback";
+  const title = ui(locale, "contactFeedback");
   const description =
     locale === "tr"
       ? "Bilgi düzeltmeleri, iş birlikleri ve seyahat önerileriniz için Yol Defteri ekibine ulaşın; geri bildirimleriniz rehberi daha doğru tutmamızı sağlar."

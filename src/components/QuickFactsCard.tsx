@@ -119,7 +119,7 @@ export default function QuickFactsCard({ facts, cityName, locale }: QuickFactsCa
               `Bunu merak ettiysen, ${cityName} için bir gezi planlıyor olabilirsin — aşağıdaki gezi rehberimize göz at.`
             : `Curious about more? You might be planning a trip to ${cityName} — check out our travel guide below.`}
         </span>
-        <ArrowRight size={16} className="shrink-0" />
+        <ArrowRight size={16} className="shrink-0 rtl:-scale-x-100" />
       </Link>
     </div>
   );

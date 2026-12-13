@@ -1,6 +1,6 @@
 import Link from "@/components/PlainLink";
 import { Route as RouteIcon, TrendingUp } from "lucide-react";
-import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText } from "@/lib/i18n";
+import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText, uiFormat } from "@/lib/i18n";
 import { getAllDistancePageData, getPopularDistances, formatDuration, getCityTableSlugs } from "@/lib/data/distances";
 import { allCities } from "@/lib/data/cities";
 import { regions } from "@/lib/data/regions";
@@ -9,6 +9,7 @@ import AdSlot from "@/components/AdSlot";
 import { ablative, dative } from "@/lib/trSuffix";
 import { getDayTripSlugs } from "@/lib/data/dayTrips";
 import { jsonLd } from "@/lib/jsonLd";
+import DirArrow from "@/components/DirArrow";
 
 // Denetim bulgusu (2026-09): 150 mesafe sayfasının (madde 150) crawl edilebilir
 // bir merkezi yoktu (/mesafe 404) — sadece şehir sayfalarındaki bloklar ve
@@ -247,7 +248,7 @@ export default async function DistanceHubPage(props: { params: Promise<{ locale:
                   >
                     {isTr
                       ? `${ablative(g.name)} ${g.rows.length} şehre mesafe tablosu →`
-                      : `All ${g.rows.length} distances from ${translateDataText(g.name, locale)} →`}
+                      : <>{uiFormat(locale, "allDistancesFrom", { n: g.rows.length, city: translateDataText(g.name, locale) })} <DirArrow /></>}
                   </Link>
                 )}
               </div>

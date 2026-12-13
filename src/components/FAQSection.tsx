@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { withLocative } from "@/lib/turkish";
 import { jsonLd } from "@/lib/jsonLd";
+import { ui } from "@/lib/i18n";
 
 interface FAQSectionProps {
   name: string;
@@ -114,7 +115,7 @@ export default function FAQSection({
         dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }}
       />
       <h2 className="font-display text-2xl italic text-ink mb-6">
-        {locale === "tr" ? "Sıkça Sorulan Sorular" : "Frequently Asked Questions"}
+        {ui(locale, "faqAlt")}
       </h2>
       <div className="space-y-4">
         {faqs.map((faq, idx) => {

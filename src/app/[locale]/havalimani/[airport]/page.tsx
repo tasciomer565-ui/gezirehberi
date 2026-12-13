@@ -1,7 +1,7 @@
 import Link from "@/components/PlainLink";
 import { notFound } from "next/navigation";
 import { Plane, Route as RouteIcon, Clock } from "lucide-react";
-import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText } from "@/lib/i18n";
+import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText, ui } from "@/lib/i18n";
 import { airportFrom, airportSlug, getAirportBySlug } from "@/lib/data/airports";
 import { getAirportPageSlugs, getAirportTransfers } from "@/lib/data/airportTransfers";
 import { formatDuration } from "@/lib/data/distances";
@@ -36,7 +36,7 @@ export async function generateMetadata(props: { params: Promise<{ airport: strin
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
   const data = load(params.airport);
-  if (!data) return { title: locale === "tr" ? "Sayfa bulunamadı" : "Page not found" };
+  if (!data) return { title: ui(locale, "pageNotFound") };
   const { airport, transfers } = data;
   const base = airport.name.replace(/\s*\(.*?\)/g, "");
   const nearest = transfers[0];

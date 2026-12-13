@@ -20,7 +20,7 @@ import FoodCard from "./FoodCard";
 import AccommodationCard from "./AccommodationCard";
 import PlaceDetailModal from "./PlaceDetailModal";
 import { Attraction, Restaurant, FoodItem, Accommodation, PlaceRecord } from "@/lib/types";
-import { getDictionary, Locale } from "@/lib/i18n";
+import { getDictionary, Locale, ui } from "@/lib/i18n";
 
 // Dynamically load the Leaflet Map component on the client side to avoid SSR errors
 const PlacesMap = dynamic(() => import("./PlacesMap"), { ssr: false });
@@ -242,28 +242,28 @@ export default function CityContentSections({
   ];
 
   const ATTRACTION_FILTERS = [
-    { value: "all", label: locale === "tr" ? "Tüm Önem Seviyeleri" : "All Importance" },
-    { value: "must-see", label: locale === "tr" ? "Mutlaka Görün" : "Must See" },
-    { value: "should-see", label: locale === "tr" ? "Görülmeli" : "Should See" },
-    { value: "nice-to-have", label: locale === "tr" ? "Zaman Varsa" : "Nice to Have" },
+    { value: "all", label: ui(locale, "allImportance") },
+    { value: "must-see", label: ui(locale, "mustSee") },
+    { value: "should-see", label: ui(locale, "shouldSee") },
+    { value: "nice-to-have", label: ui(locale, "niceToHave") },
   ];
 
   const sortOptions = useMemo(() => {
     if (activeTab === "attractions") {
       return [
-        { value: "popularity", label: locale === "tr" ? "🌟 Öne Çıkanlar" : "🌟 Highlights first" },
+        { value: "popularity", label: ui(locale, "sortHighlights") },
         // "Tarihsel Yaş" sıralaması kaldırıldı (2026-12-14): hiçbir kayıtta yapım yılı yok, sıralama hiçbir şey değiştirmiyordu.
-        { value: "alphabetical", label: locale === "tr" ? "🔤 Alfabetik (A-Z)" : "🔤 Alphabetical (A-Z)" },
+        { value: "alphabetical", label: ui(locale, "sortAlphabetical") },
       ];
     } else if (activeTab === "restaurants" || activeTab === "accommodations") {
       return [
-        { value: "popularity", label: locale === "tr" ? "🌟 Önerilen Sıra" : "🌟 Suggested order" },
-        { value: "alphabetical", label: locale === "tr" ? "🔤 Alfabetik (A-Z)" : "🔤 Alphabetical (A-Z)" },
+        { value: "popularity", label: ui(locale, "sortSuggested") },
+        { value: "alphabetical", label: ui(locale, "sortAlphabetical") },
       ];
     } else {
       return [
-        { value: "popularity", label: locale === "tr" ? "🌟 Öne Çıkanlar" : "🌟 Highlights first" },
-        { value: "alphabetical", label: locale === "tr" ? "🔤 Alfabetik (A-Z)" : "🔤 Alphabetical (A-Z)" },
+        { value: "popularity", label: ui(locale, "sortHighlights") },
+        { value: "alphabetical", label: ui(locale, "sortAlphabetical") },
       ];
     }
   }, [activeTab, locale]);
@@ -306,7 +306,7 @@ export default function CityContentSections({
                 <Search size={18} className="absolute left-3.5 top-3.5 text-ink/65" />
                 <input
                   type="text"
-                  placeholder={locale === "tr" ? "Mekan adı, kelime veya bölge ara..." : "Search places..."}
+                  placeholder={ui(locale, "searchPlaces")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full rounded-xl border border-ink/10 bg-paper py-3 pl-10 pr-4 text-sm text-ink placeholder:text-ink/65 focus:border-kiremit focus:ring-1 focus:ring-kiremit outline-none transition-all shadow-inner"
@@ -318,7 +318,7 @@ export default function CityContentSections({
                 <select
                   value={sortOption}
                   onChange={(e) => setSortOption(e.target.value)}
-                  aria-label={locale === "tr" ? "Sıralama" : "Sort"}
+                  aria-label={ui(locale, "sort")}
                   className="w-full appearance-none rounded-xl border border-ink/10 bg-paper py-3 pl-4 pr-10 text-sm font-semibold text-ink/85 focus:border-kiremit focus:ring-1 focus:ring-kiremit outline-none transition-all cursor-pointer shadow-sm"
                 >
                   {sortOptions.map((opt) => (
@@ -361,7 +361,7 @@ export default function CityContentSections({
                   className="rounded border-ink/20 text-kiremit focus:ring-kiremit cursor-pointer"
                 />
                 <Layers size={14} className="text-ink/65" />
-                {locale === "tr" ? "Harita Sınırlarına Göre Filtrele" : "Filter by Map Bounds"}
+                {ui(locale, "filterByMap")}
               </label>
             </div>
           </div>
@@ -420,13 +420,13 @@ export default function CityContentSections({
               {processedItems.length === 0 && (
                 <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-ink/20 py-16 text-center">
                   <p className="text-sm font-semibold text-ink/65 mb-2">
-                    {locale === "tr" ? "Aradığınız kriterlere uygun sonuç bulunamadı." : "No results match your filters."}
+                    {ui(locale, "noResults")}
                   </p>
                   <button 
                     onClick={() => { setSearchQuery(""); setSubFilter("all"); setMapViewportFilter(false); }}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-ink/15 px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-ink/5 transition-colors"
                   >
-                    <RotateCcw size={12} /> {locale === "tr" ? "Filtreleri Temizle" : "Reset Filters"}
+                    <RotateCcw size={12} /> {ui(locale, "resetFilters")}
                   </button>
                 </div>
               )}
@@ -442,10 +442,10 @@ export default function CityContentSections({
                     {loadingMore ? (
                       <>
                         <Loader2 size={16} className="animate-spin" />
-                        {locale === "tr" ? "YÜKLENİYOR..." : "LOADING..."}
+                        {ui(locale, "loading")}
                       </>
                     ) : (
-                      locale === "tr" ? "DAHA FAZLA GÖSTER" : "LOAD MORE"
+                      ui(locale, "loadMore")
                     )}
                   </button>
                 </div>
@@ -472,14 +472,14 @@ export default function CityContentSections({
             <div className="flex h-full w-full flex-col items-center justify-center rounded-xl border border-ink/10 bg-paper/60 p-6 text-center">
               <MapPinned size={28} className="mb-2 text-kiremit/70" />
               <p className="text-sm font-semibold text-ink/70">
-                {locale === "tr" ? "Harita kaydırıldığında otomatik yüklenir" : "Map loads as you scroll"}
+                {ui(locale, "mapLoadsOnScroll")}
               </p>
               <button
                 type="button"
                 onClick={() => setMapLoaded(true)}
                 className="mt-3 rounded-full border border-kiremit/30 px-4 py-1.5 text-xs font-bold text-kiremit hover:bg-kiremit hover:text-paper transition-colors cursor-pointer"
               >
-                {locale === "tr" ? "Haritayı Şimdi Yükle" : "Load Map Now"}
+                {ui(locale, "loadMapNow")}
               </button>
             </div>
           )}
@@ -505,11 +505,11 @@ export default function CityContentSections({
         >
           {mobileView === "list" ? (
             <>
-              🗺️ {locale === "tr" ? "Haritayı Göster" : "Show Map"}
+              🗺️ {ui(locale, "showMap")}
             </>
           ) : (
             <>
-              📋 {locale === "tr" ? "Listeyi Göster" : "Show List"}
+              📋 {ui(locale, "showList")}
             </>
           )}
         </button>

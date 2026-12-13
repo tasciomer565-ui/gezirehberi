@@ -35,7 +35,7 @@ export default function CityRelatedRoutes({ city, locale }: { city: City; locale
             <Compass size={14} /> Sıradaki Rota Önerisi
           </div>
           <h3 className="text-xl font-bold text-ink">
-            {city.name} <ArrowRight size={16} className="mx-1 inline text-kiremit" /> {primary.name}
+            {city.name} <ArrowRight size={16} className="mx-1 inline text-kiremit rtl:-scale-x-100" /> {primary.name}
           </h3>
           <p className="mt-1 text-sm font-semibold text-kiremit">
             {primary.km} km · {formatDuration(primary.min, "tr")}

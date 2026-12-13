@@ -15,7 +15,7 @@ import {
 import { getWishlistServerSnapshot, getWishlistSnapshot, removeFromWishlist, subscribeWishlist, WishlistItem } from "@/lib/wishlist";
 import { getSavedPlaces, getSavedPlacesServerSnapshot, savedPlaceAsRecord, subscribeSavedPlaces, SavedPlaceItem } from "@/lib/savedPlaces";
 import { regionMeta as regions } from "@/lib/data/regionMeta";
-import { getDictionary, Locale, translateDataText } from "@/lib/i18n";
+import { getDictionary, Locale, translateDataText, ui, intlLocale } from "@/lib/i18n";
 import { useParams } from "next/navigation";
 
 // Import Card components to render saved places in full visual luxury
@@ -75,7 +75,7 @@ export default function WishlistPageClient() {
           <div>
             <p className="font-semibold text-ink">{translateDataText(item.cityName, locale)}</p>
             <p className="text-xs text-ink/65">
-              {new Date(item.addedAt).toLocaleDateString(locale === "tr" ? "tr-TR" : "en-US")} {dict.wishlist.addedAt}
+              {new Date(item.addedAt).toLocaleDateString(intlLocale(locale))} {dict.wishlist.addedAt}
             </p>
           </div>
         </Link>
@@ -99,9 +99,9 @@ export default function WishlistPageClient() {
   }
 
   // Saved Places tab translations
-  const placesTabTitle = locale === "tr" ? "Kaydedilen Mekanlar" : "Saved Places";
-  const citiesTabTitle = locale === "tr" ? "Kaydedilen Şehirler" : "Saved Cities";
-  const emptyPlacesText = locale === "tr" ? "Henüz kaydedilmiş bir gezi noktası veya restoran bulunmuyor." : "No saved places found yet.";
+  const placesTabTitle = ui(locale, "savedPlaces");
+  const citiesTabTitle = ui(locale, "savedCities");
+  const emptyPlacesText = ui(locale, "noSavedPlaces");
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">

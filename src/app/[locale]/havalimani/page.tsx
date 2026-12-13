@@ -1,6 +1,6 @@
 import Link from "@/components/PlainLink";
 import { Plane } from "lucide-react";
-import { Locale, buildAlternates, buildRobots, buildPageSocialMeta } from "@/lib/i18n";
+import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, ui } from "@/lib/i18n";
 import { airportSlug } from "@/lib/data/airports";
 import { getAirportsWithTransfers, getAirportTransfers } from "@/lib/data/airportTransfers";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -10,7 +10,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
   const count = getAirportsWithTransfers().length;
-  const title = locale === "tr" ? "Havalimanından Şehir Merkezine Kaç Km?" : "Airport Transfers in Turkey";
+  const title = ui(locale, "airportTitle");
   const description =
     locale === "tr"
       ? `Türkiye'deki ${count} havalimanından şehir merkezlerine ve tatil beldelerine karayolu mesafesi ve transfer süresi, gerçek yol verisiyle.`

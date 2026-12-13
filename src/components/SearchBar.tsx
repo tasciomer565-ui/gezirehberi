@@ -5,7 +5,7 @@ import Link from "@/components/PlainLink";
 import { useParams } from "next/navigation";
 import { Search, X, MapPin, Route as RouteIcon } from "lucide-react";
 import { searchCities, findRoute, type SearchResult, type SearchableCity } from "@/lib/search";
-import { getDictionary, Locale, translateDataText } from "@/lib/i18n";
+import { getDictionary, Locale, translateDataText, ui } from "@/lib/i18n";
 
 const DEBOUNCE_MS = 200;
 
@@ -102,7 +102,7 @@ export default function SearchBar({
               </span>
               <div>
                 <p className="text-xs font-bold text-ink">{`${translateDataText(route.from, locale)} – ${translateDataText(route.to, locale)}`}</p>
-                <p className="text-[10px] font-semibold text-ink/65 uppercase tracking-wider">{locale === "tr" ? "Mesafe, süre ve güzergah" : "Distance and route"}</p>
+                <p className="text-[10px] font-semibold text-ink/65 uppercase tracking-wider">{ui(locale, "distanceAndRoute")}</p>
               </div>
             </Link>
           )}

@@ -115,7 +115,7 @@ export default function CityComparator({ cities, locale }: CityComparatorProps) 
       <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-end">
         <CitySelect cities={sorted} value={slugA} onChange={setSlugA} label={t.compareSelectFirst} />
         <div className="hidden pb-2.5 text-ink/40 sm:block">
-          <ArrowRight size={18} />
+          <ArrowRight size={18} className="rtl:-scale-x-100" />
         </div>
         <CitySelect cities={sorted} value={slugB} onChange={setSlugB} label={t.compareSelectSecond} />
       </div>

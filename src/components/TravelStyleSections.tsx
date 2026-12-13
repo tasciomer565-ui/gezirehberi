@@ -1,6 +1,6 @@
 import { Tent, Clapperboard } from "lucide-react";
 import { CampingSpot, FilmLocation } from "@/lib/types";
-import { translateDataText, Locale } from "@/lib/i18n";
+import { translateDataText, Locale, ui } from "@/lib/i18n";
 import { withLocative } from "@/lib/turkish";
 
 // Report items 155 (film/TV location tourism) and 164-171 (camping/caravan
@@ -23,7 +23,7 @@ export function CampingSection({
           <Tent size={18} />
         </span>
         <h3 className="font-display text-2xl italic text-ink">
-          {locale === "tr" ? "Karavan & Kamp Alanları" : "Camping & Caravan Spots"}
+          {ui(locale, "camping")}
         </h3>
       </div>
 
@@ -42,10 +42,10 @@ export function CampingSection({
               <h4 className="font-semibold text-sm text-ink">{translateDataText(spot.name, locale as Locale)}</h4>
               <p className="mt-1.5 text-xs text-ink/65 leading-relaxed">{translateDataText(spot.description, locale as Locale)}</p>
               <div className="mt-2.5 flex flex-wrap gap-1.5 text-[10px] font-bold uppercase tracking-wider">
-                {spot.hasElectricity && <span className="rounded-full bg-turkuaz/10 px-2 py-0.5 text-turkuaz">{locale === "tr" ? "Elektrik" : "Electricity"}</span>}
-                {spot.hasWater && <span className="rounded-full bg-turkuaz/10 px-2 py-0.5 text-turkuaz">{locale === "tr" ? "Su" : "Water"}</span>}
-                {spot.isCoastal && <span className="rounded-full bg-safran/10 px-2 py-0.5 text-kiremit">{locale === "tr" ? "Deniz Kenarı" : "Coastal"}</span>}
-                {spot.isFree && <span className="rounded-full bg-ink/5 px-2 py-0.5 text-ink/65">{locale === "tr" ? "Ücretsiz" : "Free"}</span>}
+                {spot.hasElectricity && <span className="rounded-full bg-turkuaz/10 px-2 py-0.5 text-turkuaz">{ui(locale, "electricity")}</span>}
+                {spot.hasWater && <span className="rounded-full bg-turkuaz/10 px-2 py-0.5 text-turkuaz">{ui(locale, "water")}</span>}
+                {spot.isCoastal && <span className="rounded-full bg-safran/10 px-2 py-0.5 text-kiremit">{ui(locale, "coastal")}</span>}
+                {spot.isFree && <span className="rounded-full bg-ink/5 px-2 py-0.5 text-ink/65">{ui(locale, "free")}</span>}
               </div>
             </div>
           ))}

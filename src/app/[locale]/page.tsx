@@ -8,7 +8,7 @@ import { getAllDistancePageData, getPopularDistances, formatDuration } from "@/l
 import { getAllGuides, getGuideBadges } from "@/lib/data/guides";
 import RegionCard from "@/components/RegionCard";
 import PlaceholderImage from "@/components/PlaceholderImage";
-import { getDictionary, Locale, translateDataText, buildAlternates, SITE_URL } from "@/lib/i18n";
+import { getDictionary, Locale, translateDataText, buildAlternates, SITE_URL, ui } from "@/lib/i18n";
 import { jsonLd } from "@/lib/jsonLd";
 import { SOCIAL_SAME_AS } from "@/lib/social";
 import AdSlot from "@/components/AdSlot";
@@ -255,10 +255,10 @@ export default async function Home(props: {
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="mb-8 flex items-end justify-between gap-4">
             <h2 className="font-display text-3xl italic text-ink">
-              {locale === "tr" ? "Popüler Şehirler Arası Mesafeler" : "Popular Driving Distances"}
+              {ui(locale, "popularDistances")}
             </h2>
             <Link href={`/${locale}/mesafe`} className="shrink-0 text-sm font-semibold text-kiremit hover:underline">
-              {locale === "tr" ? "Tüm mesafeler" : "All distances"}
+              {ui(locale, "allDistances")}
             </Link>
           </div>
           {locale === "tr" && <RouteFinder cities={routeCities} routes={routeSlugs} />}
@@ -323,7 +323,7 @@ export default async function Home(props: {
           (sıra ~27) ana sayfadan sadece 6 öne çıkan şehirle bağlanıyordu. */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <h2 className="mb-8 font-display text-3xl italic text-ink">
-          {locale === "tr" ? "Tüm Şehir Rehberleri" : "All City Guides"}
+          {ui(locale, "allCityGuides")}
         </h2>
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {regions.map((region) => (

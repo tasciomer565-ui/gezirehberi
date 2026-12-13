@@ -7,7 +7,7 @@ import { getRegion, regions } from "@/lib/data/regions";
 import { getCitiesByRegion } from "@/lib/data/cities";
 import { RegionSlug } from "@/lib/types";
 import PlaceholderImage from "@/components/PlaceholderImage";
-import { getDictionary, Locale, translateDataText, buildAlternates, SITE_URL } from "@/lib/i18n";
+import { getDictionary, Locale, translateDataText, buildAlternates, SITE_URL, ui } from "@/lib/i18n";
 import { REGION_IMAGES, absoluteImageUrl } from "@/lib/cityImages";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import KnownForSection from "@/components/KnownForSection";
@@ -203,7 +203,7 @@ export default async function RegionPage(props: {
             href={`/${locale}/bolgeler`}
             className="mb-4 flex w-fit items-center gap-2 rounded-full bg-paper/20 px-3 py-1.5 text-xs font-semibold text-paper hover:bg-paper/30 transition-colors sm:px-4 sm:py-2"
           >
-            <ArrowLeft size={15} /> {dict.city.back}
+            <ArrowLeft size={15} className="rtl:-scale-x-100" /> {dict.city.back}
           </Link>
           <h1 className="font-display text-4xl italic sm:text-5xl drop-shadow-md">
             {locale === "tr" ? `${region.name} Bölgesi` : regionName}
@@ -223,7 +223,7 @@ export default async function RegionPage(props: {
         <Breadcrumbs
         withSchema
           items={[
-            { label: locale === "tr" ? "Ana Sayfa" : "Home", href: `/${locale}` },
+            { label: ui(locale, "home"), href: `/${locale}` },
             { label: dict.nav.regions, href: `/${locale}/bolgeler` },
             { label: translateDataText(region.name, locale) },
           ]}
@@ -236,7 +236,7 @@ export default async function RegionPage(props: {
             bekleniyor; şimdilik yalnızca tr locale'de render ediliyor. */}
         {locale === "tr" && getRegionCulture(region.slug) && (
           <KnownForSection
-            title={locale === "tr" ? "Bölge Kültürü ve Tarihi" : "Regional Culture & History"}
+            title={ui(locale, "regionCulture")}
             text={getRegionCulture(region.slug)!}
           />
         )}
@@ -360,7 +360,7 @@ export default async function RegionPage(props: {
             seviyesindeki karşılığı diğer 6 bölgeye link vermek. */}
         <div className="mt-16 border-t border-ink/10 pt-16 no-print">
           <h3 className="font-display text-2xl italic text-ink mb-5">
-            {locale === "tr" ? "Diğer Bölgeler" : "Other Regions"}
+            {ui(locale, "otherRegions")}
           </h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {regions
