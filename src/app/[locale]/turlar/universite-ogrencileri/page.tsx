@@ -131,7 +131,7 @@ export default async function StudentToursPage(props: { params: Promise<{ locale
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-ink/55">Yerleşke bilgisi ana kampüse göredir; çok yerleşkeli üniversitelerde fakülteniz farklı ilçede olabilir.</p>
+        <p className="mt-2 text-xs text-ink/65">Yerleşke bilgisi ana kampüse göredir; çok yerleşkeli üniversitelerde fakülteniz farklı ilçede olabilir.</p>
       </section>
 
       <section className="border-t border-ink/10 pt-10">

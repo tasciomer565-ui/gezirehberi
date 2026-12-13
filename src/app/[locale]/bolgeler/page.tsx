@@ -95,7 +95,7 @@ export default async function BolgelerPage(props: {
                     <Link href={`/${locale}/bolgeler/${region.slug}`} className="hover:text-kiremit transition-colors">
                       {region.name} Bölgesi
                     </Link>{" "}
-                    <span className="text-sm font-semibold text-ink/50">({cities.length} şehir)</span>
+                    <span className="text-sm font-semibold text-ink/65">({cities.length} şehir)</span>
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {cities.map((c) => (

@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { GeoPoint, PlaceRecord } from "@/lib/types";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { ui } from "@/lib/i18n";
 
 interface PlacesMapProps {
   center: [number, number];
   zoom?: number;
-  places: any[];
+  places: PlaceRecord[];
   themeColor?: string;
   locale?: string;
   onBoundsChange?: (bounds: { northEast: [number, number]; southWest: [number, number] }) => void;
@@ -89,6 +91,13 @@ export default function PlacesMap({
   const mapRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const [currentZoom, setCurrentZoom] = useState(zoom);
+  // Harita bir kez kurulur: başlangıç görünümü ilk değerlerden, sınır
+  // değişikliği geri çağrısı her zaman en güncel prop'tan (ref) okunur.
+  const initialViewRef = useRef({ center, zoom });
+  const onBoundsChangeRef = useRef(onBoundsChange);
+  useEffect(() => {
+    onBoundsChangeRef.current = onBoundsChange;
+  }, [onBoundsChange]);
 
   // Initialize Map
   useEffect(() => {
@@ -105,8 +114,8 @@ export default function PlacesMap({
     const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
     const map = L.map(mapContainerRef.current, {
-      center: center,
-      zoom: zoom,
+      center: initialViewRef.current.center,
+      zoom: initialViewRef.current.zoom,
       zoomControl: false,
       scrollWheelZoom: true,
     });
@@ -130,13 +139,13 @@ export default function PlacesMap({
     // Debounced bounds change trigger to synchronize list with map view boundaries
     let debounceTimer: NodeJS.Timeout;
     map.on("moveend", () => {
-      if (!onBoundsChange) return;
+      if (!onBoundsChangeRef.current) return;
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => {
         const bounds = map.getBounds();
         const ne = bounds.getNorthEast();
         const sw = bounds.getSouthWest();
-        onBoundsChange({
+        onBoundsChangeRef.current?.({
           northEast: [ne.lat, ne.lng],
           southWest: [sw.lat, sw.lng]
         });
@@ -160,10 +169,14 @@ export default function PlacesMap({
     // Perform distance-based clustering algorithm based on current zoom level
     const clusterRadius = 0.08 / Math.pow(2, currentZoom - 10);
     const visited = new Set<string>();
-    const markersToRender: any[] = [];
+    type MapPlace = PlaceRecord & { location: GeoPoint };
+    type MarkerToRender =
+      | { isCluster: true; position: [number, number]; count: number; places: MapPlace[] }
+      | { isCluster: false; position: [number, number]; place: MapPlace; index: number };
+    const markersToRender: MarkerToRender[] = [];
 
     // Filter out places with invalid coords
-    const validPlaces = places.filter(p => p.location && p.location.lat && p.location.lng);
+    const validPlaces = places.filter((p): p is MapPlace => Boolean(p.location && p.location.lat && p.location.lng));
 
     for (let i = 0; i < validPlaces.length; i++) {
       const p1 = validPlaces[i];
@@ -235,7 +248,7 @@ export default function PlacesMap({
           : "";
 
         const ratingText = p.rating 
-          ? `<span style="color:#b33a25; font-weight:bold;">★ ${p.rating}</span> (${p.reviewCount} ${locale === "tr" ? "yorum" : "reviews"})` 
+          ? `<span style="color:#b33a25; font-weight:bold;">★ ${p.rating}</span> (${p.reviewCount} ${ui(locale, "reviews")})` 
           : "";
 
         const marker = L.marker(m.position, { icon: singleIcon })

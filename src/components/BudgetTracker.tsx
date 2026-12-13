@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Wallet, ChevronDown, Landmark, Utensils, Car, BedDouble } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getDictionary, Locale } from "@/lib/i18n";
@@ -21,7 +21,6 @@ interface BudgetTrackerProps {
 }
 
 export default function BudgetTracker({
-  citySlug,
   day,
   locale,
   onBudgetChange,
@@ -30,10 +29,12 @@ export default function BudgetTracker({
   const dict = getDictionary(locale as Locale);
   const [isOpen, setIsOpen] = useState(false);
   const [budget, setBudget] = useState<DayBudget>(initialBudget);
-
-  useEffect(() => {
+  // Üst bileşen yeni bütçe verince yerel durumu güncelle (render sırasında, efektsiz).
+  const [prevInitial, setPrevInitial] = useState(initialBudget);
+  if (initialBudget !== prevInitial) {
+    setPrevInitial(initialBudget);
     setBudget(initialBudget);
-  }, [initialBudget]);
+  }
 
   const handleChange = (field: keyof DayBudget, value: string) => {
     const num = Math.max(0, parseInt(value) || 0);

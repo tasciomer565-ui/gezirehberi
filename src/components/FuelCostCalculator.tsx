@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { SITE_URL } from "@/lib/i18n";
 import { Fuel, Gauge, ArrowLeftRight, Users, Coffee, Share2, Check, Zap, AlertCircle } from "lucide-react";
 
 // "Batman Siirt arası kaç TL?" Google'ın "İnsanlar bunu da sordu" kutusunda
@@ -52,6 +54,9 @@ export default function FuelCostCalculator({
   const [applySpeedDrag, setApplySpeedDrag] = useState(true);
   const [passengers, setPassengers] = useState<number>(1);
   const [copied, setCopied] = useState(false);
+  // Paylaşım adresi sayfa yolundan: window.location sunucuda yok, bağlantı
+  // sunucu ve tarayıcıda farklı çıkıp hidrasyon uyarısı veriyordu (2026-12-14).
+  const pathname = usePathname();
 
   const meta = FUEL_TYPES[fuelType];
   const road = ROAD_SPEEDS[selectedRoadIdx];
@@ -91,7 +96,7 @@ export default function FuelCostCalculator({
         `Toplam Maliyet: ${Math.round(cost).toLocaleString("tr-TR")} TL${perPersonCost !== undefined ? ` (Kişi başı ${Math.round(perPersonCost).toLocaleString("tr-TR")} TL)` : ""}`
       );
     }
-    const url = typeof window !== "undefined" ? window.location.href : "";
+    const url = pathname ? `${SITE_URL}${pathname}` : "";
     return `${parts.join(" | ")}${url ? `\n${url}` : ""}`;
   };
 
@@ -164,7 +169,7 @@ export default function FuelCostCalculator({
             value={price}
             placeholder={meta.placeholderPrice}
             onChange={(e) => setPrice(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-ink/15 bg-background px-3 py-2 text-sm text-ink placeholder:text-ink/40 focus:border-kiremit focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-ink/15 bg-background px-3 py-2 text-sm text-ink placeholder:text-ink/65 focus:border-kiremit focus:outline-none"
           />
         </label>
       </div>
@@ -294,7 +299,7 @@ export default function FuelCostCalculator({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-3">
-        <span className="text-xs text-ink/60">Hesabı yol arkadaşlarınla paylaş:</span>
+        <span className="text-xs text-ink/65">Hesabı yol arkadaşlarınla paylaş:</span>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"

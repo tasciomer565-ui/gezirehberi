@@ -29,35 +29,35 @@ export default function QuickFactsCard({ facts, cityName, locale }: QuickFactsCa
         </div>
         <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
           <div>
-            <div className="flex items-center gap-1 text-ink/50 text-xs">
+            <div className="flex items-center gap-1 text-ink/65 text-xs">
               <Users size={12} /> {isTr ? "Nüfus" : "Population"}
             </div>
             <div className="font-semibold text-ink">{facts.population}</div>
-            <div className="text-[11px] text-ink/45">{facts.populationNote}</div>
+            <div className="text-[11px] text-ink/65">{facts.populationNote}</div>
           </div>
           {facts.elevationM !== undefined && (
             <div>
-              <div className="flex items-center gap-1 text-ink/50 text-xs">
+              <div className="flex items-center gap-1 text-ink/65 text-xs">
                 <Mountain size={12} /> {isTr ? "Rakım" : "Elevation"}
               </div>
               <div className="font-semibold text-ink">{facts.elevationM} m</div>
             </div>
           )}
           <div>
-            <div className="flex items-center gap-1 text-ink/50 text-xs">
+            <div className="flex items-center gap-1 text-ink/65 text-xs">
               <Car size={12} /> {isTr ? "Plaka Kodu" : "Plate Code"}
             </div>
             <div className="font-semibold text-ink">{facts.plateCode}</div>
           </div>
           <div className="col-span-2 sm:col-span-3">
-            <div className="flex items-center gap-1 text-ink/50 text-xs">
+            <div className="flex items-center gap-1 text-ink/65 text-xs">
               <MapPin size={12} /> {isTr ? "Komşu İl/İlçeler" : "Neighboring Provinces"}
             </div>
             <div className="font-semibold text-ink">{facts.neighboring.join(", ")}</div>
           </div>
           {facts.founded && (
             <div className="col-span-2 sm:col-span-3">
-              <div className="text-ink/50 text-xs">{isTr ? "Kısa Tarihçe" : "Brief History"}</div>
+              <div className="text-ink/65 text-xs">{isTr ? "Kısa Tarihçe" : "Brief History"}</div>
               <div className="text-ink/80">{facts.founded}</div>
             </div>
           )}
@@ -119,7 +119,7 @@ export default function QuickFactsCard({ facts, cityName, locale }: QuickFactsCa
               `Bunu merak ettiysen, ${cityName} için bir gezi planlıyor olabilirsin — aşağıdaki gezi rehberimize göz at.`
             : `Curious about more? You might be planning a trip to ${cityName} — check out our travel guide below.`}
         </span>
-        <ArrowRight size={16} className="shrink-0" />
+        <ArrowRight size={16} className="shrink-0 rtl:-scale-x-100" />
       </Link>
     </div>
   );

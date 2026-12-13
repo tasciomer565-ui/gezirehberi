@@ -119,13 +119,13 @@ const BOAT_ONLY_TEXT = /sadece\s+tekn|kara\s+yolu\s+yok|tekneyle\s+ulaşıldığ
 function checkFerryFlagging(city: City) {
   const groups: Array<[string, Array<{ id: string; name: string; description?: string; longDescription?: string; accessibility?: string; accessMode?: "ferry" | "boat-tour" }>]> = [
     ["attractions", city.attractions],
-    ["restaurants", city.restaurants as any],
-    ["accommodations", city.accommodations as any],
+    ["restaurants", city.restaurants],
+    ["accommodations", city.accommodations],
   ];
   for (const [label, items] of groups) {
     for (const item of items) {
       if (item.accessMode) continue; // already flagged, nothing to catch
-      const text = [item.accessibility, item.description, (item as any).longDescription].filter(Boolean).join(" ");
+      const text = [item.accessibility, item.description, item.longDescription].filter(Boolean).join(" ");
       if (FERRY_TEXT.test(text) || BOAT_ONLY_TEXT.test(text)) {
         report(
           city.slug,

@@ -1,6 +1,6 @@
 import Link from "@/components/PlainLink";
 import { BookOpen } from "lucide-react";
-import { getDictionary, Locale, buildAlternates, buildRobots, buildPageSocialMeta } from "@/lib/i18n";
+import { getDictionary, Locale, buildAlternates, buildRobots, buildPageSocialMeta, ui } from "@/lib/i18n";
 import { getAllGuides, getGuideBadges } from "@/lib/data/guides";
 import AdSlot from "@/components/AdSlot";
 
@@ -8,7 +8,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
   const guides = getAllGuides();
-  const title = locale === "tr" ? "Türkiye Gezi Rehberleri ve Rota Önerileri" : "Turkey Travel Guides";
+  const title = ui(locale, "guidesTitle");
   const description =
     locale === "tr"
       ? "Ekim, Kasım ve kış rotaları, UNESCO mirası listesi, en iyi sahil kasabaları, 1 günlük şehir planları ve pratik seyahat bilgileri: Türkiye gezi rehberleri."
@@ -38,7 +38,7 @@ export default async function GuidesIndexPage(props: { params: Promise<{ locale:
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
       <div className="mb-12 text-center">
         <h1 className="font-display text-4xl italic text-ink sm:text-5xl mb-4">
-          {locale === "tr" ? "Rehberler" : "Guides"}
+          {ui(locale, "guides")}
         </h1>
         <p className="text-lg text-ink/75 max-w-2xl mx-auto font-medium">
           {locale === "tr"

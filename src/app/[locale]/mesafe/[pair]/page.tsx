@@ -1,7 +1,7 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "@/components/PlainLink";
 import { ArrowLeft, MapPin, Clock, Fuel, Coffee, Route as RouteIcon, Plane, Compass, Store } from "lucide-react";
-import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText } from "@/lib/i18n";
+import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText, ui, uiFormat } from "@/lib/i18n";
 import {
   getAllDistancePageData,
   getDistancePageData,
@@ -31,6 +31,7 @@ import { getAllPlacePairData, getPlacePairData } from "@/lib/data/placePairs";
 import { ablative, dative } from "@/lib/trSuffix";
 import { jsonLd } from "@/lib/jsonLd";
 import sitemapDates from "@/lib/data/sitemapDates.json";
+import DirArrow from "@/components/DirArrow";
 
 // Görünür veri tarihi ve kaynak (2026-12-13 planı). Tarih, sitemap lastmod'u ile
 // aynı kaynaktan: distanceCache.json'un son git değişikliği (generate-sitemap-dates.ts).
@@ -50,7 +51,7 @@ export async function generateMetadata(props: { params: Promise<{ pair: string; 
   if (!data) {
     const placeData = getPlacePairData(params.pair);
     if (placeData) return buildPlaceDistanceMetadata(placeData, locale);
-    return { title: locale === "tr" ? "Sayfa bulunamadı" : "Page not found" };
+    return { title: ui(locale, "pageNotFound") };
   }
 
   // Bulgu (Search Console, 2026-09): "X-Y arası kaç km" sorgusunda Google
@@ -338,8 +339,8 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
       <Breadcrumbs
         withSchema
         items={[
-          { label: locale === "tr" ? "Ana Sayfa" : "Home", href: `/${locale}` },
-          { label: locale === "tr" ? "Mesafeler" : "Distances", href: `/${locale}/mesafe` },
+          { label: ui(locale, "home"), href: `/${locale}` },
+          { label: ui(locale, "distances"), href: `/${locale}/mesafe` },
           { label: `${translateDataText(cityA.name, locale)} - ${translateDataText(cityB.name, locale)}` },
         ]}
       />
@@ -347,7 +348,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
         href={`/${locale}/bolgeler/${cityA.regionSlug}/${cityA.slug}`}
         className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-ink/65 hover:text-kiremit transition-colors"
       >
-        <ArrowLeft size={15} /> {translateDataText(cityA.name, locale)}
+        <ArrowLeft size={15} className="rtl:-scale-x-100" /> {translateDataText(cityA.name, locale)}
       </Link>
 
       <h1 className="font-display text-3xl italic text-ink sm:text-4xl mb-6">
@@ -367,7 +368,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
         </p>
       )}
       {locale === "tr" && (
-        <p className="-mt-3 mb-6 text-xs leading-relaxed text-ink/55">
+        <p className="-mt-3 mb-6 text-xs leading-relaxed text-ink/65">
           {"Kaynak: mesafe ve süre, OpenStreetMap yol ağı üzerinde OSRM rota motoruyla hesaplandı"}
           {ROUTE_DATA_DATE && (
             <>
@@ -384,22 +385,22 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
       <div className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-lg border border-ink/10 bg-paper p-4 shadow-sm">
           <div className="text-xs font-bold uppercase tracking-wider text-kiremit mb-1 flex items-center gap-1.5">
-            <RouteIcon size={13} /> {locale === "tr" ? "Mesafe" : "Distance"}
+            <RouteIcon size={13} /> {ui(locale, "distance")}
           </div>
           <p className="text-lg font-bold text-ink">{distanceKm} km</p>
         </div>
         <div className="rounded-lg border border-ink/10 bg-paper p-4 shadow-sm">
           <div className="text-xs font-bold uppercase tracking-wider text-kiremit mb-1 flex items-center gap-1.5">
-            <Clock size={13} /> {locale === "tr" ? "Sürüş Süresi" : "Drive Time"}
+            <Clock size={13} /> {ui(locale, "driveTime")}
           </div>
           <p className="text-lg font-bold text-ink">{durationLabel}</p>
         </div>
         <div className="rounded-lg border border-ink/10 bg-paper p-4 shadow-sm">
           <div className="text-xs font-bold uppercase tracking-wider text-kiremit mb-1 flex items-center gap-1.5">
-            <Fuel size={13} /> {locale === "tr" ? "Yakıt" : "Fuel"}
+            <Fuel size={13} /> {ui(locale, "fuel")}
           </div>
           <p className="text-lg font-bold text-ink">~{fuelLiters} L</p>
-          <p className="text-[11px] text-ink/55">
+          <p className="text-[11px] text-ink/65">
             {locale === "tr" ? `${FUEL_L_PER_100KM} L/100 km araçla` : `at ${FUEL_L_PER_100KM} L/100 km`}
           </p>
         </div>
@@ -409,7 +410,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
           rel="noopener noreferrer"
           className="flex items-center justify-center gap-2 rounded-lg bg-kiremit px-4 py-4 text-sm font-bold text-paper shadow-sm hover:bg-kiremit/90 transition-colors"
         >
-          <MapPin size={16} /> {locale === "tr" ? "Yol Tarifi Al" : "Get Directions"}
+          <MapPin size={16} /> {ui(locale, "getDirections")}
         </a>
       </div>
 
@@ -422,7 +423,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
       {majorRoads.length > 0 && (
         <div className="mb-10 rounded-lg border border-ink/10 bg-safran/5 p-4">
           <div className="text-xs font-bold uppercase tracking-wider text-kiremit mb-2">
-            {locale === "tr" ? "Güzergah Üzerindeki Ana Yollar" : "Main Roads on This Route"}
+            {ui(locale, "mainRoads")}
           </div>
           <p className="text-sm text-ink/75">{majorRoads.join(", ")}</p>
         </div>
@@ -431,7 +432,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
       {stopCities.length > 0 && (
         <div className="mb-10">
           <h2 className="mb-4 text-xs font-bold uppercase tracking-wider text-kiremit">
-            {locale === "tr" ? "Yol Üstü Duraklar" : "Stops on the Way"}
+            {ui(locale, "stopsOnTheWay")}
           </h2>
           <ol className="relative border-l-2 border-kiremit/25 pl-5 space-y-3">
             {[
@@ -451,7 +452,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
                   >
                     {translateDataText(s.city.name, locale)}
                   </Link>
-                  <span className="ml-2 text-xs text-ink/55">{s.kmFromA} km</span>
+                  <span className="ml-2 text-xs text-ink/65">{s.kmFromA} km</span>
                 </li>
               );
             })}
@@ -464,7 +465,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
                 : `On this ${durationText} drive, ${translateDataText(breakStop.city.name, locale)} (km ${breakStop.kmFromA}), around the midpoint, is a good place for a break.`}
             </p>
           )}
-          <p className="mt-3 text-xs text-ink/50">
+          <p className="mt-3 text-xs text-ink/65">
             {locale === "tr"
               ? "Duraklar, gerçek karayolu güzergahının içinden ya da yakınından geçtiği şehirlerdir; km değerleri yaklaşıktır."
               : "Stops are cities the actual driving route passes through or near; km values are approximate."}
@@ -475,7 +476,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
       {stopAttractions.length > 0 && (
         <div className="mb-10">
           <h2 className="mb-4 text-xs font-bold uppercase tracking-wider text-kiremit">
-            {locale === "tr" ? "Yol Üstünde Görülecek Yerler" : "Places to See on the Way"}
+            {ui(locale, "placesOnTheWay")}
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {stopAttractions.map((s) => (
@@ -487,7 +488,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
                 <span className="block text-sm font-bold text-ink group-hover:text-kiremit transition-colors">
                   {translateDataText(s.attraction.name, locale)}
                 </span>
-                <span className="block text-xs text-ink/55 mt-0.5">
+                <span className="block text-xs text-ink/65 mt-0.5">
                   {translateDataText(s.city.name, locale)} ·{" "}
                   {locale === "tr"
                     ? `${s.kmFromA}. km civarı, yoldan ~${Math.max(1, Math.round(s.offsetKm))} km`
@@ -506,7 +507,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
 
       <div className="mb-10">
         <h2 className="mb-4 text-xs font-bold uppercase tracking-wider text-kiremit">
-          {locale === "tr" ? "Varınca Gezilecek Yerler" : "What to See at Each End"}
+          {ui(locale, "whatToSeeAtEnds")}
         </h2>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {[cityB, cityA].map((city) => {
@@ -526,7 +527,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
                   {top.map((a) => (
                     <li key={a.id} className="text-sm text-ink/75">
                       <span className="font-semibold text-ink/85">{translateDataText(a.name, locale)}</span>
-                      <span className="block text-xs text-ink/60 line-clamp-1">
+                      <span className="block text-xs text-ink/65 line-clamp-1">
                         {translateDataText(a.description, locale)}
                       </span>
                     </li>
@@ -540,7 +541,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
 
       <div className="mb-10">
         <h2 className="mb-4 text-xs font-bold uppercase tracking-wider text-kiremit">
-          {locale === "tr" ? "Sık Sorulan Sorular" : "Frequently Asked Questions"}
+          {ui(locale, "faq")}
         </h2>
         <div className="space-y-4">
           {faqItems.map((item) => (
@@ -619,7 +620,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
         href={`/${locale}/mesafe`}
         className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-kiremit hover:underline"
       >
-        <RouteIcon size={14} /> {locale === "tr" ? "Tüm şehirler arası mesafe tablosu" : "All city-to-city distances"}
+        <RouteIcon size={14} /> {ui(locale, "allDistancesTable")}
       </Link>
 
       {locale === "tr" && getGuidesCoveringPair(cityA.slug, cityB.slug).length > 0 && (
@@ -640,7 +641,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
       {otherDistances.some((g) => g.links.length > 0) && (
         <div className="mt-12 border-t border-ink/10 pt-8">
           <h2 className="mb-4 text-xs font-bold uppercase tracking-wider text-kiremit">
-            {locale === "tr" ? "Diğer Şehirlere Mesafeler" : "Other Distances"}
+            {ui(locale, "otherDistances")}
           </h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             {otherDistances
@@ -664,7 +665,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
                               ? `${g.city.name} ${l.otherCityName} arası kaç km`
                               : `${translateDataText(g.city.name, locale)} – ${translateDataText(l.otherCityName, locale)}`}
                           </span>
-                          <span className="shrink-0 text-xs text-ink/60">{Math.round(l.distanceKm)} km</span>
+                          <span className="shrink-0 text-xs text-ink/65">{Math.round(l.distanceKm)} km</span>
                         </Link>
                       </li>
                     ))}
@@ -676,7 +677,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
                     >
                       {locale === "tr"
                         ? `${ablative(g.city.name)} ${g.totalCount} şehre mesafe tablosu →`
-                        : `All ${g.totalCount} distances from ${translateDataText(g.city.name, locale)} →`}
+                        : <>{uiFormat(locale, "allDistancesFrom", { n: g.totalCount, city: translateDataText(g.city.name, locale) })} <DirArrow /></>}
                     </Link>
                   )}
                 </div>
@@ -687,7 +688,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
 
       <div className="mt-12 border-t border-ink/10 pt-8">
         <h2 className="mb-4 text-xs font-bold uppercase tracking-wider text-kiremit">
-          {locale === "tr" ? "İlgili Şehirler" : "Related Cities"}
+          {ui(locale, "relatedCities")}
         </h2>
         <div className="flex flex-wrap gap-3">
           {[cityA, cityB].map((city) => (
@@ -706,7 +707,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
       {relatedGuides.length > 0 && (
         <div className="mt-12 border-t border-ink/10 pt-8">
           <h2 className="mb-4 text-xs font-bold uppercase tracking-wider text-kiremit">
-            {locale === "tr" ? "İlgili Rehberler" : "Related Guides"}
+            {ui(locale, "relatedGuides")}
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {relatedGuides.map((guide) => (

@@ -25,8 +25,9 @@ export default function UserRouteCard({ route, locale }: UserRouteCardProps) {
   const t = dict.community;
   const [isOpen, setIsOpen] = useState(false);
   const [comments, setComments] = useState<CommunityComment[]>([]);
-  const [commentsLoading, setCommentsLoading] = useState(false);
   const [commentsLoaded, setCommentsLoaded] = useState(false);
+  // Açıkken ve henüz yüklenmediyse yükleniyor (ayrı durum tutmaya gerek yok).
+  const commentsLoading = isOpen && !commentsLoaded;
 
   // Rota kartı ilk açıldığında (localStorage'dan gerçek DB veriye taşınmadan
   // önceki UI ile aynı davranış) yorumlar yükleniyor — sadece bir kez.
@@ -57,10 +58,8 @@ export default function UserRouteCard({ route, locale }: UserRouteCardProps) {
 
   useEffect(() => {
     if (!isOpen || commentsLoaded) return;
-    setCommentsLoading(true);
     fetchCommunityComments(route.id).then((res) => {
       setComments(res.comments);
-      setCommentsLoading(false);
       setCommentsLoaded(true);
     });
   }, [isOpen, commentsLoaded, route.id]);
@@ -188,7 +187,7 @@ export default function UserRouteCard({ route, locale }: UserRouteCardProps) {
             <button
               onClick={() => setIsReportMenuOpen((v) => !v)}
               disabled={reportStatus === "sent"}
-              className="flex items-center gap-1 font-semibold text-ink/40 hover:text-kiremit transition-colors disabled:cursor-default disabled:text-ink/25"
+              className="flex items-center gap-1 font-semibold text-ink/65 hover:text-kiremit transition-colors disabled:cursor-default disabled:text-ink/25"
               aria-label={t.report}
             >
               <Flag size={12} />
@@ -213,7 +212,7 @@ export default function UserRouteCard({ route, locale }: UserRouteCardProps) {
                 ))}
                 <button
                   onClick={() => setIsReportMenuOpen(false)}
-                  className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold text-ink/50 hover:bg-ink/[0.03] transition-colors"
+                  className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold text-ink/65 hover:bg-ink/[0.03] transition-colors"
                 >
                   {t.reportCancel}
                 </button>

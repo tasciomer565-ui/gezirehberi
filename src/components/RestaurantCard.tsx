@@ -105,7 +105,7 @@ export default function RestaurantCard({ restaurant, locale = "tr", onClick }: {
               : "View on map"}
           </a>
           {restaurant.isAreaSuggestion && locale === "tr" && (
-            <span className="text-[10px] text-ink/55 leading-tight">Belirli bir işletme değil, yeme-içme bölgesi önerisidir.</span>
+            <span className="text-[10px] text-ink/65 leading-tight">Belirli bir işletme değil, yeme-içme bölgesi önerisidir.</span>
           )}
         </div>
 

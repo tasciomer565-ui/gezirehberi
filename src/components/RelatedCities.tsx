@@ -1,6 +1,6 @@
 import Link from "@/components/PlainLink";
 import { City } from "@/lib/types";
-import { Locale, translateDataText } from "@/lib/i18n";
+import { Locale, translateDataText, ui } from "@/lib/i18n";
 import { haversineDistanceKm } from "@/lib/geo";
 import { withAblative } from "@/lib/turkish";
 import PlaceholderImage from "./PlaceholderImage";
@@ -59,7 +59,7 @@ export default function RelatedCities({
       {nearby.length > 0 && (
         <div className="mb-10">
           <h3 className="font-display text-2xl italic text-ink mb-5">
-            {locale === "tr" ? "Yakın Şehirler" : "Nearby Cities"}
+            {ui(locale, "nearbyCities")}
           </h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {nearby.map(({ city, distanceKm }) => (

@@ -170,7 +170,7 @@ export default function Footer() {
                     className="absolute right-1 top-1 flex h-10 w-10 items-center justify-center rounded-lg hover:scale-105 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
                     aria-label="Subscribe"
                   >
-                    <ArrowRight size={16} />
+                    <ArrowRight size={16} className="rtl:-scale-x-100" />
                   </button>
                 </div>
                 <label className="flex items-start gap-2 text-[11px] leading-snug cursor-pointer" style={{ color: `${footerFg}99` }}>
@@ -207,7 +207,9 @@ export default function Footer() {
         </div>
 
         <p className="mt-12 text-xs pt-6 text-center font-medium border-t" style={{ color: `${footerFg}80`, borderColor: `${footerFg}1a` }}>
-          © {new Date().getFullYear()} {dict.nav.logo}. {locale === "tr" ? "Tüm hakları saklıdır." : locale === "de" ? "Alle Rechte vorbehalten." : locale === "ar" ? "جميع الحقوق محفوظة." : locale === "ru" ? "Все права защищены." : "All rights reserved."}
+          {/* Yıl derlemede basılır; yılbaşında yeni derleme gelene kadar tarayıcı
+              farklı yıl hesaplayabilir. Tek metin düğümü, bilinçli olarak susturuldu. */}
+          © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {dict.nav.logo}. {dict.footer.rights}
         </p>
         {/* General, truthful source note — we don't have per-image photographer/license
             data to generate accurate individual credits (report item 29), but this much

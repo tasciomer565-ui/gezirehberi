@@ -1,7 +1,7 @@
 import Link from "@/components/PlainLink";
 import { notFound } from "next/navigation";
 import { Plane, Route as RouteIcon, Clock } from "lucide-react";
-import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText } from "@/lib/i18n";
+import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText, ui } from "@/lib/i18n";
 import { airportFrom, airportSlug, getAirportBySlug } from "@/lib/data/airports";
 import { getAirportPageSlugs, getAirportTransfers } from "@/lib/data/airportTransfers";
 import { formatDuration } from "@/lib/data/distances";
@@ -36,7 +36,7 @@ export async function generateMetadata(props: { params: Promise<{ airport: strin
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
   const data = load(params.airport);
-  if (!data) return { title: locale === "tr" ? "Sayfa bulunamadı" : "Page not found" };
+  if (!data) return { title: ui(locale, "pageNotFound") };
   const { airport, transfers } = data;
   const base = airport.name.replace(/\s*\(.*?\)/g, "");
   const nearest = transfers[0];
@@ -203,7 +203,7 @@ export default async function AirportPage(props: { params: Promise<{ airport: st
                   ) : (
                     <span className="font-semibold text-ink/85">{t.name}</span>
                   )}
-                  {t.kind === "city" && <span className="ml-1.5 text-xs text-ink/50">{isTr ? "merkez" : "centre"}</span>}
+                  {t.kind === "city" && <span className="ml-1.5 text-xs text-ink/65">{isTr ? "merkez" : "centre"}</span>}
                 </td>
                 <td className="px-4 py-2.5 text-right tabular-nums text-ink/80">{Math.round(t.distanceKm)} km</td>
                 <td className="px-4 py-2.5 text-right tabular-nums text-ink/65">{isTr ? shortDuration(t.durationMin) : formatDuration(t.durationMin, locale)}</td>
@@ -212,7 +212,7 @@ export default async function AirportPage(props: { params: Promise<{ airport: st
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-ink/55">
+      <p className="mt-3 text-xs text-ink/65">
         {isTr
           ? "Süreler trafiksiz ortalamadır. Transfer ve otobüs (HAVAŞ vb.) seferleri ile ücretleri için havalimanının ve firmaların güncel duyurularını kontrol edin."
           : "Times assume no traffic. Check current shuttle schedules and fares with the airport and operators."}

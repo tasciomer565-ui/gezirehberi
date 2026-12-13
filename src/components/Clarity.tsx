@@ -1,8 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useState } from "react";
-import { hasAnalyticsConsent } from "@/lib/cookieConsent";
+import { useAnalyticsConsent } from "@/lib/cookieConsent";
 
 // Report items 264-267 — code-side prep only. Renders nothing until
 // NEXT_PUBLIC_CLARITY_PROJECT_ID is set (real Clarity project [B], account
@@ -10,16 +9,7 @@ import { hasAnalyticsConsent } from "@/lib/cookieConsent";
 // same gating pattern as YandexMetrica/AdSlot/GoogleAnalytics.
 export default function Clarity() {
   const projectId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
-  const [consented, setConsented] = useState(false);
-
-  useEffect(() => {
-    setConsented(hasAnalyticsConsent());
-    function handleChange(e: Event) {
-      setConsented((e as CustomEvent).detail === "accepted");
-    }
-    window.addEventListener("yoldefteri_cookie_consent_change", handleChange);
-    return () => window.removeEventListener("yoldefteri_cookie_consent_change", handleChange);
-  }, []);
+  const consented = useAnalyticsConsent();
 
   if (!projectId || !consented) return null;
 

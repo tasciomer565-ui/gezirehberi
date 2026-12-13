@@ -23,7 +23,7 @@ import {
 import { DayPlan, TransferBlock, RegionSlug } from "@/lib/types";
 import { TIME_SLOT_LABELS, estimateTransfer, buildStopDirectionsUrl, buildDayRouteUrl } from "@/lib/geo";
 import { REGION_THEMES } from "@/lib/regionTheme";
-import { getDictionary, Locale, translateDataText } from "@/lib/i18n";
+import { getDictionary, Locale, translateDataText, ui } from "@/lib/i18n";
 import {
   loadItineraryLocalState,
   saveItineraryLocalState,
@@ -63,7 +63,7 @@ function TransferRow({ transfer, locale }: { transfer: TransferBlock; locale: st
       >
         <Navigation size={13} />
         <span>
-          ⛴️ {ferryText} (~{transfer.distanceKm} km {locale === "tr" ? "kuş uçuşu" : "straight-line"})
+          ⛴️ {ferryText} (~{transfer.distanceKm} km {ui(locale, "straightLine")})
         </span>
       </div>
     );
@@ -86,7 +86,7 @@ function TransferRow({ transfer, locale }: { transfer: TransferBlock; locale: st
       {transfer.approximate && (
         <span
           className="text-[10px] font-semibold text-ink/65"
-          title={locale === "tr" ? "Gerçek yol verisi alınamadı, kuş uçuşu mesafeye dayalı tahmindir." : "Real road data unavailable — this is a straight-line distance estimate."}
+          title={ui(locale, "roadDataUnavailable")}
         >
           ({locale === "tr" ? "yaklaşık" : locale === "de" ? "ungefähr" : locale === "ar" ? "تقريبي" : "approx."})
         </span>
@@ -303,7 +303,7 @@ function DayCard({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-paper/60 px-3 py-1.5 text-xs font-bold text-ink/70 hover:border-kiremit hover:text-kiremit transition-colors focus:outline-none"
                     >
-                      <MapIcon size={13} /> {locale === "tr" ? "Tüm Rotayı Google Maps'te Aç" : "Open Full Route in Google Maps"}
+                      <MapIcon size={13} /> {ui(locale, "openRouteInGoogleMaps")}
                     </a>
                   );
                 })()}
@@ -399,7 +399,7 @@ function DayCard({
                                       onClick={(e) => e.stopPropagation()}
                                       className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-deniz hover:text-kiremit transition-colors"
                                     >
-                                      <Navigation size={11} /> {locale === "tr" ? "Yol Tarifi Al" : "Get Directions"}
+                                      <Navigation size={11} /> {ui(locale, "getDirections")}
                                     </a>
                                   )}
                                 </div>
@@ -469,7 +469,12 @@ export default function ItineraryTimeline({
   const [plans, setPlans] = useState<DayPlan[]>(dayPlans);
   const dict = getDictionary(locale as Locale);
 
+  // Kullanıcının tarayıcıda kaydettiği işaret/not/bütçe, sayfa açıldıktan sonra
+  // yüklenir ve sonra kullanıcı düzenler (düzenlenebilir yerel kopya). Sunucuda
+  // localStorage yok; ilk render'da okumak hidrasyon uyumsuzluğu yaratırdı. Bu
+  // yüzden tek seferlik yükleme efektte kalıyor — kuralın bilinçli istisnası.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLocalState(loadItineraryLocalState(citySlug, days));
   }, [citySlug, days]);
 
@@ -577,7 +582,7 @@ export default function ItineraryTimeline({
               ...p,
               stops: source.stops.map((s) => ({ ...s })),
               transfers: source.transfers,
-              title: `${source.title} (${locale === "tr" ? "kopya" : "copy"})`,
+              title: `${source.title} (${ui(locale, "copy")})`,
             }
           : p
       )

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "@/components/PlainLink";
 import { MapPin, Route as RouteIcon } from "lucide-react";
-import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText, getDictionary, SITE_URL } from "@/lib/i18n";
+import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText, getDictionary, SITE_URL, ui } from "@/lib/i18n";
 import { getAllGuides, getGuideBySlug } from "@/lib/data/guides";
 import { allCities } from "@/lib/data/cities";
 import AdSlot from "@/components/AdSlot";
@@ -46,7 +46,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string; 
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
   const guide = getGuideBySlug(params.slug);
-  if (!guide) return { title: locale === "tr" ? "Rehber bulunamadı" : "Guide not found" };
+  if (!guide) return { title: ui(locale, "guideNotFound") };
 
   // Rehber içeriği yalnızca Türkçe — önceden buildRobots(locale, true) ile 5
   // dilde de indexlenebilir ve self-canonical'dı; Search Console'da (2026-09)
@@ -126,8 +126,8 @@ export default async function GuideDetailPage(props: { params: Promise<{ slug: s
       <Breadcrumbs
         withSchema
         items={[
-          { label: locale === "tr" ? "Ana Sayfa" : "Home", href: `/${locale}` },
-          { label: locale === "tr" ? "Rehberler" : "Guides", href: `/${locale}/rehberler` },
+          { label: ui(locale, "home"), href: `/${locale}` },
+          { label: ui(locale, "guides"), href: `/${locale}/rehberler` },
           { label: guide.seoTitle ?? guide.title },
         ]}
       />
@@ -185,7 +185,7 @@ export default async function GuideDetailPage(props: { params: Promise<{ slug: s
       {relatedCities.length > 0 && (
         <div className="mt-12 border-t border-ink/10 pt-8">
           <h2 className="mb-4 text-xs font-bold uppercase tracking-wider text-kiremit">
-            {locale === "tr" ? "İlgili Şehirler" : "Related Cities"}
+            {ui(locale, "relatedCities")}
           </h2>
           <div className="flex flex-wrap gap-3">
             {relatedCities.map((city) => (

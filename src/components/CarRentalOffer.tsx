@@ -50,7 +50,7 @@ export default function CarRentalOffer({ iata, airportName }: { iata?: string; a
       >
         Kiralık araç fiyatlarını karşılaştır →
       </a>
-      <p className="mt-2 text-[11px] text-ink/55">
+      <p className="mt-2 text-[11px] text-ink/65">
         Ortaklık bağlantısı (DiscoverCars): bu bağlantıyla yapılan kiralamalardan Yol Defteri komisyon alabilir; sana ek ücret yansımaz.
       </p>
     </aside>

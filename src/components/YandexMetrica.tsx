@@ -1,8 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useState } from "react";
-import { hasAnalyticsConsent } from "@/lib/cookieConsent";
+import { useAnalyticsConsent } from "@/lib/cookieConsent";
 
 // Yandex Webmaster verification is a <meta name="yandex-verification"> tag,
 // added directly in layout.tsx metadata.verification (see i18n/layout).
@@ -14,16 +13,7 @@ import { hasAnalyticsConsent } from "@/lib/cookieConsent";
 // counter ID [B]; until then this renders nothing.
 export default function YandexMetrica() {
   const counterId = process.env.NEXT_PUBLIC_YANDEX_METRICA_ID;
-  const [consented, setConsented] = useState(false);
-
-  useEffect(() => {
-    setConsented(hasAnalyticsConsent());
-    function handleChange(e: Event) {
-      setConsented((e as CustomEvent).detail === "accepted");
-    }
-    window.addEventListener("yoldefteri_cookie_consent_change", handleChange);
-    return () => window.removeEventListener("yoldefteri_cookie_consent_change", handleChange);
-  }, []);
+  const consented = useAnalyticsConsent();
 
   if (!counterId || !consented) return null;
 

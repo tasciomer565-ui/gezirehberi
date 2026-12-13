@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo, useSyncExternalStore } from "react";
 import Link from "@/components/PlainLink";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
@@ -12,10 +12,10 @@ import {
   Rows3,
   MapPinned
 } from "lucide-react";
-import { getWishlist, removeFromWishlist, subscribeWishlist, WishlistItem } from "@/lib/wishlist";
-import { getSavedPlaces, subscribeSavedPlaces, SavedPlaceItem } from "@/lib/savedPlaces";
+import { getWishlistServerSnapshot, getWishlistSnapshot, removeFromWishlist, subscribeWishlist, WishlistItem } from "@/lib/wishlist";
+import { getSavedPlaces, getSavedPlacesServerSnapshot, savedPlaceAsRecord, subscribeSavedPlaces, SavedPlaceItem } from "@/lib/savedPlaces";
 import { regionMeta as regions } from "@/lib/data/regionMeta";
-import { getDictionary, Locale, translateDataText } from "@/lib/i18n";
+import { getDictionary, Locale, translateDataText, ui, intlLocale } from "@/lib/i18n";
 import { useParams } from "next/navigation";
 
 // Import Card components to render saved places in full visual luxury
@@ -24,6 +24,33 @@ import RestaurantCard from "@/components/RestaurantCard";
 import AccommodationCard from "@/components/AccommodationCard";
 import FoodCard from "@/components/FoodCard";
 import PlaceDetailModal from "@/components/PlaceDetailModal";
+import type { Attraction, Restaurant, Accommodation, FoodItem } from "@/lib/types";
+
+// Boş durum rehberi (2026-12-14): ilk gelen kullanıcı listenin nasıl dolduğunu
+// ve verinin yalnızca bu tarayıcıda durduğunu görsün.
+function HowItWorks({ locale }: { locale: Locale }) {
+  const steps = [
+    { icon: MapPinned, text: ui(locale, "howStep1") },
+    { icon: Heart, text: ui(locale, "howStep2") },
+    { icon: Compass, text: ui(locale, "howStep3") },
+  ];
+  return (
+    <div className="mx-auto mt-8 max-w-md border-t border-ink/10 pt-6 text-start">
+      <p className="mb-3 text-xs font-bold uppercase tracking-wider text-ink/70">{ui(locale, "howItWorks")}</p>
+      <ol className="space-y-3">
+        {steps.map(({ icon: Icon, text }, i) => (
+          <li key={i} className="flex items-start gap-3 text-sm text-ink/75">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-kiremit/10 text-kiremit">
+              <Icon size={14} aria-hidden />
+            </span>
+            <span className="pt-1">{text}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 
 type ViewMode = "region" | "list";
 
@@ -36,28 +63,12 @@ export default function WishlistPageClient() {
   const [activeMainTab, setActiveMainTab] = useState<"cities" | "places">("cities");
 
   // State Management
-  const [cities, setCities] = useState<WishlistItem[]>([]);
-  const [places, setPlaces] = useState<SavedPlaceItem[]>([]);
+  // Kayıtlar localStorage'da (harici durum): sunucuda boş liste, tarayıcıda gerçek liste.
+  const cities = useSyncExternalStore(subscribeWishlist, getWishlistSnapshot, getWishlistServerSnapshot);
+  const places = useSyncExternalStore(subscribeSavedPlaces, getSavedPlaces, getSavedPlacesServerSnapshot);
   const [viewMode, setViewMode] = useState<ViewMode>("region");
   const [selectedPlace, setSelectedPlace] = useState<SavedPlaceItem | null>(null);
 
-  // Load Saved Cities (Wishlist)
-  useEffect(() => {
-    setCities(getWishlist());
-    const unsubscribe = subscribeWishlist(() => {
-      setCities(getWishlist());
-    });
-    return unsubscribe;
-  }, []);
-
-  // Load Saved Places
-  useEffect(() => {
-    setPlaces(getSavedPlaces());
-    const unsubscribe = subscribeSavedPlaces(() => {
-      setPlaces(getSavedPlaces());
-    });
-    return unsubscribe;
-  }, []);
 
   // Saved Cities Grouping by Region
   const groupedCities = useMemo(() => {
@@ -90,7 +101,7 @@ export default function WishlistPageClient() {
           <div>
             <p className="font-semibold text-ink">{translateDataText(item.cityName, locale)}</p>
             <p className="text-xs text-ink/65">
-              {new Date(item.addedAt).toLocaleDateString(locale === "tr" ? "tr-TR" : "en-US")} {dict.wishlist.addedAt}
+              {new Date(item.addedAt).toLocaleDateString(intlLocale(locale))} {dict.wishlist.addedAt}
             </p>
           </div>
         </Link>
@@ -114,9 +125,9 @@ export default function WishlistPageClient() {
   }
 
   // Saved Places tab translations
-  const placesTabTitle = locale === "tr" ? "Kaydedilen Mekanlar" : "Saved Places";
-  const citiesTabTitle = locale === "tr" ? "Kaydedilen Şehirler" : "Saved Cities";
-  const emptyPlacesText = locale === "tr" ? "Henüz kaydedilmiş bir gezi noktası veya restoran bulunmuyor." : "No saved places found yet.";
+  const placesTabTitle = ui(locale, "savedPlaces");
+  const citiesTabTitle = ui(locale, "savedCities");
+  const emptyPlacesText = ui(locale, "noSavedPlaces");
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
@@ -133,6 +144,7 @@ export default function WishlistPageClient() {
           <div className="flex gap-1 rounded-full border border-ink/10 p-1 bg-paper/60 backdrop-blur-sm">
             <button
               onClick={() => setViewMode("region")}
+              aria-pressed={viewMode === "region"}
               className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                 viewMode === "region" ? "bg-kiremit text-paper" : "text-ink/65 hover:text-ink"
               }`}
@@ -141,6 +153,7 @@ export default function WishlistPageClient() {
             </button>
             <button
               onClick={() => setViewMode("list")}
+              aria-pressed={viewMode === "list"}
               className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                 viewMode === "list" ? "bg-kiremit text-paper" : "text-ink/65 hover:text-ink"
               }`}
@@ -155,6 +168,7 @@ export default function WishlistPageClient() {
       <div className="flex border-b border-ink/10 mb-8 overflow-x-auto gap-2">
         <button
           onClick={() => setActiveMainTab("cities")}
+          aria-pressed={activeMainTab === "cities"}
           className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-bold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
             activeMainTab === "cities"
               ? "border-kiremit text-kiremit"
@@ -166,6 +180,7 @@ export default function WishlistPageClient() {
         </button>
         <button
           onClick={() => setActiveMainTab("places")}
+          aria-pressed={activeMainTab === "places"}
           className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-bold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
             activeMainTab === "places"
               ? "border-kiremit text-kiremit"
@@ -198,6 +213,7 @@ export default function WishlistPageClient() {
                 >
                   {dict.wishlist.exploreButton}
                 </Link>
+                <HowItWorks locale={locale} />
               </div>
             ) : viewMode === "list" ? (
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -241,22 +257,23 @@ export default function WishlistPageClient() {
                 >
                   {dict.wishlist.exploreButton}
                 </Link>
+                <HowItWorks locale={locale} />
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 {places.map((item) => (
                   <div key={item.id} className="h-full">
                     {item.category === "attractions" && (
-                      <AttractionCard attraction={item as any} locale={locale} onClick={() => setSelectedPlace(item)} />
+                      <AttractionCard attraction={savedPlaceAsRecord(item) as Attraction} locale={locale} onClick={() => setSelectedPlace(item)} />
                     )}
                     {item.category === "restaurants" && (
-                      <RestaurantCard restaurant={item as any} locale={locale} onClick={() => setSelectedPlace(item)} />
+                      <RestaurantCard restaurant={savedPlaceAsRecord(item) as Restaurant} locale={locale} onClick={() => setSelectedPlace(item)} />
                     )}
                     {item.category === "accommodations" && (
-                      <AccommodationCard accommodation={item as any} locale={locale} onClick={() => setSelectedPlace(item)} />
+                      <AccommodationCard accommodation={savedPlaceAsRecord(item) as Accommodation} locale={locale} onClick={() => setSelectedPlace(item)} />
                     )}
                     {item.category === "localFood" && (
-                      <FoodCard food={item as any} locale={locale} onClick={() => setSelectedPlace(item)} />
+                      <FoodCard food={savedPlaceAsRecord(item) as FoodItem} locale={locale} onClick={() => setSelectedPlace(item)} />
                     )}
                   </div>
                 ))}
@@ -270,7 +287,7 @@ export default function WishlistPageClient() {
       <AnimatePresence>
         {selectedPlace && (
           <PlaceDetailModal
-            place={selectedPlace}
+            place={savedPlaceAsRecord(selectedPlace)}
             category={selectedPlace.category}
             locale={locale}
             onClose={() => setSelectedPlace(null)}

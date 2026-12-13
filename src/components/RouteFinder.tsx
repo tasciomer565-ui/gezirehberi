@@ -67,7 +67,7 @@ export default function RouteFinder({
           </option>
         ))}
       </select>
-      <ArrowRight size={18} className="hidden shrink-0 text-kiremit sm:block" aria-hidden />
+      <ArrowRight size={18} className="hidden shrink-0 text-kiremit sm:block rtl:-scale-x-100" aria-hidden />
       <label className="sr-only" htmlFor="rf-to">
         Nereye
       </label>

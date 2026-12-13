@@ -11,7 +11,7 @@ import { regionMeta } from "@/lib/data/regionMeta";
 import ThemeToggle from "./ThemeToggle";
 import SearchBar from "./SearchBar";
 import LanguageSwitcher from "./LanguageSwitcher";
-import { getDictionary, Locale, translateDataText } from "@/lib/i18n";
+import { getDictionary, Locale, translateDataText, ui } from "@/lib/i18n";
 import { isToursLive } from "@/lib/data/tours";
 
 // activeRegionSlugs sunucudan geliyor (layout/not-found) — bu istemci
@@ -61,7 +61,9 @@ export default function Header({
           </span>
         </Link>
         
-        <div className="hidden flex-1 justify-center px-6 md:flex">
+        {/* 1024-1279 px'te menü bağlantıları yeri dolduruyor; satır içi arama
+            orada daralıp kullanışsızlaşıyordu. O aralıkta ikon + açılır satır. */}
+        <div className="hidden flex-1 justify-center px-6 md:flex lg:hidden xl:flex">
           <SearchBar index={searchIndex} />
         </div>
         
@@ -75,7 +77,8 @@ export default function Header({
             <button
               onClick={() => setIsRegionsOpen((v) => !v)}
               className="flex items-center gap-1 hover:text-kiremit transition-colors focus:outline-none"
-              aria-label="Bölgeler menüsü"
+              aria-label={ui(locale, "regionsMenu")}
+              aria-expanded={isRegionsOpen}
             >
               {dict.nav.regions}
               <ChevronDown
@@ -156,7 +159,15 @@ export default function Header({
           </Link>
 
           <div className="h-4 w-px bg-ink/15" />
-          
+
+          <button
+            onClick={() => setIsMobileSearchOpen((v) => !v)}
+            className="hidden h-9 w-9 items-center justify-center rounded-full border border-ink/10 text-ink bg-paper/60 hover:text-kiremit transition-colors lg:flex xl:hidden"
+            aria-label={isMobileSearchOpen ? ui(locale, "searchClose") : ui(locale, "searchOpen")}
+            aria-expanded={isMobileSearchOpen}
+          >
+            <Search size={15} />
+          </button>
           <ThemeToggle />
           <LanguageSwitcher />
         </nav>
@@ -168,7 +179,7 @@ export default function Header({
           <button
             onClick={() => setIsMobileSearchOpen((v) => !v)}
             className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/10 text-ink bg-paper/60 hover:text-kiremit transition-colors md:hidden"
-            aria-label={isMobileSearchOpen ? "Aramayı kapat" : "Ara"}
+            aria-label={isMobileSearchOpen ? ui(locale, "searchClose") : ui(locale, "searchOpen")}
             aria-expanded={isMobileSearchOpen}
           >
             <Search size={15} />
@@ -190,7 +201,7 @@ export default function Header({
           (sadece arama/tema/dil/kalp simgeleri); trafiğin %92'si mobil. Düz
           link satırı, JS gerektirmez, sunucu çıktısında linkler görünür. */}
       <nav
-        aria-label={locale === "tr" ? "Ana gezinti" : "Main navigation"}
+        aria-label={ui(locale, "mainNavigation")}
         className="flex gap-2 overflow-x-auto border-t border-ink/10 px-4 py-2 text-xs font-bold text-ink/75 scrollbar-none sm:px-6 lg:hidden"
       >
         {[
@@ -219,7 +230,7 @@ export default function Header({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t border-ink/10 md:hidden"
+            className="overflow-hidden border-t border-ink/10 md:hidden lg:block xl:hidden"
           >
             <div className="px-4 py-3 sm:px-6">
               <SearchBar index={searchIndex} />

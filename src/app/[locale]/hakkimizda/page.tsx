@@ -1,4 +1,4 @@
-import { Locale, buildAlternates, buildPageSocialMeta } from "@/lib/i18n";
+import { Locale, buildAlternates, buildPageSocialMeta, ui } from "@/lib/i18n";
 import { Route, ShieldCheck, Compass } from "lucide-react";
 import { SOCIAL_LINKS } from "@/lib/social";
 import SocialIcon from "@/components/SocialIcon";
@@ -6,7 +6,7 @@ import SocialIcon from "@/components/SocialIcon";
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
-  const title = locale === "tr" ? "Hakkımızda" : "About Us";
+  const title = ui(locale, "aboutUs");
   const description =
     locale === "tr"
       ? "Yol Defteri, Türkiye'nin 85 şehir ve tatil beldesine dair veri odaklı, şeffaf bir seyahat rehberidir; her biri için gerçek bilgi ve rotalar sunar."

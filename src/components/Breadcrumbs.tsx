@@ -39,7 +39,7 @@ export default function Breadcrumbs({ items, withSchema = false }: { items: Brea
       <ol className="flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-ink/65">
         {items.map((item, idx) => (
           <li key={idx} className="flex items-center gap-1.5">
-            {idx > 0 && <ChevronRight size={12} className="text-ink/65 shrink-0" />}
+            {idx > 0 && <ChevronRight size={12} className="text-ink/65 shrink-0 rtl:-scale-x-100" />}
             {item.href ? (
               <Link href={item.href} className="hover:text-kiremit transition-colors">
                 {item.label}

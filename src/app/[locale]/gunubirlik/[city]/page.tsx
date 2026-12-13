@@ -1,7 +1,7 @@
 import Link from "@/components/PlainLink";
 import { notFound } from "next/navigation";
 import { Route as RouteIcon, Clock, MapPin } from "lucide-react";
-import { Locale, buildAlternates, buildRobots, buildPageSocialMeta } from "@/lib/i18n";
+import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, ui } from "@/lib/i18n";
 import { getDayTrips, getDayTripSlugs, type DayTripStop } from "@/lib/data/dayTrips";
 import { formatDuration } from "@/lib/data/distances";
 import { ablative, dative } from "@/lib/trSuffix";
@@ -43,7 +43,7 @@ export async function generateMetadata(props: { params: Promise<{ city: string; 
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
   const data = getDayTrips(params.city);
-  if (!data || data.stops.length < 4) return { title: locale === "tr" ? "Sayfa bulunamadı" : "Page not found" };
+  if (!data || data.stops.length < 4) return { title: ui(locale, "pageNotFound") };
   const { city, stops } = data;
   const n = stops.length;
   // 2026-11-18 (GSC 15 Kasım): bu sayfalara gelen sorgular "kırşehire en yakın

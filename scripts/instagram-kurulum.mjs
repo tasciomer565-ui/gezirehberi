@@ -21,12 +21,6 @@ function dots(n, seed, h) {
   for (let i = 0; i < n; i++) o += `<circle cx="${Math.round(r() * 1080)}" cy="${Math.round(r() * h)}" r="${(r() * 2.6 + 0.8).toFixed(1)}" fill="#fff" opacity="${(r() * 0.5 + 0.3).toFixed(2)}"/>`;
   return o;
 }
-function wrap(text, max) {
-  const lines = []; let cur = "";
-  for (const w of text.split(" ")) { if ((cur + " " + w).trim().length > max && cur) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }
-  if (cur) lines.push(cur);
-  return lines;
-}
 
 // Kış teması: lacivert gök, dağ silueti, kar
 function winterBg(seed, h = 1350) {

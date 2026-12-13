@@ -58,7 +58,7 @@ export function TourWhatsAppButton({
     : "inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold";
   if (!enabled) {
     return (
-      <span className={`${cls} cursor-not-allowed bg-ink/10 text-ink/50`} title="Acente numarası eklenince aktif olacak">
+      <span className={`${cls} cursor-not-allowed bg-ink/10 text-ink/65`} title="Acente numarası eklenince aktif olacak">
         <MessageCircle size={small ? 13 : 16} />
         {label}
       </span>

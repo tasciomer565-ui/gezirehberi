@@ -1,7 +1,7 @@
 import Link from "@/components/PlainLink";
 import { notFound } from "next/navigation";
 import { Route as RouteIcon } from "lucide-react";
-import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText } from "@/lib/i18n";
+import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText, ui } from "@/lib/i18n";
 import { allCities } from "@/lib/data/cities";
 import { getDistanceLinksForCity, getCityTableSlugs, CITY_TABLE_MIN_ROWS, formatDuration } from "@/lib/data/distances";
 import { ablative, dative } from "@/lib/trSuffix";
@@ -38,7 +38,7 @@ export async function generateMetadata(props: { params: Promise<{ city: string; 
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
   const data = getCityTable(params.city);
-  if (!data) return { title: locale === "tr" ? "Sayfa bulunamadı" : "Page not found" };
+  if (!data) return { title: ui(locale, "pageNotFound") };
   const { city, rows } = data;
   const from = ablative(city.name);
   const nearest = rows[0];

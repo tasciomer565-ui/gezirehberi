@@ -23,7 +23,7 @@ import { formatDuration } from "@/lib/data/distances";
 import { getPlacePairsForPlace } from "@/lib/data/placePairs";
 import { getPlacesForCity } from "@/lib/places";
 import { getCostLevelText } from "@/lib/costLevel";
-import { getDictionary, Locale, translateDataText, buildAlternates, buildRobots, SITE_URL } from "@/lib/i18n";
+import { getDictionary, Locale, translateDataText, buildAlternates, buildRobots, SITE_URL, ui } from "@/lib/i18n";
 import { getCityImage, absoluteImageUrl } from "@/lib/cityImages";
 import { jsonLd } from "@/lib/jsonLd";
 import { withLocative } from "@/lib/turkish";
@@ -161,7 +161,7 @@ export default async function DistrictDetailPage(props: {
       {
         "@type": "ListItem",
         "position": 1,
-        "name": locale === "tr" ? "Ana Sayfa" : "Home",
+        "name": ui(locale, "home"),
         "item": `${SITE_URL}/${locale}`
       },
       {
@@ -261,7 +261,7 @@ export default async function DistrictDetailPage(props: {
       <div className="mx-auto max-w-6xl px-4 py-12 pb-24 sm:px-6 sm:pb-12">
         <Breadcrumbs
           items={[
-            { label: locale === "tr" ? "Ana Sayfa" : "Home", href: `/${locale}` },
+            { label: ui(locale, "home"), href: `/${locale}` },
             { label: dict.nav.regions, href: `/${locale}/bolgeler` },
             { label: translateDataText(city.region, locale), href: `/${locale}/bolgeler/${city.regionSlug}` },
             { label: translateDataText(city.name, locale), href: `/${locale}/bolgeler/${city.regionSlug}/${city.slug}` },
@@ -273,7 +273,7 @@ export default async function DistrictDetailPage(props: {
             href={`/${locale}/bolgeler/${city.regionSlug}/${city.slug}`}
             className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-sm font-semibold text-ink hover:border-kiremit hover:text-kiremit transition-colors"
           >
-            <ArrowLeft size={16} /> {translateDataText(city.name, locale)}
+            <ArrowLeft size={16} className="rtl:-scale-x-100" /> {translateDataText(city.name, locale)}
           </Link>
           <WishlistButton
             citySlug={district.slug}
@@ -373,7 +373,7 @@ export default async function DistrictDetailPage(props: {
               {districtStats.length > 0 && (
                 <div className="border-t border-ink/10 pt-4">
                   <div className="text-xs font-bold uppercase tracking-wider text-kiremit mb-3">
-                    {locale === "tr" ? "İlçe İstatistikleri" : "District Stats"}
+                    {ui(locale, "districtStats")}
                   </div>
                   <div className="space-y-2 text-sm">
                     {districtStats.map((s) => {

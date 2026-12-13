@@ -17,9 +17,11 @@ import {
 } from "lucide-react";
 import PlaceholderImage from "./PlaceholderImage";
 import { translateDataText, Locale } from "@/lib/i18n";
+import type { PlaceRecord } from "@/lib/types";
 
 interface PlaceDetailModalProps {
-  place: any;
+  // Şehir sayfasından kürate kayıt ya da Kayıtlarım'dan kaydedilmiş kopya.
+  place: PlaceRecord;
   category: string;
   locale?: string;
   onClose: () => void;
@@ -165,7 +167,7 @@ export default function PlaceDetailModal({
             </h2>
 
             <p className="text-sm text-ink/75 leading-relaxed mb-6 font-medium">
-              {translateDataText(place.longDescription || place.description, locale as Locale)}
+              {translateDataText(place.longDescription || place.description || "", locale as Locale)}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-ink/5 pt-5">
@@ -179,7 +181,7 @@ export default function PlaceDetailModal({
                       <Clock size={16} className="text-kiremit mt-0.5" />
                       <div>
                         <p className="text-xs font-bold text-kiremit uppercase tracking-wider">{t("duration")}</p>
-                        <p className="text-sm text-ink/85 font-semibold">{translateDataText(place.duration, locale as Locale)}</p>
+                        <p className="text-sm text-ink/85 font-semibold">{translateDataText(place.duration ?? "", locale as Locale)}</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
@@ -193,7 +195,7 @@ export default function PlaceDetailModal({
                       <DollarSign size={16} className="text-kiremit mt-0.5" />
                       <div>
                         <p className="text-xs font-bold text-kiremit uppercase tracking-wider">{t("entrance")}</p>
-                        <p className="text-sm text-ink/85 font-semibold">{translateDataText(place.entranceFee, locale as Locale)}</p>
+                        <p className="text-sm text-ink/85 font-semibold">{translateDataText(place.entranceFee ?? "", locale as Locale)}</p>
                       </div>
                     </div>
                   </>

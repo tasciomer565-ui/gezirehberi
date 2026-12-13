@@ -1,7 +1,7 @@
 import Link from "@/components/PlainLink";
 import { ArrowUpRight } from "lucide-react";
 import { Region } from "@/lib/types";
-import { translateDataText, Locale } from "@/lib/i18n";
+import { translateDataText, Locale, ui } from "@/lib/i18n";
 import { REGION_IMAGES, coverSrcSet } from "@/lib/cityImages";
 
 // eager: mobilde ilk kart ekranın ilk görünümünde ve LCP öğesi (Lighthouse
@@ -93,7 +93,7 @@ export default function RegionCard({
           </span>
           {!hasContent && (
             <span className="inline-block rounded-full bg-paper/10 backdrop-blur-sm border border-paper/10 px-2 py-0.5 text-[9px] font-semibold text-paper/70">
-              {locale === "tr" ? "Çok Yakında" : "Soon"}
+              {ui(locale, "soon")}
             </span>
           )}
         </div>

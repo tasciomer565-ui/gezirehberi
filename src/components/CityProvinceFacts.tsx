@@ -129,13 +129,13 @@ export default function CityProvinceFacts({ city, locale }: { city: City; locale
                     ))}
                   </ul>
                   {list.length > shown.length && (
-                    <p className="mt-2 text-xs text-ink/55">{`ve ${list.length - shown.length} tescilli ürün daha`}</p>
+                    <p className="mt-2 text-xs text-ink/65">{`ve ${list.length - shown.length} tescilli ürün daha`}</p>
                   )}
                 </div>
               );
             })}
           </div>
-          <p className="mt-4 text-xs leading-relaxed text-ink/55">
+          <p className="mt-4 text-xs leading-relaxed text-ink/65">
             Kaynak: Türk Patent ve Marka Kurumu coğrafi işaret sicili. Tescil listesi zamanla güncellenir; satın almadan önce ürünün güncel durumunu ve üreticisini kontrol edin.
           </p>
         </section>

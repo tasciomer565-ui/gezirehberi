@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, useSyncExternalStore } from "react";
+
+const noopSubscribe = () => () => {};
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, Pause, X, Volume2, Headphones } from "lucide-react";
 import { createTTS, isSpeechSynthesisSupported, TTSHandle } from "@/lib/tts";
@@ -23,12 +25,9 @@ export default function AudioGuide({ title, text }: AudioGuideProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [charIndex, setCharIndex] = useState(0);
   const [rate, setRate] = useState(1);
-  const [supported, setSupported] = useState(true);
+  // Sunucuda true (düğme basılır), tarayıcıda gerçek destek durumu.
+  const supported = useSyncExternalStore(noopSubscribe, isSpeechSynthesisSupported, () => true);
   const ttsRef = useRef<TTSHandle | null>(null);
-
-  useEffect(() => {
-    setSupported(isSpeechSynthesisSupported());
-  }, []);
 
   useEffect(() => {
     return () => {

@@ -81,7 +81,7 @@ export default function CityWeather({ city }: { city: { name: string; location: 
             {w.days.map((d) => (
               <tr key={d.date} className="border-b border-ink/5 last:border-0">
                 <td className="px-4 py-2.5 font-semibold text-ink/85">
-                  {d.weekday} <span className="text-xs font-normal text-ink/55">{dateFmt.format(new Date(`${d.date}T12:00:00+03:00`))}</span>
+                  {d.weekday} <span className="text-xs font-normal text-ink/65">{dateFmt.format(new Date(`${d.date}T12:00:00+03:00`))}</span>
                 </td>
                 <td className="px-4 py-2.5 text-ink/75">
                   <span className="inline-flex items-center gap-1.5">
@@ -96,7 +96,7 @@ export default function CityWeather({ city }: { city: { name: string; location: 
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs leading-relaxed text-ink/55">
+      <p className="mt-3 text-xs leading-relaxed text-ink/65">
         {`${updatedText ? `Son güncelleme: ${updatedText} (Türkiye saati). ` : ""}Veri: `}
         <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer" className="underline hover:text-kiremit">MET Norway</a>
         {" (CC BY 4.0). Tahmindir; resmî uyarılar ve ayrıntılı bilgi için "}

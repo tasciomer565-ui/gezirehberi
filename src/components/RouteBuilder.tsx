@@ -204,7 +204,7 @@ export default function RouteBuilder({ citySlug, regionSlug, attractions, locale
                 disabled={title.trim().length < MIN_TITLE_LENGTH}
                 className="flex items-center gap-1.5 rounded-full bg-kiremit px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-paper shadow disabled:opacity-45 focus:outline-none hover:bg-ink transition-colors"
               >
-                {t.selectPlaces} <ArrowRight size={13} />
+                {t.selectPlaces} <ArrowRight size={13} className="rtl:-scale-x-100" />
               </button>
             </div>
           </motion.div>
@@ -261,7 +261,7 @@ export default function RouteBuilder({ citySlug, regionSlug, attractions, locale
                 onClick={() => setStep(1)}
                 className="flex items-center gap-1.5 rounded-full border border-ink/15 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-ink/70 hover:border-kiremit hover:text-kiremit transition-colors focus:outline-none"
               >
-                <ArrowLeft size={13} /> {t.back}
+                <ArrowLeft size={13} className="rtl:-scale-x-100" /> {t.back}
               </button>
               <button
                 type="button"
@@ -269,7 +269,7 @@ export default function RouteBuilder({ citySlug, regionSlug, attractions, locale
                 disabled={selectedAttractions.length === 0}
                 className="flex items-center gap-1.5 rounded-full bg-kiremit px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-paper shadow disabled:opacity-45 focus:outline-none hover:bg-ink transition-colors"
               >
-                {t.editAndFinalize} <ArrowRight size={13} />
+                {t.editAndFinalize} <ArrowRight size={13} className="rtl:-scale-x-100" />
               </button>
             </div>
           </motion.div>
@@ -347,7 +347,7 @@ export default function RouteBuilder({ citySlug, regionSlug, attractions, locale
                 disabled={isPublishing}
                 className="flex items-center gap-1.5 rounded-full border border-ink/15 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-ink/70 hover:border-kiremit hover:text-kiremit transition-colors focus:outline-none disabled:opacity-45"
               >
-                <ArrowLeft size={13} /> {t.back}
+                <ArrowLeft size={13} className="rtl:-scale-x-100" /> {t.back}
               </button>
               <button
                 type="button"
