@@ -27,7 +27,7 @@ export default function HotelOffer({ cityName }: { cityName?: string }) {
       >
         Otel fiyatlarını karşılaştır →
       </a>
-      <p className="mt-2 text-[11px] text-ink/55">
+      <p className="mt-2 text-[11px] text-ink/65">
         Ortaklık bağlantısı (Trip.com): bu bağlantıyla yapılan konaklama rezervasyonlarından Yol Defteri komisyon alabilir; sana ek ücret yansımaz.
       </p>
     </aside>

@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
 import { useParams } from "next/navigation";
 import { isInWishlist, toggleWishlist, subscribeWishlist } from "@/lib/wishlist";
-import { getDictionary, Locale } from "@/lib/i18n";
+import { getDictionary, Locale, ui } from "@/lib/i18n";
 
 interface WishlistButtonProps {
   citySlug: string;
@@ -56,7 +56,8 @@ export default function WishlistButton({
       className={`flex h-11 w-11 items-center justify-center rounded-full shadow-lg backdrop-blur-md transition-colors ${
         saved ? "bg-kiremit text-paper" : "bg-paper/90 text-ink hover:text-kiremit border border-ink/5"
       }`}
-      aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
+      aria-label={saved ? ui(locale, "removeWishlist") : ui(locale, "addWishlist")}
+      aria-pressed={saved}
     >
       <Heart size={20} fill={saved ? "currentColor" : "none"} />
     </motion.button>

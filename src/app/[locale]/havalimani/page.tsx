@@ -62,7 +62,7 @@ export default async function AirportsHubPage(props: { params: Promise<{ locale:
             <Plane size={18} className="mt-0.5 shrink-0 text-kiremit" />
             <span>
               <span className="block text-sm font-bold text-ink group-hover:text-kiremit">
-                {a.name} <span className="font-semibold text-ink/50">({a.iata})</span>
+                {a.name} <span className="font-semibold text-ink/65">({a.iata})</span>
               </span>
               {nearest && (
                 <span className="mt-0.5 block text-xs text-ink/65">

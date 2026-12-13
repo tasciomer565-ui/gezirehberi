@@ -137,7 +137,7 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
               </li>
             ))}
           </ol>
-          <p className="mt-2 text-xs text-ink/55">Saatler gidiş günü içindir; trafiğe göre küçük değişiklikler olabilir, kesin bilgi kayıt sırasında verilir.</p>
+          <p className="mt-2 text-xs text-ink/65">Saatler gidiş günü içindir; trafiğe göre küçük değişiklikler olabilir, kesin bilgi kayıt sırasında verilir.</p>
         </section>
       )}
 
@@ -164,12 +164,12 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
           <ul className="grid gap-3 sm:grid-cols-2">
             {tour.hotels.map((h) => (
               <li key={h.name} className={`flex items-center gap-2 rounded-xl border p-3 text-sm ${h.soldOut ? "border-ink/10 bg-ink/5" : "border-ink/10 bg-paper"}`}>
-                <Hotel size={16} className={`shrink-0 ${h.soldOut ? "text-ink/35" : "text-kiremit"}`} />
-                <span className={`font-bold ${h.soldOut ? "text-ink/45" : "text-ink"}`}>{h.name}</span>
+                <Hotel size={16} className={`shrink-0 ${h.soldOut ? "text-ink/65" : "text-kiremit"}`} />
+                <span className={`font-bold ${h.soldOut ? "text-ink/65" : "text-ink"}`}>{h.name}</span>
                 {h.note && !h.soldOut && <span className="text-ink/65">· {h.note}</span>}
                 {h.soldOut ? (
                   <span className="ml-auto flex shrink-0 items-center gap-2">
-                    {h.priceTL && <span className="text-ink/40 line-through">{tl(h.priceTL)}</span>}
+                    {h.priceTL && <span className="text-ink/65 line-through">{tl(h.priceTL)}</span>}
                     <span className="rounded-full bg-kiremit px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-paper">Tükendi</span>
                   </span>
                 ) : (
@@ -228,7 +228,7 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
             {others.map((t) => (
               <li key={t.slug}>
                 <Link href={`/${locale}/turlar/${t.slug}`} className="font-semibold text-kiremit hover:underline">{t.name}</Link>
-                <span className="text-ink/60"> · {t.duration}</span>
+                <span className="text-ink/65"> · {t.duration}</span>
               </li>
             ))}
           </ul>

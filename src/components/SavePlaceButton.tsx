@@ -4,6 +4,8 @@ import { useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
 import { isPlaceSaved, toggleSavedPlace, subscribeSavedPlaces, type SaveablePlace } from "@/lib/savedPlaces";
+import { useParams } from "next/navigation";
+import { ui } from "@/lib/i18n";
 
 interface SavePlaceButtonProps {
   place: SaveablePlace;
@@ -18,6 +20,8 @@ export default function SavePlaceButton({
   citySlug,
   size = 18,
 }: SavePlaceButtonProps) {
+  const params = useParams();
+  const locale = String(params?.locale || "tr");
   const saved = useSyncExternalStore(subscribeSavedPlaces, () => isPlaceSaved(place.id), () => false);
 
   const handleToggle = (e: React.MouseEvent) => {
@@ -36,7 +40,8 @@ export default function SavePlaceButton({
           ? "text-kiremit bg-paper" 
           : "text-ink/65 hover:text-kiremit hover:bg-paper"
       }`}
-      aria-label={saved ? "Remove from saved" : "Save place"}
+      aria-label={saved ? ui(locale, "unsavePlace") : ui(locale, "savePlace")}
+      aria-pressed={saved}
     >
       <Heart size={size} fill={saved ? "currentColor" : "none"} strokeWidth={saved ? 0 : 2} />
     </motion.button>

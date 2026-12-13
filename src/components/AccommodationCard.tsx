@@ -80,7 +80,7 @@ export default function AccommodationCard({ accommodation, locale = "tr", onClic
               : "View on map"}
           </a>
           {accommodation.isAreaSuggestion && locale === "tr" && (
-            <span className="text-[10px] text-ink/55 leading-tight">Belirli bir tesis değil, konaklama bölgesi önerisidir.</span>
+            <span className="text-[10px] text-ink/65 leading-tight">Belirli bir tesis değil, konaklama bölgesi önerisidir.</span>
           )}
         </div>
       </div>

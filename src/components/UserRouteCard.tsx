@@ -187,7 +187,7 @@ export default function UserRouteCard({ route, locale }: UserRouteCardProps) {
             <button
               onClick={() => setIsReportMenuOpen((v) => !v)}
               disabled={reportStatus === "sent"}
-              className="flex items-center gap-1 font-semibold text-ink/40 hover:text-kiremit transition-colors disabled:cursor-default disabled:text-ink/25"
+              className="flex items-center gap-1 font-semibold text-ink/65 hover:text-kiremit transition-colors disabled:cursor-default disabled:text-ink/25"
               aria-label={t.report}
             >
               <Flag size={12} />
@@ -212,7 +212,7 @@ export default function UserRouteCard({ route, locale }: UserRouteCardProps) {
                 ))}
                 <button
                   onClick={() => setIsReportMenuOpen(false)}
-                  className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold text-ink/50 hover:bg-ink/[0.03] transition-colors"
+                  className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold text-ink/65 hover:bg-ink/[0.03] transition-colors"
                 >
                   {t.reportCancel}
                 </button>

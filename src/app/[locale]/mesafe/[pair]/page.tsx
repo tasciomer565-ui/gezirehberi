@@ -368,7 +368,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
         </p>
       )}
       {locale === "tr" && (
-        <p className="-mt-3 mb-6 text-xs leading-relaxed text-ink/55">
+        <p className="-mt-3 mb-6 text-xs leading-relaxed text-ink/65">
           {"Kaynak: mesafe ve süre, OpenStreetMap yol ağı üzerinde OSRM rota motoruyla hesaplandı"}
           {ROUTE_DATA_DATE && (
             <>
@@ -400,7 +400,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
             <Fuel size={13} /> {ui(locale, "fuel")}
           </div>
           <p className="text-lg font-bold text-ink">~{fuelLiters} L</p>
-          <p className="text-[11px] text-ink/55">
+          <p className="text-[11px] text-ink/65">
             {locale === "tr" ? `${FUEL_L_PER_100KM} L/100 km araçla` : `at ${FUEL_L_PER_100KM} L/100 km`}
           </p>
         </div>
@@ -452,7 +452,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
                   >
                     {translateDataText(s.city.name, locale)}
                   </Link>
-                  <span className="ml-2 text-xs text-ink/55">{s.kmFromA} km</span>
+                  <span className="ml-2 text-xs text-ink/65">{s.kmFromA} km</span>
                 </li>
               );
             })}
@@ -465,7 +465,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
                 : `On this ${durationText} drive, ${translateDataText(breakStop.city.name, locale)} (km ${breakStop.kmFromA}), around the midpoint, is a good place for a break.`}
             </p>
           )}
-          <p className="mt-3 text-xs text-ink/50">
+          <p className="mt-3 text-xs text-ink/65">
             {locale === "tr"
               ? "Duraklar, gerçek karayolu güzergahının içinden ya da yakınından geçtiği şehirlerdir; km değerleri yaklaşıktır."
               : "Stops are cities the actual driving route passes through or near; km values are approximate."}
@@ -488,7 +488,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
                 <span className="block text-sm font-bold text-ink group-hover:text-kiremit transition-colors">
                   {translateDataText(s.attraction.name, locale)}
                 </span>
-                <span className="block text-xs text-ink/55 mt-0.5">
+                <span className="block text-xs text-ink/65 mt-0.5">
                   {translateDataText(s.city.name, locale)} ·{" "}
                   {locale === "tr"
                     ? `${s.kmFromA}. km civarı, yoldan ~${Math.max(1, Math.round(s.offsetKm))} km`
@@ -527,7 +527,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
                   {top.map((a) => (
                     <li key={a.id} className="text-sm text-ink/75">
                       <span className="font-semibold text-ink/85">{translateDataText(a.name, locale)}</span>
-                      <span className="block text-xs text-ink/60 line-clamp-1">
+                      <span className="block text-xs text-ink/65 line-clamp-1">
                         {translateDataText(a.description, locale)}
                       </span>
                     </li>
@@ -665,7 +665,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
                               ? `${g.city.name} ${l.otherCityName} arası kaç km`
                               : `${translateDataText(g.city.name, locale)} – ${translateDataText(l.otherCityName, locale)}`}
                           </span>
-                          <span className="shrink-0 text-xs text-ink/60">{Math.round(l.distanceKm)} km</span>
+                          <span className="shrink-0 text-xs text-ink/65">{Math.round(l.distanceKm)} km</span>
                         </Link>
                       </li>
                     ))}

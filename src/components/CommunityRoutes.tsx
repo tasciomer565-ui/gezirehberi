@@ -79,7 +79,7 @@ export default function CommunityRoutes({ identitySlug, regionSlug, attractions,
               {isLoading ? dict.community.loading : `${routes.length} ${dict.community.routesSharedCountSuffix}`}
             </p>
             {stats && (stats.routeCount > 0 || stats.commentCount > 0 || stats.likeCount > 0) && (
-              <p className="mt-0.5 text-[11px] text-ink/50 font-semibold">
+              <p className="mt-0.5 text-[11px] text-ink/65 font-semibold">
                 {dict.community.statsSummary
                   .replace("{routes}", String(stats.routeCount))
                   .replace("{comments}", String(stats.commentCount))

@@ -114,7 +114,7 @@ export default function CityComparator({ cities, locale }: CityComparatorProps) 
     <div>
       <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-end">
         <CitySelect cities={sorted} value={slugA} onChange={setSlugA} label={t.compareSelectFirst} />
-        <div className="hidden pb-2.5 text-ink/40 sm:block">
+        <div className="hidden pb-2.5 text-ink/65 sm:block">
           <ArrowRight size={18} className="rtl:-scale-x-100" />
         </div>
         <CitySelect cities={sorted} value={slugB} onChange={setSlugB} label={t.compareSelectSecond} />
@@ -125,7 +125,7 @@ export default function CityComparator({ cities, locale }: CityComparatorProps) 
           <table className="w-full min-w-[560px] border-collapse text-sm">
             <thead>
               <tr className="bg-ink/[0.03]">
-                <th className="w-1/4 p-4 text-left text-xs font-bold uppercase tracking-wider text-ink/50" />
+                <th className="w-1/4 p-4 text-left text-xs font-bold uppercase tracking-wider text-ink/65" />
                 <th className="p-4 text-left">
                   <Link href={`/${locale}/bolgeler/${cityA.regionSlug}/${cityA.slug}`} className="font-display text-lg italic text-kiremit hover:underline">
                     {cityA.name}
@@ -141,7 +141,7 @@ export default function CityComparator({ cities, locale }: CityComparatorProps) 
             <tbody>
               {rows.map((row, i) => (
                 <tr key={row.label} className={i % 2 === 0 ? "bg-paper" : "bg-ink/[0.015]"}>
-                  <td className="p-4 text-xs font-bold uppercase tracking-wider text-ink/50">{row.label}</td>
+                  <td className="p-4 text-xs font-bold uppercase tracking-wider text-ink/65">{row.label}</td>
                   <td className="p-4 text-ink/80">{row.render(cityA)}</td>
                   <td className="p-4 text-ink/80">{row.render(cityB)}</td>
                 </tr>

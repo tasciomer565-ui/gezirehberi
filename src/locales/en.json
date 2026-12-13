@@ -249,6 +249,18 @@
     "searchClose": "Close search",
     "regionsMenu": "Regions menu",
     "allDistancesFrom": "All {n} distances from {city}",
-    "fullDistanceTable": "Full distance table"
+    "fullDistanceTable": "Full distance table",
+    "nfTitle": "This road isn't on the map yet",
+    "nfText": "The page you're looking for wasn't found. Search below or browse popular cities and routes.",
+    "popularCities": "Popular cities",
+    "exploreRegions": "Explore Regions",
+    "howItWorks": "How it works",
+    "howStep1": "Tap the heart icon on a city page and the city is listed here.",
+    "howStep2": "Save places with the heart on attraction, restaurant and stay cards.",
+    "howStep3": "Saves are kept only in this browser; no account needed.",
+    "savePlace": "Save place",
+    "unsavePlace": "Remove from saved",
+    "addWishlist": "Add to wishlist",
+    "removeWishlist": "Remove from wishlist"
   }
 }

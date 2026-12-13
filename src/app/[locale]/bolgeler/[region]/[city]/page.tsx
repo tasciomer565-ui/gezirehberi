@@ -623,7 +623,7 @@ export default async function CityDetailPage(props: {
                   )}
                   <Link
                     href={`/${locale}/mesafe/${d.slug}`}
-                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-ink/60 hover:text-kiremit transition-colors"
+                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-ink/65 hover:text-kiremit transition-colors"
                   >
                     <RouteIcon size={13} className="text-kiremit shrink-0" />
                     {locale === "tr"
@@ -686,7 +686,7 @@ export default async function CityDetailPage(props: {
                     ) : (
                       airport.name
                     )}{" "}
-                    <span className="text-xs font-semibold text-ink/50">({airport.iata})</span>
+                    <span className="text-xs font-semibold text-ink/65">({airport.iata})</span>
                   </p>
                   <p className="mt-1 text-sm text-ink/75">
                     {locale === "tr"

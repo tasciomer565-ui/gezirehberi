@@ -133,17 +133,17 @@ export default function PlaceDistanceView({ data, locale }: { data: PlacePairDat
         <div className="rounded-lg border border-ink/10 bg-paper p-3 shadow-sm sm:p-4">
           <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-kiremit sm:text-xs"><RouteIcon size={12} /> {isTr ? "Mesafe" : "Distance"}</div>
           <div className="mt-1 text-lg font-bold text-ink sm:text-2xl">{Math.round(distanceKm)} km</div>
-          {isTr && <div className="text-[11px] text-ink/55">Kuş uçuşu ~{airKm} km</div>}
+          {isTr && <div className="text-[11px] text-ink/65">Kuş uçuşu ~{airKm} km</div>}
         </div>
         <div className="rounded-lg border border-ink/10 bg-paper p-3 shadow-sm sm:p-4">
           <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-kiremit sm:text-xs"><Clock size={12} /> {isTr ? "Süre" : "Time"}</div>
           <div className="mt-1 text-sm font-bold text-ink sm:text-lg">{duration}</div>
-          {isTr && <div className="text-[11px] text-ink/55">Ort. {avgSpeed} km/sa</div>}
+          {isTr && <div className="text-[11px] text-ink/65">Ort. {avgSpeed} km/sa</div>}
         </div>
         <div className="rounded-lg border border-ink/10 bg-paper p-3 shadow-sm sm:p-4">
           <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-kiremit sm:text-xs"><Fuel size={12} /> {isTr ? "Yakıt" : "Fuel"}</div>
           <div className="mt-1 text-sm font-bold text-ink sm:text-lg">~{liters} L</div>
-          {isTr && <div className="text-[11px] text-ink/55">7 L/100 km araçla</div>}
+          {isTr && <div className="text-[11px] text-ink/65">7 L/100 km araçla</div>}
         </div>
         <a
           href={directionsUrl}
@@ -224,7 +224,7 @@ export default function PlaceDistanceView({ data, locale }: { data: PlacePairDat
                   {topPlaceCityAttractions.map((a) => (
                     <li key={a.id} className="text-sm text-ink/75">
                       <span className="font-semibold text-ink/85">{a.name}</span>
-                      <span className="block text-xs text-ink/60 line-clamp-1">{a.description}</span>
+                      <span className="block text-xs text-ink/65 line-clamp-1">{a.description}</span>
                     </li>
                   ))}
                 </ul>
@@ -242,7 +242,7 @@ export default function PlaceDistanceView({ data, locale }: { data: PlacePairDat
                   {topOriginAttractions.map((a) => (
                     <li key={a.id} className="text-sm text-ink/75">
                       <span className="font-semibold text-ink/85">{a.name}</span>
-                      <span className="block text-xs text-ink/60 line-clamp-1">{a.description}</span>
+                      <span className="block text-xs text-ink/65 line-clamp-1">{a.description}</span>
                     </li>
                   ))}
                 </ul>

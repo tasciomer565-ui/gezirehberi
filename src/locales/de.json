@@ -249,6 +249,18 @@
     "searchClose": "Suche schließen",
     "regionsMenu": "Regionen-Menü",
     "allDistancesFrom": "Alle {n} Entfernungen ab {city}",
-    "fullDistanceTable": "Vollständige Entfernungstabelle"
+    "fullDistanceTable": "Vollständige Entfernungstabelle",
+    "nfTitle": "Dieser Weg ist noch nicht auf der Karte",
+    "nfText": "Die gesuchte Seite wurde nicht gefunden. Suchen Sie unten oder stöbern Sie in beliebten Städten und Routen.",
+    "popularCities": "Beliebte Städte",
+    "exploreRegions": "Regionen entdecken",
+    "howItWorks": "So funktioniert's",
+    "howStep1": "Tippen Sie auf einer Stadtseite auf das Herz – die Stadt erscheint hier.",
+    "howStep2": "Speichern Sie Orte über das Herz auf Sehenswürdigkeits-, Restaurant- und Unterkunftskarten.",
+    "howStep3": "Gespeichertes bleibt nur in diesem Browser – kein Konto nötig.",
+    "savePlace": "Ort speichern",
+    "unsavePlace": "Aus Gespeichertem entfernen",
+    "addWishlist": "Zur Merkliste hinzufügen",
+    "removeWishlist": "Von der Merkliste entfernen"
   }
 }

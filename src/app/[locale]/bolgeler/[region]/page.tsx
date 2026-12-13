@@ -332,7 +332,7 @@ export default async function RegionPage(props: {
                     <RouteIcon size={14} className="shrink-0 text-kiremit" />
                     {translateDataText(d.cityA.name, locale)} - {translateDataText(d.cityB.name, locale)}
                   </span>
-                  <span className="shrink-0 text-xs text-ink/60">
+                  <span className="shrink-0 text-xs text-ink/65">
                     {Math.round(d.distanceKm)} km · {formatDuration(d.durationMin, locale)}
                   </span>
                 </Link>

@@ -169,7 +169,7 @@ export default function FuelCostCalculator({
             value={price}
             placeholder={meta.placeholderPrice}
             onChange={(e) => setPrice(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-ink/15 bg-background px-3 py-2 text-sm text-ink placeholder:text-ink/40 focus:border-kiremit focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-ink/15 bg-background px-3 py-2 text-sm text-ink placeholder:text-ink/65 focus:border-kiremit focus:outline-none"
           />
         </label>
       </div>
@@ -299,7 +299,7 @@ export default function FuelCostCalculator({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-3">
-        <span className="text-xs text-ink/60">Hesabı yol arkadaşlarınla paylaş:</span>
+        <span className="text-xs text-ink/65">Hesabı yol arkadaşlarınla paylaş:</span>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"

@@ -108,7 +108,7 @@ export default async function PlateCodesPage(props: { params: Promise<{ locale: 
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-ink/55">
+      <p className="mt-3 text-xs text-ink/65">
         Muğla için rehber bağlantısı, ilin en çok ziyaret edilen ilçesi Bodrum sayfasına; Nevşehir için Kapadokya, Bartın için Amasra, Karabük için Safranbolu sayfasına gider.
       </p>
 

@@ -249,6 +249,18 @@
     "searchClose": "Aramayı kapat",
     "regionsMenu": "Bölgeler menüsü",
     "allDistancesFrom": "{city}: {n} şehre mesafe",
-    "fullDistanceTable": "Tüm mesafe tablosu"
+    "fullDistanceTable": "Tüm mesafe tablosu",
+    "nfTitle": "Bu yol henüz haritada yok",
+    "nfText": "Aradığınız sayfa bulunamadı. Aşağıdan arayabilir ya da popüler şehir ve rotalara göz atabilirsiniz.",
+    "popularCities": "Popüler şehirler",
+    "exploreRegions": "Bölgeleri Keşfet",
+    "howItWorks": "Nasıl çalışır?",
+    "howStep1": "Şehir sayfasındaki kalp simgesine dokunun; şehir burada listelenir.",
+    "howStep2": "Gezilecek yer, restoran ve konaklama kartlarındaki kalple mekânları kaydedin.",
+    "howStep3": "Kayıtlar yalnızca bu tarayıcıda tutulur; hesap gerekmez.",
+    "savePlace": "Mekânı kaydet",
+    "unsavePlace": "Kayıtlardan çıkar",
+    "addWishlist": "Kayıtlarıma ekle",
+    "removeWishlist": "Kayıtlarımdan çıkar"
   }
 }

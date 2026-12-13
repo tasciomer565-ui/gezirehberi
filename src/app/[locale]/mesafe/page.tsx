@@ -159,7 +159,7 @@ export default async function DistanceHubPage(props: { params: Promise<{ locale:
             <p className="mt-1 text-xs font-bold text-ink sm:text-sm">
               {translateDataText(shortest.cityA.name, locale)} - {translateDataText(shortest.cityB.name, locale)}
             </p>
-            <p className="text-xs text-ink/60">{Math.round(shortest.distanceKm)} km</p>
+            <p className="text-xs text-ink/65">{Math.round(shortest.distanceKm)} km</p>
           </Link>
           <Link
             href={`/${locale}/mesafe/${longest.slug}`}
@@ -169,7 +169,7 @@ export default async function DistanceHubPage(props: { params: Promise<{ locale:
             <p className="mt-1 text-xs font-bold text-ink sm:text-sm">
               {translateDataText(longest.cityA.name, locale)} - {translateDataText(longest.cityB.name, locale)}
             </p>
-            <p className="text-xs text-ink/60">{Math.round(longest.distanceKm)} km</p>
+            <p className="text-xs text-ink/65">{Math.round(longest.distanceKm)} km</p>
           </Link>
         </div>
       )}
@@ -189,7 +189,7 @@ export default async function DistanceHubPage(props: { params: Promise<{ locale:
                 <span className="font-semibold">
                   {translateDataText(d.cityA.name, locale)} - {translateDataText(d.cityB.name, locale)}
                 </span>
-                <span className="shrink-0 text-xs text-ink/60">
+                <span className="shrink-0 text-xs text-ink/65">
                   {Math.round(d.distanceKm)} km · {formatDurationShort(d.durationMin, locale)}
                 </span>
               </Link>
@@ -234,7 +234,7 @@ export default async function DistanceHubPage(props: { params: Promise<{ locale:
                           <RouteIcon size={13} className="shrink-0 text-kiremit" />
                           {translateDataText(g.name, locale)} – {translateDataText(r.other, locale)}
                         </span>
-                        <span className="shrink-0 text-xs text-ink/60">
+                        <span className="shrink-0 text-xs text-ink/65">
                           {r.km} km · {formatDurationShort(r.min, locale)}
                         </span>
                       </Link>
