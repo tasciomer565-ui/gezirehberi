@@ -10,6 +10,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import AdSlot from "@/components/AdSlot";
 import TourPromoBand from "@/components/TourPromoBand";
 import { jsonLd } from "@/lib/jsonLd";
+import { CITY_CODES } from "@/lib/data/cityCodes";
 
 // "Ankara il mesafeleri", "İstanbul'dan illere uzaklık" gibi sorgular için
 // bir şehirden diğer tüm şehirlere tek tablo (2026-10-01). Satırlar mevcut
@@ -22,6 +23,30 @@ function getCityTable(slug: string) {
   const rows = getDistanceLinksForCity(slug);
   if (rows.length < CITY_TABLE_MIN_ROWS) return undefined;
   return { city, rows };
+}
+
+// "X'e en yakın iller" sorguları (2026-12-09 GSC: 386 sorgu, konum 5-7) için
+// tablo satırları il bazına indirgenir: il olmayan yerler (Kapadokya, Kaş,
+// Marmaris...) bağlı oldukları ille etiketlenir, aynı il bir kez (en yakın
+// satırıyla) sayılır, şehrin kendi ili atlanır. Mesafe o yere olduğu için
+// etiket "Nevşehir (Kapadokya) 234 km" biçimindedir; il merkezine mesafe uydurulmaz.
+const TOTAL_PROVINCES = 81;
+const normName = (s: string) => s.toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[̀-ͯ]/g, "");
+type TableRow = ReturnType<typeof getDistanceLinksForCity>[number];
+function provinceRows(citySlug: string, rows: TableRow[]) {
+  const own = CITY_CODES[citySlug]?.[0];
+  const seen = new Set<string>(own ? [normName(own)] : []);
+  const out: (TableRow & { province: string; label: string })[] = [];
+  for (const r of rows) {
+    const province = CITY_CODES[r.otherCitySlug]?.[0];
+    if (!province) continue;
+    const key = normName(province);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ ...r, province, label: key === normName(r.otherCityName) ? r.otherCityName : `${province} (${r.otherCityName})` });
+  }
+  // Tablo 81 ilin hepsini kapsıyorsa "en uzak il" söylenebilir; eksikse söylenmez.
+  return { list: out, complete: seen.size >= TOTAL_PROVINCES };
 }
 
 export async function generateStaticParams() {
@@ -76,18 +101,32 @@ export default async function CityDistanceTablePage(props: { params: Promise<{ c
   const nearest = rows[0];
   const farthest = rows[rows.length - 1];
   const withinThreeHours = rows.filter((r) => r.durationMin <= 180);
+  const provinces = provinceRows(city.slug, rows);
+  const nearestProv = provinces.list[0];
+  const farthestProv = provinces.complete ? provinces.list[provinces.list.length - 1] : undefined;
+  const nearList = provinces.list.slice(0, 5);
+  const provWithinThree = provinces.list.filter((r) => r.durationMin <= 180).length;
+  const km = (n: number) => `${Math.round(n)} km`;
   const hasDayTrip = getDayTripSlugs().includes(city.slug);
 
   const faqItems = isTr
     ? [
-        {
-          q: `${dative(city.name)} en yakın şehir hangisi?`,
-          a: `Bu tablodaki şehirler arasında ${dative(city.name)} en yakın şehir ${nearest.otherCityName}: karayoluyla ${Math.round(nearest.distanceKm)} km (${Math.round(nearest.distanceKm)} kilometre), yaklaşık ${formatDuration(nearest.durationMin, locale)}.`,
-        },
-        {
-          q: `${from} en uzak şehir hangisi?`,
-          a: `Tablodaki en uzak şehir ${farthest.otherCityName}: ${Math.round(farthest.distanceKm)} km (${Math.round(farthest.distanceKm)} kilometre), yaklaşık ${formatDuration(farthest.durationMin, locale)} sürüş.`,
-        },
+        ...(nearestProv
+          ? [
+              {
+                q: `${dative(city.name)} en yakın il hangisi?`,
+                a: `Karayoluyla ${dative(city.name)} en yakın il ${nearestProv.label}: ${km(nearestProv.distanceKm)} (${Math.round(nearestProv.distanceKm)} kilometre), yaklaşık ${formatDuration(nearestProv.durationMin, locale)}.${nearList.length > 1 ? ` En yakın iller sırasıyla: ${nearList.map((r) => `${r.label} ${km(r.distanceKm)}`).join(", ")}.` : ""}`,
+              },
+            ]
+          : []),
+        ...(farthestProv
+          ? [
+              {
+                q: `${from} en uzak il hangisi?`,
+                a: `Karayoluyla ${from} en uzak il ${farthestProv.label}: ${km(farthestProv.distanceKm)} (${Math.round(farthestProv.distanceKm)} kilometre), yaklaşık ${formatDuration(farthestProv.durationMin, locale)} sürüş.`,
+              },
+            ]
+          : []),
         {
           q: `${from} 3 saatte hangi şehirlere gidilir?`,
           a:
@@ -126,6 +165,13 @@ export default async function CityDistanceTablePage(props: { params: Promise<{ c
           ? `${from} ${rows.length} şehre karayolu mesafesi (kilometre) ve ortalama sürüş süresi, yakından uzağa sıralı. Satıra tıklayarak güzergahı, yol üstü durakları ve yakıt hesabını görebilirsin.`
           : `Road distance and average driving time from ${name} to ${rows.length} cities, nearest first.`}
       </p>
+      {isTr && nearList.length > 0 && (
+        <p className="-mt-4 mb-8 max-w-3xl text-base leading-relaxed text-ink/85">
+          <strong>{`${dative(city.name)} karayoluyla en yakın iller: `}</strong>
+          {nearList.map((r) => `${r.label} ${km(r.distanceKm)}`).join(", ")}
+          {"."}
+        </p>
+      )}
       {/* 2026-12-01: en yüksek TO'lu iki sayfa türü (mesafe tablosu %0,72,
           günübirlik %2,26) birbirine bağlı değildi. */}
       {isTr && hasDayTrip && (
@@ -142,16 +188,29 @@ export default async function CityDistanceTablePage(props: { params: Promise<{ c
           <div className="mt-1 text-lg font-bold text-ink sm:text-2xl">{rows.length}</div>
         </div>
         <div className="rounded-lg border border-ink/10 bg-paper p-3 shadow-sm sm:p-4">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-kiremit sm:text-xs">{isTr ? "En Yakın" : "Nearest"}</div>
+          <div className="text-[10px] font-bold uppercase tracking-wider text-kiremit sm:text-xs">{isTr ? "En Yakın İl" : "Nearest"}</div>
           <div className="mt-1 text-sm font-bold text-ink sm:text-base">
-            {translateDataText(nearest.otherCityName, locale)} · {Math.round(nearest.distanceKm)} km
+            {isTr && nearestProv
+              ? `${nearestProv.label} · ${km(nearestProv.distanceKm)}`
+              : `${translateDataText(nearest.otherCityName, locale)} · ${km(nearest.distanceKm)}`}
           </div>
         </div>
         <div className="rounded-lg border border-ink/10 bg-paper p-3 shadow-sm sm:p-4">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-kiremit sm:text-xs">{isTr ? "En Uzak" : "Farthest"}</div>
-          <div className="mt-1 text-sm font-bold text-ink sm:text-base">
-            {translateDataText(farthest.otherCityName, locale)} · {Math.round(farthest.distanceKm)} km
-          </div>
+          {isTr && !farthestProv ? (
+            <>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-kiremit sm:text-xs">3 Saate Kadar</div>
+              <div className="mt-1 text-sm font-bold text-ink sm:text-base">{`${provWithinThree} il`}</div>
+            </>
+          ) : (
+            <>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-kiremit sm:text-xs">{isTr ? "En Uzak İl" : "Farthest"}</div>
+              <div className="mt-1 text-sm font-bold text-ink sm:text-base">
+                {isTr && farthestProv
+                  ? `${farthestProv.label} · ${km(farthestProv.distanceKm)}`
+                  : `${translateDataText(farthest.otherCityName, locale)} · ${km(farthest.distanceKm)}`}
+              </div>
+            </>
+          )}
         </div>
       </div>
 
