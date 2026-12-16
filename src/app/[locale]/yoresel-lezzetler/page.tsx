@@ -7,7 +7,7 @@ import { regions } from "@/lib/data/regions";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import AdSlot from "@/components/AdSlot";
 import { ToursOffer } from "@/components/TripOffers";
-import { jsonLd } from "@/lib/jsonLd";
+import JsonLd from "@/components/JsonLd";
 
 const PATH = "/yoresel-lezzetler";
 
@@ -96,8 +96,8 @@ export default async function LocalFoodsPage(props: { params: Promise<{ locale: 
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(itemListSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }} />
+      <JsonLd data={itemListSchema} />
+      <JsonLd data={faqSchema} />
       <Breadcrumbs
         withSchema
         items={[

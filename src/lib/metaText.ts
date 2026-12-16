@@ -11,8 +11,26 @@ export function clampDescription(text: string, max = 155): string {
 }
 
 // "Bolu Travel Guide — The Mirror of Abant..." gibi başlıklarda marka eki
-// (" | Yol Defteri") dahil 60'ı aşınca ayraçtan sonrası atılır.
-export function clampTitle(title: string, max = 60 - " | Yol Defteri".length): string {
+// (" | Yol Defterim") dahil 65'i aşınca ayraçtan sonrası atılır.
+export const BRAND_NAME = "Yol Defterim";
+export const TITLE_SUFFIX = ` | ${BRAND_NAME}`;
+
+/**
+ * Mekan ve şehir adlarındaki parantez içi alt açıklamaları temizler
+ * (ör. "Kaleiçi (Eski Şehir)" -> "Kaleiçi", "Truva (Troya) Antik Kenti" -> "Truva Antik Kenti")
+ * ki meta description içinde iç içe parantez oluşmasın.
+ */
+export function stripParenthetical(text: string): string {
+  let prev = text;
+  let next = prev.replace(/\s*\([^()]*\)/g, "");
+  while (next !== prev) {
+    prev = next;
+    next = prev.replace(/\s*\([^()]*\)/g, "");
+  }
+  return next.replace(/\s{2,}/g, " ").trim();
+}
+
+export function clampTitle(title: string, max = 65 - TITLE_SUFFIX.length): string {
   if (title.length <= max) return title;
   const head = title.split(/\s[—–-]\s/)[0];
   return head.length <= max ? head : clampDescription(head, max).replace(/…$/, "");

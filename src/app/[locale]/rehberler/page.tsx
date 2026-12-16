@@ -3,6 +3,7 @@ import { BookOpen } from "lucide-react";
 import { getDictionary, Locale, buildAlternates, buildRobots, buildPageSocialMeta, ui } from "@/lib/i18n";
 import { getAllGuides, getGuideBadges } from "@/lib/data/guides";
 import AdSlot from "@/components/AdSlot";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
@@ -11,7 +12,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const title = ui(locale, "guidesTitle");
   const description =
     locale === "tr"
-      ? "Ekim, Kasım ve kış rotaları, UNESCO mirası listesi, en iyi sahil kasabaları, 1 günlük şehir planları ve pratik seyahat bilgileri: Türkiye gezi rehberleri."
+      ? "Türkiye arabayla rota rehberleri, başlangıç-bitiş durakları, sürüş süreleri, mevsimsel gezi önerileri ve UNESCO listesi 2026 rehberleriyle burada."
       : "Seasonal routes, UNESCO sites, beach towns, one-day city plans and practical travel tips for Turkey.";
 
   return {
@@ -36,6 +37,13 @@ export default async function GuidesIndexPage(props: { params: Promise<{ locale:
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+      <Breadcrumbs
+        withSchema
+        items={[
+          { label: locale === "tr" ? "Ana Sayfa" : "Home", href: `/${locale}` },
+          { label: locale === "tr" ? "Rehberler" : "Guides" },
+        ]}
+      />
       <div className="mb-12 text-center">
         <h1 className="font-display text-4xl italic text-ink sm:text-5xl mb-4">
           {ui(locale, "guides")}

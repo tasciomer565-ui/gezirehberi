@@ -8,28 +8,19 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import AdSlot from "@/components/AdSlot";
 import { ablative, dative } from "@/lib/trSuffix";
 import { getDayTripSlugs } from "@/lib/data/dayTrips";
-import { jsonLd } from "@/lib/jsonLd";
 import DirArrow from "@/components/DirArrow";
+import JsonLd from "@/components/JsonLd";
+import { buildDistanceHubSeo } from "@/lib/seo";
 
-// Denetim bulgusu (2026-09): 150 mesafe sayfasının (madde 150) crawl edilebilir
-// bir merkezi yoktu (/mesafe 404) — sadece şehir sayfalarındaki bloklar ve
-// sitemap üzerinden keşfediliyordu. Bu hub, hepsine tek sayfadan iç link verir
-// ve "şehirler arası mesafe" genel sorgusuna hedef sayfa olur. Tüm km/süre
-// değerleri distanceCache.json'daki gerçek rota verisinden (OSRM) okunur.
-//
-// Güncelleme (2026-09-29): title marka ekiyle 65 karakterdi (kesiliyordu);
-// sayfa 85 alfabetik H2 altında ~300 satırlık düz listeydi. Artık bölge (H2) →
-// şehir (H3) hiyerarşisi, bölgeye atlama menüsü, popüler rotalar, gerçek
-// veriden özet istatistikler ve SSS var.
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
   const total = getAllDistancePageData().length;
-  const title =
-    locale === "tr" ? "Şehirler Arası Mesafe Tablosu: Km ve Süre" : `Distances Between Turkish Cities: ${total} Routes`;
+  const seo = buildDistanceHubSeo(total);
+  const title = locale === "tr" ? seo.title : `Distances Between Turkish Cities: ${total} Routes`;
   const description =
     locale === "tr"
-      ? `Türkiye'de ${total} popüler şehir çifti arasındaki karayolu mesafesi ve sürüş süresi — gerçek rota verisiyle, bölge bölge tek tabloda.`
+      ? seo.description
       : `Real driving distance and average drive time for ${total} popular city pairs in Turkey.`;
   return {
     title,
@@ -126,9 +117,7 @@ export default async function DistanceHubPage(props: { params: Promise<{ locale:
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
-      {faqItems.length > 0 && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }} />
-      )}
+      {faqItems.length > 0 && <JsonLd data={faqSchema} />}
       <Breadcrumbs
         withSchema
         items={[

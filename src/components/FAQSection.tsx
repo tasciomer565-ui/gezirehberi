@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { withLocative } from "@/lib/turkish";
-import { jsonLd } from "@/lib/jsonLd";
+import JsonLd from "@/components/JsonLd";
 import { ui } from "@/lib/i18n";
 
 interface FAQSectionProps {
@@ -110,10 +110,7 @@ export default function FAQSection({
 
   return (
     <div className="mt-16 rounded-2xl border border-ink/8 bg-paper p-6 sm:p-8 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }}
-      />
+      <JsonLd data={faqSchema} />
       <h2 className="font-display text-2xl italic text-ink mb-6">
         {ui(locale, "faqAlt")}
       </h2>

@@ -1,6 +1,18 @@
 # Cloudflare Pages yönlendirmeleri (2026-11-15). Önceden next.config redirects()
 # ve src/proxy.ts. İlk eşleşen kural uygulanır.
 
+# Mükerrer ilçe sayfaları -> kanonik şehir rehberi (aktif diller için açık 301 kuralları)
+/tr/bolgeler/ege/izmir/cesme                        /tr/bolgeler/ege/cesme                     301
+/en/bolgeler/ege/izmir/cesme                        /en/bolgeler/ege/cesme                     301
+/de/bolgeler/ege/izmir/cesme                        /de/bolgeler/ege/cesme                     301
+/ru/bolgeler/ege/izmir/cesme                        /ru/bolgeler/ege/cesme                     301
+/bolgeler/ege/izmir/cesme                           /tr/bolgeler/ege/cesme                     301
+/tr/bolgeler/akdeniz/antalya/kas                    /tr/bolgeler/akdeniz/kas                   301
+/en/bolgeler/akdeniz/antalya/kas                    /en/bolgeler/akdeniz/kas                   301
+/de/bolgeler/akdeniz/antalya/kas                    /de/bolgeler/akdeniz/kas                   301
+/ru/bolgeler/akdeniz/antalya/kas                    /ru/bolgeler/akdeniz/kas                   301
+/bolgeler/akdeniz/antalya/kas                       /tr/bolgeler/akdeniz/kas                   301
+
 # Eski/yanlış şehir-ilçe adresleri (Search Console 404'leri, 2026-10-19)
 /:locale/bolgeler/karadeniz/karabuk/safranbolu      /:locale/bolgeler/karadeniz/safranbolu       301
 /:locale/bolgeler/karadeniz/safranbolu/safranbolu   /:locale/bolgeler/karadeniz/safranbolu       301
@@ -11,9 +23,11 @@
 /:locale/bolgeler/ege/mugla/marmaris                /:locale/bolgeler/ege/marmaris               301
 /:locale/bolgeler/akdeniz/fethiye/fethiye           /:locale/bolgeler/akdeniz/fethiye            301
 /:locale/bolgeler/ege/balikesir/ayvalik             /:locale/bolgeler/marmara/balikesir/ayvalik  301
+/:locale/bolgeler/ege/izmir/cesme                   /:locale/bolgeler/ege/cesme                  301
+/:locale/bolgeler/akdeniz/antalya/kas               /:locale/bolgeler/akdeniz/kas                301
 
 # Dil öneki olmayan adresler -> Türkçe (önceden proxy.ts)
-/                        /tr                               302
+/                        /tr                               301
 /bolgeler                /tr/bolgeler                      301
 /bolgeler/*              /tr/bolgeler/:splat               301
 /mesafe                  /tr/mesafe                        301

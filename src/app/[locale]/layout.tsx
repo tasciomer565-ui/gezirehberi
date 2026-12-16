@@ -48,10 +48,10 @@ export async function generateMetadata(props: {
   return {
     metadataBase: new URL(siteUrl),
     title: {
-      default: dict.home.title + " | " + dict.nav.logo,
+      default: locale === "tr" ? `${dict.nav.logo}: Türkiye Gezi Rehberi, Mesafe ve Rota Planı` : `${dict.home.title} | ${dict.nav.logo}`,
       template: `%s | ${dict.nav.logo}`,
     },
-    description: dict.home.subtitle,
+    description: dict.home.metaDescription || dict.home.subtitle,
     // Temporary noindex for untranslated locales (report items 22/283) — every
     // page inherits this unless it explicitly overrides robots itself.
     robots: buildRobots(locale),
@@ -97,8 +97,8 @@ export async function generateMetadata(props: {
     },
     twitter: {
       card: "summary_large_image",
-      title: dict.home.title,
-      description: dict.home.subtitle,
+      title: locale === "tr" ? `${dict.nav.logo}: Türkiye Gezi Rehberi, Mesafe ve Rota Planı` : dict.home.title,
+      description: dict.home.metaDescription || dict.home.subtitle,
       images: [`${siteUrl}/${locale}/opengraph-image`],
     },
   };

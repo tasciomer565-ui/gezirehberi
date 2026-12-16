@@ -29,9 +29,10 @@ import { BookOpen } from "lucide-react";
 import PlaceDistanceView, { buildPlaceDistanceMetadata } from "@/components/PlaceDistanceView";
 import { getAllPlacePairData, getPlacePairData } from "@/lib/data/placePairs";
 import { ablative, dative } from "@/lib/trSuffix";
-import { jsonLd } from "@/lib/jsonLd";
 import sitemapDates from "@/lib/data/sitemapDates.json";
 import DirArrow from "@/components/DirArrow";
+import JsonLd from "@/components/JsonLd";
+import { TITLE_SUFFIX } from "@/lib/seo";
 
 // Görünür veri tarihi ve kaynak (2026-12-13 planı). Tarih, sitemap lastmod'u ile
 // aynı kaynaktan: distanceCache.json'un son git değişikliği (generate-sitemap-dates.ts).
@@ -90,7 +91,7 @@ export async function generateMetadata(props: { params: Promise<{ pair: string; 
   const h = Math.floor(data.durationMin / 60);
   const m = data.durationMin % 60;
   const pairName = `${cityA.name} - ${cityB.name}`;
-  const MAX_TITLE = locale === "tr" ? 60 : 60 - " | Yol Defteri".length;
+  const MAX_TITLE = locale === "tr" ? 60 : 60 - TITLE_SUFFIX.length;
   // BAŞLIK DENEYİ (2026-11-15'te başladı): 15 Kasım GSC verisi — rota sayfaları
   // 894 bin gösterim, TO %0,09; "kaç km" sorgularında %0,06. Başlık cevabın
   // tamamını (km + süre) veriyor, kullanıcı sonuç sayfasında cevabı alıp
@@ -332,10 +333,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }}
-      />
+      <JsonLd data={faqSchema} />
       <Breadcrumbs
         withSchema
         items={[

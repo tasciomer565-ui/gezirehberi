@@ -99,13 +99,17 @@ export const OG_LOCALE_MAP: Record<Locale, string> = {
   ru: "ru_RU",
 };
 
-// Builds page-specific openGraph.url + twitter tags so inner pages don't silently
+// Builds page-specific openGraph + twitter tags so inner pages don't silently
 // inherit the homepage's og:url/twitter:title from the root layout (see report items 10, 13).
 export function buildPageSocialMeta(
   locale: Locale,
   pathWithoutLocale: string,
   title: string,
-  description: string
+  description: string,
+  options?: {
+    type?: "website" | "article";
+    image?: { url: string; width?: number; height?: number; alt?: string };
+  }
 ) {
   const siteName = getDictionary(locale).nav.logo;
   // Pages that set their own `openGraph` object (as this helper does) stop
@@ -113,22 +117,29 @@ export function buildPageSocialMeta(
   // so the generated branded image has to be referenced explicitly here
   // (report items 275-277 — hakkimizda/iletisim/gizlilik/cerez/bolgeler had
   // no og:image at all before this).
-  const image = `${SITE_URL}/${locale}/opengraph-image`;
+  const defaultImageUrl = `${SITE_URL}/${locale}/opengraph-image`;
+  const imageUrl = options?.image?.url ?? defaultImageUrl;
+  const ogImage = {
+    url: imageUrl,
+    width: options?.image?.width ?? 1200,
+    height: options?.image?.height ?? 630,
+    alt: options?.image?.alt ?? title,
+  };
   return {
     openGraph: {
-      type: "website" as const,
-      locale: OG_LOCALE_MAP[locale],
+      type: options?.type ?? ("website" as const),
+      locale: OG_LOCALE_MAP[locale] || "tr_TR",
       siteName,
       url: `${SITE_URL}/${locale}${pathWithoutLocale}`,
       title,
       description,
-      images: [{ url: image, width: 1200, height: 630, alt: siteName }],
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image" as const,
       title,
       description,
-      images: [image],
+      images: [imageUrl],
     },
   };
 }

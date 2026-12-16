@@ -6,13 +6,26 @@
 // Bunlar silinince site aynen çalışır: Next.js istemci tarafı geçişte RSC
 // verisini alamazsa sayfayı normal (tam) yüklemeyle açar.
 // public/ altından gelen gerçek .txt dosyaları (robots.txt, ads.txt) korunur.
-import { readdirSync, rmSync, statSync, rmdirSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, readdirSync, rmSync, statSync, rmdirSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const OUT = "out";
 const LIMIT = 19000; // Cloudflare sınırı 20.000; pay bırak.
 // robots.txt src/app/robots.ts'ten üretiliyor, public/'te değil.
 const keep = new Set(["robots.txt", ...readdirSync("public").filter((f) => f.endsWith(".txt"))]);
+
+// Cloudflare Pages _redirects dosyasını out/ içine açıkça kopyala ve doğrula.
+const srcRedirects = join("public", "_redirects");
+const outRedirects = join(OUT, "_redirects");
+if (!existsSync(srcRedirects)) {
+  console.error("HATA: public/_redirects bulunamadı.");
+  process.exit(1);
+}
+copyFileSync(srcRedirects, outRedirects);
+if (!readFileSync(srcRedirects).equals(readFileSync(outRedirects))) {
+  console.error("HATA: out/_redirects kopyası public/_redirects ile eşleşmiyor.");
+  process.exit(1);
+}
 
 let removed = 0;
 let files = 0;

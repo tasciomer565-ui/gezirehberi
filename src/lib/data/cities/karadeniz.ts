@@ -42,7 +42,7 @@ export const karadenizCities: City[] = [
     attractions: [
       {
         id: "amasra-kale",
-        name: "Amasra Kalesi",
+        name: "Amasra Kalesi ve Sormagir Bölümü",
         category: "historical",
         description: "300 metrelik kale yarımadası, Ceneviz ve Osmanlı dönemlerinden kalma surlar",
         longDescription:
@@ -118,7 +118,7 @@ export const karadenizCities: City[] = [
       },
       {
         id: "amasra-buyuk-liman-sahili",
-        name: "Büyük Liman Sahili",
+        name: "Amasra Büyük Liman Plajı",
         category: "beach",
         description: "Kasabanın ana plajı, güneşlenme ve yüzme için geniş kumsal",
         longDescription:
@@ -167,23 +167,6 @@ export const karadenizCities: City[] = [
         importance: "nice-to-have",
         tips: ["Gölgelik az, şemsiye götürün"],
         accessibility: "Araçla erişilebilir",
-      },
-      {
-        id: "amasra-kalesi-sormagir",
-        name: "Amasra Kalesi ve Sormagir Bölümü",
-        category: "historical",
-        description: "Cenevizli sur kalıntıları ve iki limanı ayıran kale",
-        longDescription: "Roma temelleri üzerine Cenevizlilerce genişletilen bu kale, Büyük ve Küçük Liman'ı ayıran yarımadayı çevreleyerek kasabanın içinden geçiyor.",
-        images: [],
-        location: { lat: 41.7472, lng: 32.3861 },
-        address: "Merkez, Amasra",
-        openingHours: "Açık alan",
-        entranceFee: "Ücretsiz",
-        duration: "1.5 saat",
-        bestTime: "Gün batımı",
-        importance: "must-see",
-        tips: ["Kuşkayası kapısından geçin", "Kale içinde evler var, sakinlere saygılı olun"],
-        accessibility: "Taş sokaklar",
       },
       {
         id: "amasra-boztepe",

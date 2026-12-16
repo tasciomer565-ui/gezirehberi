@@ -40,6 +40,8 @@ export default function CityHero({ city, locale = "tr", credit }: CityHeroProps)
           src={bgImage}
           srcSet={coverSrcSet(bgImage)}
           sizes="(max-width: 640px) 420px, 100vw"
+          width={1200}
+          height={600}
           alt={locale === "tr" ? `${city.name} gezilecek yerler ve gezi rehberi` : translateDataText(city.name, locale as Locale)}
           loading="eager"
           fetchPriority="high"

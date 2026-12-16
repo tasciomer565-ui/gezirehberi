@@ -413,3 +413,75 @@ export function buildDistanceSections(data: DistancePageData): DistanceSection[]
 
   return sections;
 }
+
+export interface CityRouteHighlights {
+  majorRoads: string[];
+  tollHighways: string[];
+  popularStopCities: { slug: string; name: string; regionSlug: string }[];
+  regionalDrivingNote: string;
+}
+
+const REGION_DRIVING_NOTES: Record<string, string> = {
+  marmara:
+    "Marmara çıkışlı uzun yolculuklarda otoyol, köprü ve feribot geçişleri süreyi kısaltabilir; hafta sonu ve bayram dönemlerinde şehir çıkışlarında yoğunluk yaşanabileceğinden sabah erken saatler tercih edilmelidir.",
+  ege:
+    "Ege güzergahlarında ana arterler bölünmüş yol ve otoyol standardındadır; kıyı beldelerine inen virajlı kesimlerde yaz sezonunda trafik artar, her 2 saatte bir kısa mola planlamak sürüş konforunu artırır.",
+  akdeniz:
+    "Akdeniz kıyı hattı ve Toros geçişleri yer yer virajlı ve eğimlidir; yaz aylarında öğle sıcağına kalmamak için sabah çıkışı, kış aylarında ise iç bölge geçitlerinde güncel yol durumu kontrolü önerilir.",
+  karadeniz:
+    "Karadeniz sahil yolu boyunca tünel, viyadük ve şehir içi geçişler ortalama hızı düşürebilir; iç kesim ve yayla bağlantılarında sis ve yağışa karşı takip mesafesi korunmalıdır.",
+  "ic-anadolu":
+    "İç Anadolu yolları çoğunlukla geniş ve düz bölünmüş yollardan oluşur; uzun ve tekdüze etaplarda sürücü yorgunluğuna karşı düzenli dinlenme tesisi molaları ve kış aylarında don/buzlanma kontrolü önemlidir.",
+  "dogu-anadolu":
+    "Doğu Anadolu güzergahlarında yüksek rakımlı geçitler ve şehirler arası uzun mesafeler öne çıkar; yakıt deposunu yarıdan aşağı düşürmemek ve Kasım–Nisan arasında kış lastiği/zincir hazırlığı yapmak gerekir.",
+  "guneydogu-anadolu":
+    "Güneydoğu Anadolu ana yolları genellikle düz ve akıcıdır; yaz aylarında yüksek sıcaklığa karşı klima ve su hazırlığı, uzun ova etaplarında ise dinlenme noktalarının önceden planlanması faydalıdır.",
+};
+
+/**
+ * Bir şehirden çıkış yapan gerçek güzergahlardaki en sık kullanılan ana yollar,
+ * ücretli otoyol/köprü bağlantıları ve popüler ara mola şehirlerini derler.
+ */
+export function getCityRouteHighlights(citySlug: string): CityRouteHighlights {
+  const city = allCities.find((c) => c.slug === citySlug);
+  const roadFreq = new Map<string, number>();
+  const stopFreq = new Map<string, number>();
+
+  for (const p of distancePairs) {
+    if (p.cityA !== citySlug && p.cityB !== citySlug) continue;
+    const slug = distancePairSlug(p);
+    const entry = distanceCache[slug];
+    if (entry) {
+      for (const road of extractMajorRoads(entry.roadNames)) {
+        roadFreq.set(road, (roadFreq.get(road) ?? 0) + 1);
+      }
+    }
+    const stops = routeStops[slug];
+    if (stops?.cities && entry && entry.distanceKm >= 200) {
+      for (const s of stops.cities) {
+        if (s.slug === citySlug) continue;
+        stopFreq.set(s.slug, (stopFreq.get(s.slug) ?? 0) + 1);
+      }
+    }
+  }
+
+  const majorRoads = Array.from(roadFreq.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([name]) => name);
+
+  const tollHighways = majorRoads.filter((r) => /otoyol|\bO-\d+|köprü/i.test(r));
+
+  const popularStopCities = Array.from(stopFreq.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([slug]) => allCities.find((c) => c.slug === slug))
+    .filter((c): c is City => Boolean(c))
+    .map((c) => ({ slug: c.slug, name: c.name, regionSlug: c.regionSlug }));
+
+  const regionalDrivingNote =
+    (city && REGION_DRIVING_NOTES[city.regionSlug]) ||
+    "Uzun karayolu yolculuklarında her 2 saatte bir 15 dakika mola vermek, yola çıkmadan önce güncel yol ve hava durumunu kontrol etmek önerilir.";
+
+  return { majorRoads, tollHighways, popularStopCities, regionalDrivingNote };
+}

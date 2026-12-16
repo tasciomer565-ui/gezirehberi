@@ -10,7 +10,7 @@ export interface GuideArticle {
   publishedAt: string; // ISO date
   // İçerik sonradan olgusal olarak güncellendiyse (Article.dateModified).
   updatedAt?: string;
-  // <title> için kısa sürüm — marka eki (" | Yol Defteri") dahil 60
+  // <title> için kısa sürüm — marka eki (" | Yol Defterim") dahil 65
   // karakteri aşan editoryal başlıklar arama sonucunda kesiliyordu
   // (2026-09-29 denetimi: 13 rehberin 11'i). H1 editoryal title'ı korur.
   seoTitle?: string;

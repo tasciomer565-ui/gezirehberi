@@ -34,17 +34,9 @@ export interface DistrictGuide {
 
 export const popularDistricts: District[] = [
   // Ege
-  {
-    slug: "cesme",
-    citySlug: "izmir",
-    regionSlug: "ege",
-    name: "Çeşme",
-    title: "İzmir Çeşme Gezi Rehberi",
-    summary: "Ege'nin masmavi denizi, altın sarısı kumsalları ve dünyaca ünlü sörf okullarıyla meşhur tatil cenneti.",
-    longDescription: "Çeşme, tarihi kalesi, şifalı termal suları, bembeyaz plajları ve Ilıca ile Alaçatı gibi ikonik noktalarıyla Türkiye'nin en seçkin turizm ilçelerinden biridir.",
-    heroTagline: "Rüzgarın, Tarihin ve Turkuaz Plajların Buluşma Noktası",
-    location: { lat: 38.3246, lng: 26.3040 }
-  },
+  // Not: Çeşme'nin kendi tam City sayfası var (/bolgeler/ege/cesme); mükerrer
+  // /bolgeler/ege/izmir/cesme ilçe kaydı kaldırıldı ve public/_redirects
+  // üzerinden 301 ile ana şehir sayfasına yönlendirildi.
   {
     slug: "alacati",
     citySlug: "izmir",
@@ -141,17 +133,9 @@ export const popularDistricts: District[] = [
     heroTagline: "Turkuaz Bir Lagün, Gökyüzünden Bakan Bir Manzara",
     location: { lat: 36.5486, lng: 29.1164 }
   },
-  {
-    slug: "kas",
-    citySlug: "antalya",
-    regionSlug: "akdeniz",
-    name: "Kaş",
-    title: "Antalya Kaş Gezi Rehberi",
-    summary: "Kaputaş Plajı, antik tiyatrosu, dalış noktaları ve Meis Adası'na bakan dar sokaklarıyla bohem Akdeniz kasabası.",
-    longDescription: "Kaş, Türkiye'nin en iyi dalış noktalarından biridir. Likya lahitleriyle dolu sokakları, taş evleri, salaş balık lokantaları ve meşhur plajlarıyla dingin bir tatil arayanların favorisidir.",
-    heroTagline: "Akdeniz'in Bohem ve Dalış Cenneti Köşesi",
-    location: { lat: 36.2018, lng: 29.6377 }
-  },
+  // Not: Kaş'ın kendi tam City sayfası var (/bolgeler/akdeniz/kas); mükerrer
+  // /bolgeler/akdeniz/antalya/kas ilçe kaydı kaldırıldı ve public/_redirects
+  // üzerinden 301 ile ana şehir sayfasına yönlendirildi.
   {
     slug: "alanya",
     citySlug: "antalya",

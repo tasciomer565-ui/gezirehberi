@@ -1,14 +1,16 @@
 import Link from "@/components/PlainLink";
 import { notFound } from "next/navigation";
-import { Waves, MapPin } from "lucide-react";
-import { Locale, buildAlternates, buildRobots, buildPageSocialMeta } from "@/lib/i18n";
+import { Waves, MapPin, ArrowUpRight } from "lucide-react";
+import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, SITE_URL } from "@/lib/i18n";
 import { getAllBeaches } from "@/lib/data/beaches";
 import { regions } from "@/lib/data/regions";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import AdSlot from "@/components/AdSlot";
 import HotelOffer from "@/components/HotelOffer";
 import { ToursOffer } from "@/components/TripOffers";
-import { jsonLd } from "@/lib/jsonLd";
+import JsonLd from "@/components/JsonLd";
+import FAQAccordion from "@/components/FAQAccordion";
+import { buildBeachesSeo } from "@/lib/seo";
 
 const PATH = "/plajlar";
 
@@ -16,14 +18,13 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
   const total = getAllBeaches().length;
-  const title = "Türkiye Plajları ve Koyları Rehberi";
-  const description = `Ege, Akdeniz, Marmara ve Karadeniz kıyılarında ${total} popüler plaj, koy ve lagün: kumlu sahiller, sakin koylar ve şehir rehberi bağlantıları tek listede.`;
+  const seo = buildBeachesSeo(total);
   return {
-    title,
-    description,
+    title: seo.title,
+    description: seo.description,
     robots: buildRobots(locale),
     alternates: buildAlternates(locale, PATH),
-    ...buildPageSocialMeta(locale, PATH, title, description),
+    ...buildPageSocialMeta(locale, PATH, seo.title, seo.description),
   };
 }
 
@@ -62,7 +63,7 @@ export default async function BeachesPage(props: { params: Promise<{ locale: str
       "@type": "ListItem",
       position: idx + 1,
       name: `${b.name} (${b.cityName})`,
-      url: `https://www.yoldefterim.com.tr/tr/bolgeler/${b.regionSlug}/${b.citySlug}#gezilecek-yerler`,
+      url: `${SITE_URL}/tr${b.href}#gezilecek-yerler`,
     })),
   };
 
@@ -93,8 +94,8 @@ export default async function BeachesPage(props: { params: Promise<{ locale: str
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(itemListSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }} />
+      <JsonLd data={itemListSchema} />
+      <JsonLd data={faqSchema} />
       <Breadcrumbs
         withSchema
         items={[
@@ -131,9 +132,17 @@ export default async function BeachesPage(props: { params: Promise<{ locale: str
       <div className="space-y-14">
         {byRegion.map(({ region, cities }) => (
           <section key={region.slug} id={region.slug} className="scroll-mt-24">
-            <h2 className="mb-5 font-display text-2xl italic text-ink sm:text-3xl">
-              {region.name} Plajları ve Koyları
-            </h2>
+            <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-2xl italic text-ink sm:text-3xl">
+                {region.name} Plajları ve Koyları
+              </h2>
+              <Link
+                href={`/${locale}/bolgeler/${region.slug}`}
+                className="inline-flex items-center gap-1 text-xs font-bold text-kiremit hover:underline"
+              >
+                {region.name} Bölgesi Gezi Rehberi <ArrowUpRight size={13} />
+              </Link>
+            </div>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {cities.map((c) => (
                 <article key={c.citySlug} className="rounded-xl border border-ink/10 bg-paper p-5 shadow-sm">
@@ -153,13 +162,21 @@ export default async function BeachesPage(props: { params: Promise<{ locale: str
                       <MapPin size={12} /> Şehir Rehberi
                     </Link>
                   </div>
-                  <ul className="space-y-2.5">
+                  <ul className="space-y-3">
                     {c.beaches.map((b) => (
                       <li key={b.name} className="text-sm">
-                        <span className="flex items-start gap-2 font-semibold text-ink/90">
-                          <Waves size={14} className="mt-1 shrink-0 text-kiremit" />
-                          <span>{b.name}</span>
-                        </span>
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="flex items-start gap-2 font-semibold text-ink/90">
+                            <Waves size={14} className="mt-1 shrink-0 text-kiremit" />
+                            <span>{b.name}</span>
+                          </span>
+                          <Link
+                            href={`/${locale}${b.href}`}
+                            className="mt-0.5 shrink-0 text-[11px] font-bold text-kiremit hover:underline"
+                          >
+                            {b.guideLabel} →
+                          </Link>
+                        </div>
                         {b.description && (
                           <p className="mt-0.5 pl-6 text-xs leading-relaxed text-ink/65">{b.description}</p>
                         )}
@@ -177,17 +194,7 @@ export default async function BeachesPage(props: { params: Promise<{ locale: str
         <ToursOffer />
       </div>
 
-      <section className="mt-14 border-t border-ink/10 pt-10">
-        <h2 className="mb-6 font-display text-2xl italic text-ink">Sık Sorulan Sorular</h2>
-        <div className="space-y-5">
-          {faqItems.map((f) => (
-            <div key={f.q}>
-              <h3 className="text-base font-bold text-ink">{f.q}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-ink/75">{f.a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <FAQAccordion items={faqItems} title="Sık Sorulan Sorular" />
     </div>
   );
 }

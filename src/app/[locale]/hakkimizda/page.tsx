@@ -2,6 +2,7 @@ import { Locale, buildAlternates, buildPageSocialMeta, ui } from "@/lib/i18n";
 import { Route, ShieldCheck, Compass } from "lucide-react";
 import { SOCIAL_LINKS } from "@/lib/social";
 import SocialIcon from "@/components/SocialIcon";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
@@ -9,8 +10,8 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const title = ui(locale, "aboutUs");
   const description =
     locale === "tr"
-      ? "Yol Defteri, Türkiye'nin 85 şehir ve tatil beldesine dair veri odaklı, şeffaf bir seyahat rehberidir; her biri için gerçek bilgi ve rotalar sunar."
-      : "Yol Defteri is a data-driven, transparent travel guide covering 85 cities and resorts across Turkey, with real information and routes.";
+      ? "Yol Defterim, Türkiye'nin 85 şehir ve tatil beldesine dair veri odaklı gezi rehberidir. Gerçek karayolu mesafeleri, plajlar ve rota planları."
+      : "Yol Defterim is a data-driven, transparent travel guide covering 85 cities and resorts across Turkey, with real information and routes.";
 
   return {
     title,
@@ -51,12 +52,19 @@ export default async function AboutPage(props: { params: Promise<{ locale: strin
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+      <Breadcrumbs
+        withSchema
+        items={[
+          { label: tr ? "Ana Sayfa" : "Home", href: `/${locale}` },
+          { label: tr ? "Hakkımızda" : "About Us" },
+        ]}
+      />
       <div className="text-center mb-12">
         <h1 className="font-display text-4xl italic text-ink sm:text-5xl mb-4">{tr ? "Hakkımızda" : "About Us"}</h1>
         <p className="text-lg text-ink/75 max-w-2xl mx-auto font-medium">
           {tr
-            ? "Yol Defteri, Türkiye'nin 85 şehir ve tatil beldesi için yola çıkmadan önce okunacak bir gezi ve yol rehberidir."
-            : "Yol Defteri is a travel and road guide to read before you set out, covering 85 cities and resorts in Turkey."}
+            ? "Yol Defterim, Türkiye'nin 85 şehir ve tatil beldesi için yola çıkmadan önce okunacak bir gezi ve yol rehberidir."
+            : "Yol Defterim is a travel and road guide to read before you set out, covering 85 cities and resorts in Turkey."}
         </p>
       </div>
 
@@ -72,11 +80,11 @@ export default async function AboutPage(props: { params: Promise<{ locale: strin
         </div>
 
         <section className="space-y-4 border-t border-ink/10 pt-8">
-          <h2 className="font-display text-2xl italic text-ink">{tr ? "Neden Yol Defteri?" : "Why Yol Defteri?"}</h2>
+          <h2 className="font-display text-2xl italic text-ink">{tr ? "Neden Yol Defterim?" : "Why Yol Defterim?"}</h2>
           <p>
             {tr
-              ? "Gezi planı yaparken en çok sorulan sorular genellikle şunlardır: Oraya kaç km, kaç saat? Yolda nerede durulur? Gidince ne görülür? Yol Defteri bu soruları tek yerde, birbirine bağlı sayfalarla yanıtlar: iki şehir arasındaki mesafe sayfasından şehrin gezi rehberine, oradan yol üstü duraklara ve havalimanı transferlerine geçebilirsiniz."
-              : "The questions people ask most when planning a trip are: how far is it, where to stop on the way, and what to see on arrival. Yol Defteri answers them in one place, with connected pages: from a distance page to the city guide, then to stops along the way and airport transfers."}
+              ? "Gezi planı yaparken en çok sorulan sorular genellikle şunlardır: Oraya kaç km, kaç saat? Yolda nerede durulur? Gidince ne görülür? Yol Defterim bu soruları tek yerde, birbirine bağlı sayfalarla yanıtlar: iki şehir arasındaki mesafe sayfasından şehrin gezi rehberine, oradan yol üstü duraklara ve havalimanı transferlerine geçebilirsiniz."
+              : "The questions people ask most when planning a trip are: how far is it, where to stop on the way, and what to see on arrival. Yol Defterim answers them in one place, with connected pages: from a distance page to the city guide, then to stops along the way and airport transfers."}
           </p>
         </section>
 

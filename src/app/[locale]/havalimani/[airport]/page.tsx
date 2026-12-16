@@ -9,7 +9,8 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import AdSlot from "@/components/AdSlot";
 import CarRentalOffer from "@/components/CarRentalOffer";
 import { FlightOffer } from "@/components/TripOffers";
-import { jsonLd } from "@/lib/jsonLd";
+import JsonLd from "@/components/JsonLd";
+import { pickTitle, pickDescription } from "@/lib/seo";
 
 // "Antalya havalimanı Kemer kaç km" tipi transfer sorguları için (2026-10-02).
 // Mesafeler OSRM karayolu verisi (scripts/generate-airport-transfers.ts),
@@ -41,29 +42,25 @@ export async function generateMetadata(props: { params: Promise<{ airport: strin
   const base = airport.name.replace(/\s*\(.*?\)/g, "");
   const nearest = transfers[0];
   const names = transfers.map((t) => t.name);
-  const candidates = [
-    `${base} Ulaşım: ${names.slice(0, 2).join(", ")} Kaç Km, Kaç Dk?`,
-    `${base} Ulaşım: Merkeze Kaç Km, Kaç Dakika?`,
-    `${base} (${airport.iata}) Ulaşım ve Mesafeler`,
-    `${base} Ulaşım: Hangi Yere Kaç Km?`,
-  ];
   const title =
     locale === "tr"
-      ? candidates.find((t) => t.length <= 60) ?? candidates[candidates.length - 1]
+      ? pickTitle([
+          `${base} Ulaşım: ${names.slice(0, 2).join(", ")} Kaç Km?`,
+          `${base} Ulaşım: Merkeze Kaç Km, Kaç Dk?`,
+          `${base} (${airport.iata}) Ulaşım ve Mesafeler`,
+          `${base} Ulaşım Rehberi`,
+        ])
       : `${base} (${airport.iata}) transfers`;
-  const descriptionParts =
+  const description =
     locale === "tr"
-      ? [
-          `${airportFrom(airport)} (${airport.iata}) ${nearest.name} merkezine ${Math.round(nearest.distanceKm)} km (${shortDuration(nearest.durationMin)}).`,
-          ` ${ names.slice(0, 4).join(", ")} transfer süresi, taksi, servis ve araçla ulaşım tablosu.`,
-        ]
-      : [
-          `Road distance and transfer time from ${base} (${airport.iata}) to ${transfers.length} nearby destinations.`,
-        ];
-  const description = descriptionParts.reduce((acc, part) => (acc.length + part.length <= 160 ? acc + part : acc), "");
+      ? pickDescription([
+          `${airportFrom(airport)} (${airport.iata}) ${nearest.name} merkezine ${Math.round(nearest.distanceKm)} km (${shortDuration(nearest.durationMin)}). ${names.slice(0, 3).join(", ")} transfer süresi, servis ve taksi rehberi.`,
+          `${airportFrom(airport)} (${airport.iata}) ${nearest.name} ve çevre beldelere karayolu mesafeleri, transfer süresi, HAVAŞ servisi ve araçla ulaşım tablosu.`,
+        ])
+      : `Road distance and transfer time from ${base} (${airport.iata}) to ${transfers.length} nearby destinations.`;
   const path = `/havalimani/${airportSlug(airport)}`;
   return {
-    title: locale === "tr" ? { absolute: title } : title,
+    title,
     description,
     robots: buildRobots(locale),
     alternates: buildAlternates(locale, path),
@@ -123,7 +120,7 @@ export default async function AirportPage(props: { params: Promise<{ airport: st
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
+      <JsonLd data={schema} />
       <Breadcrumbs
         withSchema
         items={[

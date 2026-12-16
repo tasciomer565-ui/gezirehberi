@@ -1,4 +1,5 @@
 import { Locale, buildAlternates, buildPageSocialMeta, buildRobots } from "@/lib/i18n";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
@@ -6,8 +7,8 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const title = locale === "tr" ? "Kullanım Şartları" : "Terms of Use";
   const description =
     locale === "tr"
-      ? "Yol Defteri web sitesini kullanırken geçerli olan kullanım şartları; içeriklerin kullanımı, sorumluluk sınırları ve kullanıcı yükümlülükleri hakkında bilgi."
-      : "The terms of use that apply when using the Yol Defteri website — content usage, limitations of liability, and user obligations. Read before using the site.";
+      ? "Yol Defterim web sitesini kullanırken geçerli olan kullanım şartları; içeriklerin kullanımı, fikri mülkiyet, sorumluluk sınırları ve yasal haklar."
+      : "The terms of use that apply when using the Yol Defterim website — content usage, limitations of liability, and user obligations. Read before using the site.";
 
   return {
     title,
@@ -24,6 +25,13 @@ export default async function TermsOfUsePage(props: { params: Promise<{ locale: 
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+      <Breadcrumbs
+        withSchema
+        items={[
+          { label: locale === "tr" ? "Ana Sayfa" : "Home", href: `/${locale}` },
+          { label: locale === "tr" ? "Kullanım Şartları" : "Terms of Use" },
+        ]}
+      />
       <h1 className="font-display text-4xl italic text-ink sm:text-5xl mb-6 text-center">
         {locale === "tr" ? "Kullanım Şartları" : "Terms of Use"}
       </h1>
@@ -35,8 +43,8 @@ export default async function TermsOfUsePage(props: { params: Promise<{ locale: 
           </h2>
           <p>
             {locale === "tr"
-              ? "Yol Defteri'yi kullanarak bu kullanım şartlarını kabul etmiş sayılırsınız. Şartları kabul etmiyorsanız siteyi kullanmamanızı rica ederiz."
-              : "By using Yol Defteri, you accept these terms of use. If you do not agree to these terms, please do not use the site."}
+              ? "Yol Defterim'i kullanarak bu kullanım şartlarını kabul etmiş sayılırsınız. Şartları kabul etmiyorsanız siteyi kullanmamanızı rica ederiz."
+              : "By using Yol Defterim, you accept these terms of use. If you do not agree to these terms, please do not use the site."}
           </p>
         </section>
 
@@ -46,8 +54,8 @@ export default async function TermsOfUsePage(props: { params: Promise<{ locale: 
           </h2>
           <p>
             {locale === "tr"
-              ? "Yol Defteri, Türkiye'deki şehir ve bölgeler hakkında bilgilendirici seyahat rehberi içeriği sunan bir web sitesidir. Bir rezervasyon, bilet satışı veya seyahat acenteliği hizmeti değildir."
-              : "Yol Defteri is a website providing informational travel guide content about cities and regions in Turkey. It is not a booking, ticketing, or travel agency service."}
+              ? "Yol Defterim, Türkiye'deki şehir ve bölgeler hakkında bilgilendirici seyahat rehberi içeriği sunan bir web sitesidir. Bir rezervasyon, bilet satışı veya seyahat acenteliği hizmeti değildir."
+              : "Yol Defterim is a website providing informational travel guide content about cities and regions in Turkey. It is not a booking, ticketing, or travel agency service."}
           </p>
         </section>
 
@@ -79,8 +87,8 @@ export default async function TermsOfUsePage(props: { params: Promise<{ locale: 
           </h2>
           <p>
             {locale === "tr"
-              ? "Sitedeki editöryel metinler ve tasarım Yol Defteri'ne aittir. Görseller, kaynağı belirtilen üçüncü taraf sağlayıcılara (ör. Wikimedia Commons, Unsplash) aittir ve kendi lisans şartlarına tabidir."
-              : "The editorial text and design on the site belong to Yol Defteri. Images belong to the third-party providers credited as their source (e.g. Wikimedia Commons, Unsplash) and are subject to their own license terms."}
+              ? "Sitedeki editöryel metinler ve tasarım Yol Defterim'e aittir. Görseller, kaynağı belirtilen üçüncü taraf sağlayıcılara (ör. Wikimedia Commons, Unsplash) aittir ve kendi lisans şartlarına tabidir."
+              : "The editorial text and design on the site belong to Yol Defterim. Images belong to the third-party providers credited as their source (e.g. Wikimedia Commons, Unsplash) and are subject to their own license terms."}
           </p>
         </section>
 
@@ -90,8 +98,8 @@ export default async function TermsOfUsePage(props: { params: Promise<{ locale: 
           </h2>
           <p>
             {locale === "tr"
-              ? "Yol Defteri, sitedeki bilgilere dayanılarak alınan seyahat kararlarından veya üçüncü taraf işletme/hizmetlerden kaynaklanan zararlardan sorumlu tutulamaz. Site içeriği \"olduğu gibi\" sunulur."
-              : "Yol Defteri cannot be held liable for damages arising from travel decisions made based on information on the site, or from third-party businesses/services. Site content is provided \"as is\"."}
+              ? "Yol Defterim, sitedeki bilgilere dayanılarak alınan seyahat kararlarından veya üçüncü taraf işletme/hizmetlerden kaynaklanan zararlardan sorumlu tutulamaz. Site içeriği \"olduğu gibi\" sunulur."
+              : "Yol Defterim cannot be held liable for damages arising from travel decisions made based on information on the site, or from third-party businesses/services. Site content is provided \"as is\"."}
           </p>
         </section>
 

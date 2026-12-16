@@ -30,7 +30,7 @@ export function FlightOffer({ airportName, iata }: { airportName?: string; iata?
         Uçak bileti fiyatlarını gör →
       </a>
       <p className="mt-2 text-[11px] text-ink/65">
-        Ortaklık bağlantısı (Trip.com): bu bağlantıyla yapılan uçak bileti alımlarından Yol Defteri komisyon alabilir; sana ek ücret yansımaz.
+        Ortaklık bağlantısı (Trip.com): bu bağlantıyla yapılan uçak bileti alımlarından Yol Defterim komisyon alabilir; sana ek ücret yansımaz.
       </p>
     </aside>
   );
@@ -57,7 +57,7 @@ export function ToursOffer({ cityName }: { cityName?: string }) {
         Tur ve aktivite biletlerini incele →
       </a>
       <p className="mt-2 text-[11px] text-ink/65">
-        Ortaklık bağlantısı (Trip.com): bu bağlantıyla yapılan bilet ve tur rezervasyonlarından Yol Defteri komisyon alabilir; sana ek ücret yansımaz.
+        Ortaklık bağlantısı (Trip.com): bu bağlantıyla yapılan bilet ve tur rezervasyonlarından Yol Defterim komisyon alabilir; sana ek ücret yansımaz.
       </p>
     </aside>
   );

@@ -2,13 +2,15 @@ import { notFound } from "next/navigation";
 import Link from "@/components/PlainLink";
 import { MapPin, Route as RouteIcon } from "lucide-react";
 import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText, getDictionary, SITE_URL, ui } from "@/lib/i18n";
-import { getAllGuides, getGuideBySlug } from "@/lib/data/guides";
+import { getAllGuides, getGuideBySlug, type GuideArticle } from "@/lib/data/guides";
 import { allCities } from "@/lib/data/cities";
 import AdSlot from "@/components/AdSlot";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import JsonLd from "@/components/JsonLd";
+import FAQAccordion, { type FAQItem } from "@/components/FAQAccordion";
 import { getGuideDistanceLinks } from "@/lib/data/guideLinks";
 import { getNextGuideRoutes } from "@/lib/data/nextRoutes";
-import { jsonLd } from "@/lib/jsonLd";
+import { buildGuideSeo } from "@/lib/seo";
 import { SOCIAL_SAME_AS } from "@/lib/social";
 
 // Rehber gövdeleri düz metin; bölüm başlıkları kendi satırında BÜYÜK HARFLE
@@ -48,19 +50,79 @@ export async function generateMetadata(props: { params: Promise<{ slug: string; 
   const guide = getGuideBySlug(params.slug);
   if (!guide) return { title: ui(locale, "guideNotFound") };
 
-  // Rehber içeriği yalnızca Türkçe — önceden buildRobots(locale, true) ile 5
-  // dilde de indexlenebilir ve self-canonical'dı; Search Console'da (2026-09)
-  // Türkçe sorgular için /en/ kopyası TR'nin önüne geçiyordu (acil durum
-  // numaraları: EN 44 gösterim, TR 1). Artık site geneli kural: sadece
-  // çevrilmiş locale'ler (TR) indexleniyor, diğerleri noindex.
-  const title = guide.seoTitle ?? guide.title;
+  const seo = buildGuideSeo(guide);
   return {
-    title,
-    description: guide.summary,
+    title: seo.title,
+    description: seo.description,
     robots: buildRobots(locale),
     alternates: buildAlternates(locale, `/rehberler/${guide.slug}`),
-    ...buildPageSocialMeta(locale, `/rehberler/${guide.slug}`, title, guide.summary),
+    ...buildPageSocialMeta(locale, `/rehberler/${guide.slug}`, seo.title, seo.description, {
+      type: "article",
+    }),
   };
+}
+
+function buildGuideFaqs(
+  guide: GuideArticle,
+  sections: { heading?: string; text: string }[],
+  relatedCities: (typeof allCities)[number][],
+  distanceLinks: ReturnType<typeof getGuideDistanceLinks>
+): FAQItem[] {
+  const items: FAQItem[] = [];
+
+  if (distanceLinks.length > 0) {
+    const summaryPairs = distanceLinks
+      .slice(0, 4)
+      .map((l) => `${l.label} (~${Math.round(l.distanceKm)} km)`)
+      .join(", ");
+    items.push({
+      q: `${guide.seoTitle ?? guide.title} güzergahında şehirler arası mesafeler kaç km?`,
+      a: `Bu rota üzerindeki başlıca karayolu mesafeleri: ${summaryPairs}. Her güzergahın ayrıntılı sürüş süresi ve yakıt hesabı ilgili mesafe sayfalarında yer alır.`,
+    });
+  }
+
+  if (relatedCities.length > 0) {
+    items.push({
+      q: "Bu rehberde hangi şehir ve duraklar öne çıkıyor?",
+      a: `Rehber kapsamında öne çıkan duraklar: ${relatedCities.map((c) => c.name).join(", ")}. Her şehrin kendi rehber sayfasından gezilecek yerler, yöresel lezzetler ve ulaşım detaylarına ulaşabilirsiniz.`,
+    });
+  }
+
+  // Metindeki gerçek alt bölümlerden (ör. KAÇ GÜN, MEVSİM, SÜRÜŞ NOTLARI) SSS üret.
+  const headingPatterns: { re: RegExp; q: string }[] = [
+    { re: /KAÇ GÜN|TEK GÜNDE/i, q: "Bu rota veya gezi için kaç gün ayırmak gerekir?" },
+    { re: /MEVSİM|NE ZAMAN/i, q: "Bu gezi için en uygun mevsim hangisidir?" },
+    { re: /SÜRÜŞ|GÜZERGAH|YOLUN|ULAŞIM/i, q: "Güzergah ve sürüş koşullarında nelere dikkat edilmeli?" },
+    { re: /MALİYET|BÜTÇE|YAKIT/i, q: "Maliyet ve yakıt planlaması nasıl yapılmalı?" },
+  ];
+
+  for (const pat of headingPatterns) {
+    const sec = sections.find((s) => s.heading && pat.re.test(s.heading) && s.text.length > 40);
+    if (sec) {
+      const firstTwo = sec.text.replace(/\s+/g, " ").split(/(?<=[.!?])\s+/).slice(0, 2).join(" ");
+      items.push({ q: pat.q, a: firstTwo });
+    }
+  }
+
+  if (items.length < 3) {
+    items.push({
+      q: `${guide.title} neleri kapsıyor?`,
+      a: guide.summary,
+    });
+  }
+
+  // En az 3, en fazla 5 soru-cevap
+  if (items.length < 3) {
+    const firstParagraph = sections.find((s) => !s.heading && s.text.length > 40)?.text.replace(/\s+/g, " ");
+    if (firstParagraph) {
+      items.push({
+        q: "Yola çıkmadan önce bilinmesi gereken en önemli nokta nedir?",
+        a: firstParagraph.split(/(?<=[.!?])\s+/).slice(0, 2).join(" "),
+      });
+    }
+  }
+
+  return items.slice(0, 5);
 }
 
 export default async function GuideDetailPage(props: { params: Promise<{ slug: string; locale: string }> }) {
@@ -83,11 +145,9 @@ export default async function GuideDetailPage(props: { params: Promise<{ slug: s
   const distanceLinks = locale === "tr" ? getGuideDistanceLinks(guide) : [];
   const nextGuides = locale === "tr" ? getNextGuideRoutes(guide, 3) : [];
 
-  // Bulgu: hiçbir rehber sayfasında (eski ya da yeni) JSON-LD structured
-  // data yoktu — şehir sayfalarındaki (TouristDestination/BreadcrumbList)
-  // desene uyacak şekilde gerçek bir Article şeması ekleniyor. Uydurma
-  // yazar/kurum bilgisi yok — sadece gerçek, doğrulanabilir alanlar
-  // (başlık, özet, gerçek yayın tarihi, site kimliği).
+  const parsedSections = parseGuideBody(guide.body);
+  const faqItems = locale === "tr" ? buildGuideFaqs(guide, parsedSections, relatedCities, distanceLinks) : [];
+
   const dict = getDictionary(locale);
   const pageUrl = `${SITE_URL}/${locale}/rehberler/${guide.slug}`;
   const articleSchema = {
@@ -95,13 +155,11 @@ export default async function GuideDetailPage(props: { params: Promise<{ slug: s
     "@type": "Article",
     "headline": guide.title,
     "description": guide.summary,
+    "inLanguage": locale === "tr" ? "tr-TR" : locale,
     "datePublished": guide.publishedAt,
     "dateModified": guide.updatedAt ?? guide.publishedAt,
     "url": pageUrl,
     "mainEntityOfPage": pageUrl,
-    // Google'ın Article için önerdiği alanlar. Yazar olarak uydurma bir kişi
-    // değil, içeriği gerçekten yayımlayan kurum (site) gösteriliyor; görsel,
-    // sayfanın og:image'ı olan markalı görsel.
     "image": [`${SITE_URL}/${locale}/opengraph-image`],
     "author": {
       "@type": "Organization",
@@ -112,17 +170,60 @@ export default async function GuideDetailPage(props: { params: Promise<{ slug: s
       "@type": "Organization",
       "name": dict.nav.logo,
       "url": SITE_URL,
-      "logo": { "@type": "ImageObject", "url": `${SITE_URL}/icon` },
+      "logo": {
+        "@type": "ImageObject",
+        "url": `${SITE_URL}/logo-512.png`,
+        "width": 512,
+        "height": 512,
+      },
       "sameAs": SOCIAL_SAME_AS,
     },
   };
 
+  const faqSchema =
+    faqItems.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": faqItems.map((f) => ({
+            "@type": "Question",
+            "name": f.q,
+            "acceptedAnswer": { "@type": "Answer", "text": f.a },
+          })),
+        }
+      : null;
+
+  // Çok duraklı araç rotalarında TouristTrip yapısal verisi de eklenir.
+  const tripSchema =
+    locale === "tr" && relatedCities.length >= 2 && distanceLinks.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "TouristTrip",
+          "name": guide.title,
+          "description": guide.summary,
+          "url": pageUrl,
+          "touristType": ["Araçla Seyahat Edenler", "Kültür ve Doğa Gezginleri"],
+          "itinerary": {
+            "@type": "ItemList",
+            "numberOfItems": relatedCities.length,
+            "itemListElement": relatedCities.map((c, idx) => ({
+              "@type": "ListItem",
+              "position": idx + 1,
+              "item": {
+                "@type": "TouristDestination",
+                "name": c.name,
+                "url": `${SITE_URL}/${locale}/bolgeler/${c.regionSlug}/${c.slug}`,
+              },
+            })),
+          },
+        }
+      : null;
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(articleSchema) }}
-      />
+      <JsonLd data={articleSchema} />
+      {faqSchema && <JsonLd data={faqSchema} />}
+      {tripSchema && <JsonLd data={tripSchema} />}
       <Breadcrumbs
         withSchema
         items={[
@@ -134,7 +235,7 @@ export default async function GuideDetailPage(props: { params: Promise<{ slug: s
       <h1 className="font-display text-3xl italic text-ink sm:text-4xl mb-4">{guide.title}</h1>
       <p className="text-base text-ink/65 mb-8">{guide.summary}</p>
       <div className="max-w-none text-ink/80 leading-relaxed">
-        {parseGuideBody(guide.body).map((block, i) =>
+        {parsedSections.map((block, i) =>
           block.heading ? (
             <section key={i} className="mt-8">
               <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-kiremit">{block.heading}</h2>
@@ -181,6 +282,8 @@ export default async function GuideDetailPage(props: { params: Promise<{ slug: s
           </ul>
         </div>
       )}
+
+      {faqItems.length > 0 && <FAQAccordion items={faqItems} title="Sık Sorulan Sorular" />}
 
       {relatedCities.length > 0 && (
         <div className="mt-12 border-t border-ink/10 pt-8">

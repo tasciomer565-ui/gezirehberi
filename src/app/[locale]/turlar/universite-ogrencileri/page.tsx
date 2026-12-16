@@ -52,7 +52,7 @@ export default async function StudentToursPage(props: { params: Promise<{ locale
     },
     {
       q: "Nasıl kayıt olunur?",
-      a: "Sayfadaki WhatsApp butonuyla bize yazarsınız; kaydınızı alıp tur organizatörüne iletiriz. Ödeme, sözleşme ve fatura organizatör ve acente üzerinden yapılır; Yol Defteri ödeme almaz.",
+      a: "Sayfadaki WhatsApp butonuyla bize yazarsınız; kaydınızı alıp tur organizatörüne iletiriz. Ödeme, sözleşme ve fatura organizatör ve acente üzerinden yapılır; Yol Defterim ödeme almaz.",
     },
   ];
   const faqSchema = {

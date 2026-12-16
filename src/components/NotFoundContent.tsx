@@ -6,6 +6,7 @@ import Link from "@/components/PlainLink";
 import SearchBar from "@/components/SearchBar";
 import { LOCALES, Locale, translateDataText, ui } from "@/lib/i18n";
 import type { SearchableCity } from "@/lib/search";
+import { TITLE_SUFFIX } from "@/lib/metaText";
 
 // 404 içeriği (2026-12-14): statik sitede tüm diller için tek bir 404.html
 // var (Cloudflare her eksik adreste onu döner). Dil bu yüzden adresten,
@@ -27,7 +28,7 @@ export default function NotFoundContent({ searchIndex, links }: { searchIndex: S
   useEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
-    document.title = `${ui(locale, "pageNotFound")} | Yol Defteri`;
+    document.title = `${ui(locale, "pageNotFound")}${TITLE_SUFFIX}`;
   }, [locale]);
 
   return (

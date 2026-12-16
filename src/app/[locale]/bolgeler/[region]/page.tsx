@@ -7,15 +7,17 @@ import { getRegion, regions } from "@/lib/data/regions";
 import { getCitiesByRegion } from "@/lib/data/cities";
 import { RegionSlug } from "@/lib/types";
 import PlaceholderImage from "@/components/PlaceholderImage";
-import { getDictionary, Locale, translateDataText, buildAlternates, SITE_URL, ui } from "@/lib/i18n";
+import { getDictionary, Locale, translateDataText, buildAlternates, buildPageSocialMeta, SITE_URL, ui } from "@/lib/i18n";
 import { REGION_IMAGES, absoluteImageUrl } from "@/lib/cityImages";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import KnownForSection from "@/components/KnownForSection";
 import { getRegionCulture } from "@/lib/data/regionCulture";
 import AdSlot from "@/components/AdSlot";
 import { getRegionTopAttractions, getRegionDistances } from "@/lib/data/regionHighlights";
+import { getBeachesForRegion } from "@/lib/data/beaches";
 import { formatDuration } from "@/lib/data/distances";
-import { jsonLd } from "@/lib/jsonLd";
+import { buildRegionSeo } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
 
 export async function generateMetadata(props: { params: Promise<{ region: string; locale: string }> }) {
   const params = await props.params;
@@ -38,47 +40,32 @@ export async function generateMetadata(props: { params: Promise<{ region: string
     ? `${guideSuffix} ${translateDataText(region.name, locale)}`
     : `${translateDataText(region.name, locale)} ${guideSuffix}`;
   let description = translateDataText(region.description, locale);
-  // TR: baskın arama kalıbı "X bölgesi gezilecek yerler" — şehir sayfalarıyla
-  // aynı yaklaşım (2026-09-29). Açıklama bölgenin gerçek must-see yerlerini
-  // sayıyor; marka eki dahil 60 / açıklama 155 karakter sınırı.
   if (locale === "tr") {
-    const MAX_TITLE = 60 - " | Yol Defteri".length;
-    const titleCandidates = [
-      `${region.name} Bölgesi Gezilecek Yerler ve Şehirler`,
-      `${region.name} Bölgesi Gezilecek Yerler`,
-    ];
-    title = titleCandidates.find((t) => t.length <= MAX_TITLE) ?? titleCandidates[titleCandidates.length - 1];
     const names = getRegionTopAttractions(region.slug, 4).map((a) => a.attraction.name);
     const cityCount = getCitiesByRegion(region.slug).length;
-    const tail = ` ${cityCount} şehir rehberi ve şehirler arası mesafeler.`;
-    description =
-      [4, 3, 2, 1]
-        .map((n) => `${region.name} Bölgesi gezilecek yerler: ${names.slice(0, n).join(", ")} ve daha fazlası.${tail}`)
-        .find((d) => d.length <= 155) ?? description;
+    const hasBeaches = getBeachesForRegion(region.slug).length > 0;
+    const seo = buildRegionSeo({
+      regionName: region.name,
+      cityCount,
+      topPlaces: names,
+      hasBeaches,
+    });
+    title = seo.title;
+    description = seo.description;
   }
-  const pageUrl = `${SITE_URL}/${locale}/bolgeler/${region.slug}`;
+  const path = `/bolgeler/${region.slug}`;
   return {
     title,
     description,
-    alternates: buildAlternates(locale, `/bolgeler/${region.slug}`),
-    openGraph: {
-      url: pageUrl,
-      title,
-      description,
-      images: [
-        {
-          url: absoluteImageUrl(regionImg),
-          width: 960,
-          height: 450,
-          alt: translateDataText(region.name, locale),
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
+    alternates: buildAlternates(locale, path),
+    ...buildPageSocialMeta(locale, path, title, description, {
+      image: {
+        url: absoluteImageUrl(regionImg),
+        width: 960,
+        height: 450,
+        alt: locale === "tr" ? `${region.name} Bölgesi gezi rehberi` : translateDataText(region.name, locale),
+      },
+    }),
   };
 }
 
@@ -141,7 +128,7 @@ export default async function RegionPage(props: {
           },
           {
             q: `${region.name} Bölgesi'nde hangi şehirleri gezebilirim?`,
-            a: `Yol Defteri'nde ${region.name} Bölgesi için ${cities.length} şehir ve destinasyon rehberi var: ${cities
+            a: `Yol Defterim'de ${region.name} Bölgesi için ${cities.length} şehir ve destinasyon rehberi var: ${cities
               .map((c) => c.name)
               .join(", ")}.`,
           },
@@ -178,11 +165,24 @@ export default async function RegionPage(props: {
     })),
   };
 
+  const touristDestinationSchema = {
+    "@context": "https://schema.org",
+    "@type": "TouristDestination",
+    "name": locale === "tr" ? `${region.name} Bölgesi` : regionName,
+    "description": translateDataText(region.description, locale),
+    "url": `${SITE_URL}/${locale}/bolgeler/${region.slug}`,
+    "image": bgImage,
+    "containsPlace": cities.map((c) => ({
+      "@type": "TouristDestination",
+      "name": translateDataText(c.name, locale),
+      "url": `${SITE_URL}/${locale}/bolgeler/${region.slug}/${c.slug}`,
+    })),
+  };
+
   return (
     <div data-region={region.slug}>
-      {faqItems.length > 0 && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }} />
-      )}
+      <JsonLd data={touristDestinationSchema} />
+      {faqItems.length > 0 && <JsonLd data={faqSchema} />}
       <div className="relative h-64 text-paper sm:h-80 overflow-hidden">
         {/* Background Image with dark overlay */}
         <div className="absolute inset-0 z-0">
@@ -190,7 +190,7 @@ export default async function RegionPage(props: {
             src={bgImage}
             alt={locale === "tr" ? `${region.name} Bölgesi gezi rehberi` : translateDataText(region.name, locale)}
             fill
-            loading="eager"
+            priority
             fetchPriority="high"
             sizes="100vw"
             className="object-cover filter brightness-[0.7] contrast-[1.02]"

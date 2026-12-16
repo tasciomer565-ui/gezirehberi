@@ -24,31 +24,31 @@ export default function CookieConsentBanner() {
 
   const t = {
     tr: {
-      text: "Yol Defteri; temel site işlevleri, ziyaret istatistikleri (Google Analytics) ve reklamlar (Google AdSense) için çerez kullanır.",
+      text: "Yol Defterim; temel site işlevleri, ziyaret istatistikleri (Google Analytics) ve reklamlar (Google AdSense) için çerez kullanır.",
       accept: "Kabul Et",
       decline: "Reddet",
       policy: "Çerez Politikası",
     },
     en: {
-      text: "Yol Defteri uses cookies for core site features, visitor statistics (Google Analytics) and ads (Google AdSense).",
+      text: "Yol Defterim uses cookies for core site features, visitor statistics (Google Analytics) and ads (Google AdSense).",
       accept: "Accept",
       decline: "Decline",
       policy: "Cookie Policy",
     },
     de: {
-      text: "Yol Defteri verwendet Cookies für Kernfunktionen, Besucherstatistiken (Google Analytics) und Werbung (Google AdSense).",
+      text: "Yol Defterim verwendet Cookies für Kernfunktionen, Besucherstatistiken (Google Analytics) und Werbung (Google AdSense).",
       accept: "Akzeptieren",
       decline: "Ablehnen",
       policy: "Cookie-Richtlinie",
     },
     ar: {
-      text: "يستخدم Yol Defteri ملفات تعريف الارتباط للوظائف الأساسية للموقع وإحصاءات الزوار (Google Analytics) والإعلانات (Google AdSense).",
+      text: "يستخدم Yol Defterim ملفات تعريف الارتباط للوظائف الأساسية للموقع وإحصاءات الزوار (Google Analytics) والإعلانات (Google AdSense).",
       accept: "قبول",
       decline: "رفض",
       policy: "سياسة ملفات تعريف الارتباط",
     },
     ru: {
-      text: "Yol Defteri использует файлы cookie для основных функций сайта, статистики посещений (Google Analytics) и рекламы (Google AdSense).",
+      text: "Yol Defterim использует файлы cookie для основных функций сайта, статистики посещений (Google Analytics) и рекламы (Google AdSense).",
       accept: "Принять",
       decline: "Отклонить",
       policy: "Политика использования cookie",
@@ -59,6 +59,7 @@ export default function CookieConsentBanner() {
 
   return (
     <div
+      data-nosnippet=""
       className="no-print fixed bottom-0 left-0 right-0 z-[60] border-t border-ink/10 bg-paper/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.08)]"
       role="dialog"
       aria-live="polite"

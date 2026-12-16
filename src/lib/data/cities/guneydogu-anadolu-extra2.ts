@@ -1282,7 +1282,7 @@ export const guneydoguAnadoluExtra2Cities: City[] = [
     attractions: [
       {
         id: "adiyaman-nemrut",
-        name: "Nemrut Dağı",
+        name: "Nemrut Dağı Milli Parkı",
         category: "historical",
         description: "MÖ 1. yüzyıldan kalma, dev tanrı ve kral heykelleriyle ünlü zirve tapınağı",
         longDescription: "2.150 metre zirvede, Kommagene Kralı I. Antiochos'un inşa ettirdiği bu anıt mezar, dev taş heykelleri ve gün doğumunda oluşan büyülü ışıkla dünyaca ünlü bir UNESCO Dünya Mirası alanı.",
@@ -1351,23 +1351,6 @@ export const guneydoguAnadoluExtra2Cities: City[] = [
         importance: "should-see",
         tips: ["Kabartmaya çıkan patika diktir, su alın"],
         accessibility: "Tırmanış gerektirir",
-      },
-      {
-        id: "adiyaman-nemrut-dagi",
-        name: "Nemrut Dağı Milli Parkı",
-        category: "historical",
-        description: "UNESCO listesinde, 2.150 metrede dev tanrı heykelleri",
-        longDescription: "Kommagene Kralı Antiochos'un mezar tümülüsünü çevreleyen dev tanrı heykelleri, doğu ve batı teraslarında gün doğumu ve batımıyla izleniyor.",
-        images: [],
-        location: { lat: 37.9806, lng: 38.7411 },
-        address: "Kâhta, Adıyaman",
-        openingHours: "Gün doğumu - gün batımı",
-        entranceFee: "150 TL",
-        duration: "3-4 saat",
-        bestTime: "Mayıs-Ekim",
-        importance: "must-see",
-        tips: ["Gün doğumu için gece 03:00'te yola çıkılır", "Zirvede çok soğuk ve rüzgarlı, mont şart"],
-        accessibility: "Zorlu yokuş tırmanışı",
       },
       {
         id: "adiyaman-perre",

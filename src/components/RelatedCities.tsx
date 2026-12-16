@@ -40,6 +40,7 @@ export default function RelatedCities({
         <PlaceholderImage
           seed={city.slug}
           regionSlug={city.regionSlug}
+          alt={locale === "tr" ? `${city.name} gezi rehberi` : translateDataText(city.name, locale)}
           aspect="square"
           sizes="48px"
           className="h-12 w-12"

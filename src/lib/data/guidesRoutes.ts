@@ -8,7 +8,7 @@ export const routeGuides: GuideArticle[] = [
   {
     slug: "istanbul-kapadokya-arabayla-rota",
     title: "İstanbul'dan Kapadokya'ya Arabayla: Rota, Süre ve Mola Önerileri",
-    seoTitle: "İstanbul Kapadokya Arabayla: Rota ve Mola",
+    seoTitle: "İstanbul - Kapadokya Arabayla Rota: Durak ve Süre",
     summary:
       "İstanbul'dan Kapadokya'ya yaklaşık 728 km: hangi yoldan gidilir, ne kadar sürer, nerede mola verilir ve yolu bölmek isteyenler için Ankara ve Tuz Gölü seçenekleri.",
     publishedAt: "2026-10-20",
@@ -36,7 +36,7 @@ Dönüşte aynı yolu kullanabilir ya da Ankara yerine Konya üzerinden güney r
   {
     slug: "antalya-kas-sahil-yolu-duraklar",
     title: "Antalya'dan Kaş'a Sahil Yolu: Yol Üstü Duraklar ve Süre Planı",
-    seoTitle: "Antalya Kaş Sahil Yolu: Duraklar ve Süre",
+    seoTitle: "Antalya - Kaş Arabayla Rota: Duraklar, Km ve Süre",
     summary:
       "Antalya–Kaş yaklaşık 187 km: Kemer, Phaselis, Olympos, Adrasan, Finike ve Demre gibi yol üstü duraklarla bir günlük ya da iki günlük sahil rotası planı.",
     publishedAt: "2026-10-20",
@@ -65,7 +65,7 @@ Kaş'tan Fethiye'ye yaklaşık 106 km, 1 saat 40 dakikadır; Antalya–Fethiye i
   {
     slug: "karadeniz-sahil-yolu-samsun-trabzon-rize",
     title: "Karadeniz Sahil Yolu: Samsun'dan Trabzon ve Rize'ye Rota Rehberi",
-    seoTitle: "Karadeniz Sahil Yolu: Samsun Trabzon Rize",
+    seoTitle: "Samsun - Rize Arabayla Rota: Duraklar, Km ve Süre",
     summary:
       "Samsun–Trabzon yaklaşık 326 km, Trabzon–Rize yaklaşık 81 km: sahil yolunun karakteri, mola noktaları, yayla ve vadi çıkışları ve mevsim önerileri.",
     publishedAt: "2026-10-20",
@@ -93,7 +93,7 @@ ROTAYI UZATMAK İSTERSENİZ
   {
     slug: "ege-akdeniz-kiyi-rotasi-izmir-bodrum-marmaris-fethiye",
     title: "İzmir'den Fethiye'ye Ege ve Akdeniz Kıyı Rotası: Bodrum ve Marmaris Dahil",
-    seoTitle: "İzmir Fethiye Kıyı Rotası: Bodrum, Marmaris",
+    seoTitle: "İzmir - Fethiye Arabayla Rota: Duraklar ve Süre",
     summary:
       "İzmir–Bodrum 234 km, Bodrum–Marmaris 164 km, Marmaris–Fethiye 129 km: bir haftalık kıyı rotası için etap süreleri, nerede kaç gece kalınır ve yol notları.",
     publishedAt: "2026-10-20",
@@ -119,7 +119,7 @@ Rotayı tek yönlü yapıp dönüşü uçakla Dalaman, Bodrum ya da İzmir haval
   {
     slug: "arabayla-seyahat-planlama-rehberi",
     title: "Türkiye'de Arabayla Seyahat Planlama Rehberi: Süre, Mola ve Yakıt Hesabı",
-    seoTitle: "Arabayla Seyahat Planlama: Süre ve Yakıt",
+    seoTitle: "Arabayla Rota Planlama Rehberi: Süre, Mola, Yakıt",
     summary:
       "Uzun yolculuğa çıkmadan önce: trafiksiz süre neden gerçeğinden kısadır, mola aralığı, yakıt tüketimi hesabı, otoyol geçişi ve mevsime göre hazırlık listesi.",
     publishedAt: "2026-10-20",

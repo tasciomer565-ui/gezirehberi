@@ -1,28 +1,36 @@
 import Link from "@/components/PlainLink";
-import { Route as RouteIcon, ArrowRight, BookOpen, Plane, Compass } from "lucide-react";
+import { Route as RouteIcon, ArrowRight, BookOpen, Plane, Compass, Waves, Scale } from "lucide-react";
 import type { City } from "@/lib/types";
 import { getNextCityRoutes, getRouteGuidesForCity } from "@/lib/data/nextRoutes";
+import { getGuidesForCity } from "@/lib/data/guides";
+import { getBeachesForCity, getBeachesForRegion } from "@/lib/data/beaches";
 import { getDayTripSlugs } from "@/lib/data/dayTrips";
 import { getCityAirports, airportSlug } from "@/lib/data/airports";
 import { getAirportPageSlugs } from "@/lib/data/airportTransfers";
 import { formatDuration, getDistanceLinksForCity, CITY_TABLE_MIN_ROWS } from "@/lib/data/distances";
 import { ablative, dative } from "@/lib/trSuffix";
 
-// "İlgili Rota ve Mesafeler" + "Sıradaki Rota Önerisi" (2026-11-02): şehir
-// sayfasından, kullanıcıyı sitede tutacak en alakalı sonraki adımlar —
-// en yakın aynı bölge durakları (gerçek km/süre), rota rehberleri, günübirlik
-// gezi sayfası, illere mesafe tablosu ve havalimanı transferi. Yalnızca TR;
-// olmayan veri gösterilmez.
+// "İlgili Rota ve Mesafeler" + "Sıradaki Rota Önerisi": şehir sayfasından
+// kullanıcıyı ve tarayıcıyı sitede tutacak çapraz bağlantılar — mesafe tablosu,
+// plajlar, en yakın havalimanı, şehir karşılaştırma, günübirlik ve rota rehberleri.
 export default function CityRelatedRoutes({ city, locale }: { city: City; locale: string }) {
   const next = getNextCityRoutes(city.slug, 3);
-  const routeGuides = getRouteGuidesForCity(city.slug, 3);
+  const routeGuides = [
+    ...getRouteGuidesForCity(city.slug, 3),
+    ...getGuidesForCity(city.slug),
+  ]
+    .filter((g, i, arr) => arr.findIndex((x) => x.slug === g.slug) === i)
+    .slice(0, 3);
   const hasDayTrips = getDayTripSlugs().includes(city.slug);
   const distanceRows = getDistanceLinksForCity(city.slug);
   const hasDistanceTable = distanceRows.length >= CITY_TABLE_MIN_ROWS;
   const airport = getCityAirports(city.slug)[0];
   const airportPages = new Set(getAirportPageSlugs());
   const airportHref = airport && airportPages.has(airportSlug(airport.airport)) ? `/${locale}/havalimani/${airportSlug(airport.airport)}` : undefined;
-  if (next.length === 0 && routeGuides.length === 0 && !hasDayTrips && !hasDistanceTable && !airportHref) return null;
+  const cityBeaches = getBeachesForCity(city.slug);
+  const regionBeaches = getBeachesForRegion(city.regionSlug);
+  const comparePeer = next[0] ?? (distanceRows[0] ? { slug: distanceRows[0].otherCitySlug, name: distanceRows[0].otherCityName } : undefined);
+  if (next.length === 0 && routeGuides.length === 0 && !hasDayTrips && !hasDistanceTable && !airportHref && cityBeaches.length === 0 && regionBeaches.length === 0) return null;
 
   const [primary, ...others] = next;
   return (
@@ -95,8 +103,33 @@ export default function CityRelatedRoutes({ city, locale }: { city: City; locale
           <Link href={airportHref} className="flex items-start gap-2 rounded-xl border border-ink/10 bg-paper p-4 text-sm shadow-sm hover:border-kiremit/40">
             <Plane size={15} className="mt-0.5 shrink-0 text-kiremit" />
             <span>
-              <span className="block text-xs font-bold uppercase tracking-wider text-kiremit">Havalimanı</span>
+              <span className="block text-xs font-bold uppercase tracking-wider text-kiremit">En Yakın Havalimanı</span>
               <span className="font-bold text-ink">{airport.airport.name} ulaşım ve mesafeler</span>
+            </span>
+          </Link>
+        )}
+        {(cityBeaches.length > 0 || regionBeaches.length > 0) && (
+          <Link href={`/${locale}/plajlar#${city.regionSlug}`} className="flex items-start gap-2 rounded-xl border border-ink/10 bg-paper p-4 text-sm shadow-sm hover:border-kiremit/40">
+            <Waves size={15} className="mt-0.5 shrink-0 text-kiremit" />
+            <span>
+              <span className="block text-xs font-bold uppercase tracking-wider text-kiremit">Plajlar ve Koylar</span>
+              <span className="font-bold text-ink">
+                {cityBeaches.length > 0
+                  ? `${city.name} plajları ve koyları (${cityBeaches.length} sahil)`
+                  : `${city.region} Bölgesi plajları (${regionBeaches.length} sahil)`}
+              </span>
+            </span>
+          </Link>
+        )}
+        {comparePeer && (
+          <Link
+            href={`/${locale}/karsilastir?a=${city.slug}&b=${comparePeer.slug}`}
+            className="flex items-start gap-2 rounded-xl border border-ink/10 bg-paper p-4 text-sm shadow-sm hover:border-kiremit/40"
+          >
+            <Scale size={15} className="mt-0.5 shrink-0 text-kiremit" />
+            <span>
+              <span className="block text-xs font-bold uppercase tracking-wider text-kiremit">Karşılaştırma</span>
+              <span className="font-bold text-ink">{city.name} vs {comparePeer.name} şehir karşılaştırması</span>
             </span>
           </Link>
         )}

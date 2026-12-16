@@ -7,7 +7,7 @@ export const routeGuides2: GuideArticle[] = [
   {
     slug: "gaziantep-sanliurfa-mardin-diyarbakir-rotasi",
     title: "Gaziantep, Şanlıurfa, Mardin ve Diyarbakır Rotası: Güneydoğu'da Araçla Gezi Planı",
-    seoTitle: "Gaziantep Mardin Rotası: Şanlıurfa, Diyarbakır",
+    seoTitle: "Gaziantep - Mardin Arabayla Rota: Durak ve Süre",
     summary:
       "Gaziantep–Mardin yaklaşık 333 km: Şanlıurfa, Harran, Mardin ve Diyarbakır üzerinden dört şehirlik Güneydoğu rotası, etap süreleri ve şehir şehir görülecekler.",
     publishedAt: "2026-11-02",
@@ -38,7 +38,7 @@ Dört şehri rahatça görmek için en az 4–5 gün planlayın: Gaziantep 1 gü
   {
     slug: "erzurum-kars-van-dogu-anadolu-rotasi",
     title: "Erzurum, Kars ve Van Rotası: Doğu Anadolu'da Araçla Gezi Rehberi",
-    seoTitle: "Erzurum Kars Van Rotası: Doğu Anadolu Gezisi",
+    seoTitle: "Erzurum - Van Arabayla Rota: Duraklar, Km ve Süre",
     summary:
       "Erzurum–Kars yaklaşık 205 km, Kars–Van yaklaşık 362 km: Doğu Anadolu'nun uzun mesafeli rotası için etap süreleri, Ani Ören Yeri, Van Gölü ve kış koşulları.",
     publishedAt: "2026-11-02",
@@ -69,7 +69,7 @@ Van'dan Bitlis üzerinden Batman ve Diyarbakır yönüne devam ederek Güneydoğ
   {
     slug: "goller-yoresi-antalya-isparta-burdur-rotasi",
     title: "Göller Yöresi Rotası: Antalya'dan Isparta ve Burdur'a Salda ve Eğirdir Gezisi",
-    seoTitle: "Göller Yöresi Rotası: Isparta, Burdur, Salda",
+    seoTitle: "Antalya - Isparta Arabayla Rota: Salda ve Süre",
     summary:
       "Antalya–Burdur yaklaşık 127 km, Burdur–Isparta yaklaşık 30 km: Salda Gölü, Eğirdir, Kovada ve Sagalassos'u kapsayan bir ya da iki günlük rota planı.",
     publishedAt: "2026-11-02",
@@ -100,7 +100,7 @@ Bir günlük plan: Antalya–Burdur (Salda), akşam Isparta ya da dönüş. İki
   {
     slug: "samsun-amasya-tokat-sivas-ic-karadeniz-rotasi",
     title: "Samsun'dan Amasya, Tokat ve Sivas'a İç Karadeniz Rotası",
-    seoTitle: "Samsun Amasya Tokat Sivas Rotası",
+    seoTitle: "Samsun - Sivas Arabayla Rota: Duraklar ve Süre",
     summary:
       "Samsun–Tokat yaklaşık 239 km, Amasya–Tokat yaklaşık 114 km, Tokat–Sivas yaklaşık 107 km: Osmanlı ve Selçuklu mirasının izlendiği iç Karadeniz rotası.",
     publishedAt: "2026-11-02",
@@ -131,7 +131,7 @@ Samsun–Amasya–Tokat–Sivas hattı için 3–4 gün idealdir. Hızlı bir pl
   {
     slug: "kapadokya-3-gunluk-arac-rotasi",
     title: "Kapadokya'da 3 Günlük Araç Rotası: Göreme, Derinkuyu, Ihlara ve Çevresi",
-    seoTitle: "Kapadokya 3 Günlük Rota: Göreme, Ihlara",
+    seoTitle: "Kapadokya Arabayla 3 Günlük Rota: Duraklar ve Km",
     summary:
       "Aksaray–Kapadokya yaklaşık 87 km, Kayseri–Kapadokya yaklaşık 72 km, Niğde–Kapadokya yaklaşık 93 km: üç günlük araç rotası, Göreme, Zelve, Derinkuyu ve Ihlara.",
     publishedAt: "2026-11-02",

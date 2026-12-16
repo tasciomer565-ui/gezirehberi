@@ -122,6 +122,14 @@ export default function PlaceholderImage({
   const Icon = resolvedKind ? KIND_ICON[resolvedKind] : ImageIcon;
   const bigIcon = Math.max(iconSize, aspect === "square" ? 40 : 44);
 
+  const dimensions =
+    aspect === "square"
+      ? { width: 600, height: 600 }
+      : aspect === "wide"
+      ? { width: 840, height: 360 }
+      : { width: 640, height: 360 };
+  const resolvedAlt = alt?.trim() || (label ? `${label} fotoğrafı` : "Türkiye gezi fotoğrafı");
+
   return (
     <div
       className={`relative w-full overflow-hidden ${aspectClass} ${className}`}
@@ -134,7 +142,9 @@ export default function PlaceholderImage({
         <img
           src={imgUrl}
           srcSet={coverSrcSet(imgUrl)}
-          alt={alt ?? label ?? ""}
+          alt={resolvedAlt}
+          width={dimensions.width}
+          height={dimensions.height}
           sizes={sizes}
           loading="lazy"
           decoding="async"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "@/components/PlainLink";
 import { ArrowRight, MapPinned, UtensilsCrossed, BedDouble } from "lucide-react";
 import { getDictionary, Locale } from "@/lib/i18n";
@@ -53,13 +53,28 @@ function CitySelect({
   );
 }
 
+function subscribeNoop() {
+  return () => {};
+}
+
 export default function CityComparator({ cities, locale }: CityComparatorProps) {
   const dict = getDictionary(locale as Locale);
   const t = dict.city;
   const sorted = [...cities].sort((a, b) => a.name.localeCompare(b.name, "tr"));
 
-  const [slugA, setSlugA] = useState(sorted[0]?.slug ?? "");
-  const [slugB, setSlugB] = useState(sorted[1]?.slug ?? "");
+  // /karsilastir?a=izmir&b=antalya ön seçimi (mesafe tablosundaki "Karşılaştır"
+  // bağlantısı). Statik sayfada sorgu yalnızca istemcide okunur; sunucu ve
+  // hidrasyon anlık görüntüsü boş olduğundan hidrasyon uyumsuzluğu olmaz.
+  const search = useSyncExternalStore(subscribeNoop, () => window.location.search, () => "");
+  const params = new URLSearchParams(search);
+  const fromQuery = (key: string) => {
+    const v = params.get(key);
+    return v && sorted.some((c) => c.slug === v) ? v : undefined;
+  };
+  const [pickA, setSlugA] = useState<string | null>(null);
+  const [pickB, setSlugB] = useState<string | null>(null);
+  const slugA = pickA ?? fromQuery("a") ?? sorted[0]?.slug ?? "";
+  const slugB = pickB ?? fromQuery("b") ?? sorted[1]?.slug ?? "";
 
   const cityA = sorted.find((c) => c.slug === slugA);
   const cityB = sorted.find((c) => c.slug === slugB);

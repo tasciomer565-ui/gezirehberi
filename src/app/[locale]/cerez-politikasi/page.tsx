@@ -1,4 +1,5 @@
 import { Locale, buildAlternates, buildPageSocialMeta, buildRobots } from "@/lib/i18n";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
@@ -6,8 +7,8 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const title = locale === "tr" ? "Çerez Politikası" : "Cookie Policy";
   const description =
     locale === "tr"
-      ? "Yol Defteri'nin çerez kullanımına dair bilgilendirme sayfası; hangi çerezlerin, ne amaçla kullanıldığını ve tercihlerinizi nasıl yöneteceğinizi öğrenin."
-      : "Yol Defteri's cookie policy and usage information — which cookies are used, why they are used, and how you can manage your cookie preferences here.";
+      ? "Yol Defterim'in çerez kullanımına dair bilgilendirme sayfası; hangi çerezlerin, ne amaçla kullanıldığını ve tercihlerinizi nasıl yöneteceğinizi öğrenin."
+      : "Yol Defterim's cookie policy and usage information — which cookies are used, why they are used, and how you can manage your cookie preferences here.";
 
   return {
     title,
@@ -24,6 +25,13 @@ export default async function CookiePolicyPage(props: { params: Promise<{ locale
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+      <Breadcrumbs
+        withSchema
+        items={[
+          { label: locale === "tr" ? "Ana Sayfa" : "Home", href: `/${locale}` },
+          { label: locale === "tr" ? "Çerez Politikası" : "Cookie Policy" },
+        ]}
+      />
       <h1 className="font-display text-4xl italic text-ink sm:text-5xl mb-6 text-center">
         {locale === "tr" ? "Çerez Politikası" : "Cookie Policy"}
       </h1>
@@ -35,8 +43,8 @@ export default async function CookiePolicyPage(props: { params: Promise<{ locale
           </h2>
           <p>
             {locale === "tr"
-              ? "Çerezler, web sitelerini daha verimli kullanabilmeniz için tarayıcınıza kaydedilen küçük metin dosyalarıdır. Yol Defteri, dil tercihlerinizi ve site içi kayıtlarınızı hatırlamak amacıyla çerezleri ve yerel depolama araçlarını kullanır."
-              : "Cookies are small text files saved in your browser to help you use websites more efficiently. Yol Defteri uses cookies and local storage tools to remember your language preferences and saved bookmarks."}
+              ? "Çerezler, web sitelerini daha verimli kullanabilmeniz için tarayıcınıza kaydedilen küçük metin dosyalarıdır. Yol Defterim, dil tercihlerinizi ve site içi kayıtlarınızı hatırlamak amacıyla çerezleri ve yerel depolama araçlarını kullanır."
+              : "Cookies are small text files saved in your browser to help you use websites more efficiently. Yol Defterim uses cookies and local storage tools to remember your language preferences and saved bookmarks."}
           </p>
         </section>
 

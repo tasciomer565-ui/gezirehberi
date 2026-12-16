@@ -16,7 +16,12 @@ export default function FoodCard({ food, locale = "tr", onClick }: { food: FoodI
     >
       <div>
         <div className="relative">
-          <PlaceholderImage seed={food.id} kind="food" aspect="square" />
+          <PlaceholderImage
+            seed={food.id}
+            kind="food"
+            alt={locale === "tr" ? `${food.name} yöresel lezzet fotoğrafı` : translateDataText(food.name, locale as Locale)}
+            aspect="square"
+          />
           <div className="absolute right-3 top-3 z-20">
             <SavePlaceButton place={food} category="localFood" citySlug={food.id.split('-')[0]} />
           </div>

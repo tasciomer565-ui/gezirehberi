@@ -1,7 +1,7 @@
 import Link from "@/components/PlainLink";
 import { notFound } from "next/navigation";
 import { Route as RouteIcon, Clock, MapPin } from "lucide-react";
-import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, ui } from "@/lib/i18n";
+import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, ui, SITE_URL } from "@/lib/i18n";
 import { getDayTrips, getDayTripSlugs, type DayTripStop } from "@/lib/data/dayTrips";
 import { formatDuration } from "@/lib/data/distances";
 import { ablative, dative } from "@/lib/trSuffix";
@@ -9,7 +9,9 @@ import { CITY_CODES } from "@/lib/data/cityCodes";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import AdSlot from "@/components/AdSlot";
 import TourPromoBand from "@/components/TourPromoBand";
-import { jsonLd } from "@/lib/jsonLd";
+import JsonLd from "@/components/JsonLd";
+import FAQAccordion from "@/components/FAQAccordion";
+import { buildDayTripsSeo } from "@/lib/seo";
 
 // "İstanbul'a yakın günübirlik gidilecek yerler" gibi gezi sorguları için
 // (Search Console 2026-11-02: gezi niyetli sorgular neredeyse hiç görünmüyordu).
@@ -46,26 +48,24 @@ export async function generateMetadata(props: { params: Promise<{ city: string; 
   if (!data || data.stops.length < 4) return { title: ui(locale, "pageNotFound") };
   const { city, stops } = data;
   const n = stops.length;
-  // 2026-11-18 (GSC 15 Kasım): bu sayfalara gelen sorgular "kırşehire en yakın
-  // iller", "gaziantep yakın iller", "konya yakını gezilecek yerler" — başlıkta
-  // "yakın" hiç geçmiyordu. Başlık artık "X'e Yakın Yerler" ile başlıyor,
-  // "günübirlik" ve gerçek rota sayısı korunuyor.
   const to = dative(city.name);
-  const candidates = [
-    `${to} Yakın Yerler ve İller: ${n} Günübirlik Rota, Km`,
-    `${to} Yakın Yerler: ${n} Günübirlik Rota, Km ve Süre`,
-    `${to} Yakın Yerler: ${n} Günübirlik Rota`,
-    `${to} Yakın Günübirlik Gezi Rotaları`,
-  ];
-  const title = locale === "tr" ? candidates.find((t) => t.length <= 60) ?? candidates[candidates.length - 1] : `Day trips from ${city.name}`;
   const nearestCity = provinceStops(stops)[0];
+  const seo = buildDayTripsSeo({
+    cityName: city.name,
+    toCity: to,
+    stopCount: n,
+    nearestName: nearestCity?.name ?? stops[0]?.name,
+    nearestKm: nearestCity ? Math.round(nearestCity.distanceKm) : Math.round(stops[0].distanceKm),
+    nearestDuration: formatDuration((nearestCity ?? stops[0]).durationMin, locale),
+  });
+  const title = locale === "tr" ? seo.title : `Day trips from ${city.name}`;
   const description =
     locale === "tr"
-      ? `${to} yakın ${n} yer ve il, arabayla 3 saate kadar: km ve süreleriyle günübirlik rotalar.${nearestCity ? ` En yakın il ${nearestCity.name} (${Math.round(nearestCity.distanceKm)} km, ${formatDuration(nearestCity.durationMin, locale)}).` : ""}`
+      ? seo.description
       : `${n} day trips from ${city.name} within 3 hours by car, with distance and drive time.`;
   const path = `/gunubirlik/${city.slug}`;
   return {
-    title: locale === "tr" ? { absolute: title } : title,
+    title,
     description,
     robots: buildRobots(locale),
     alternates: buildAlternates(locale, path),
@@ -178,8 +178,30 @@ export default async function DayTripsPage(props: { params: Promise<{ city: stri
       "@type": "ListItem",
       position: idx + 1,
       name: `${s.name} (${Math.round(s.distanceKm)} km)`,
-      url: `https://www.yoldefterim.com.tr/${locale}/mesafe/${s.pairSlug}`,
+      url: `${SITE_URL}/${locale}/mesafe/${s.pairSlug}`,
     })),
+  };
+
+  const touristTripSchema = {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    name: `${city.name} Çıkışlı Günübirlik Gezi Turları ve Rotaları`,
+    description: `${city.name} çıkışlı, araçla en fazla 3 saatte ulaşılabilen ${stops.length} günübirlik tur ve hafta sonu gezi rotası.`,
+    url: `${SITE_URL}/${locale}/gunubirlik/${city.slug}`,
+    touristType: ["Hafta Sonu Gezginleri", "Aileler", "Araçla Seyahat Edenler"],
+    itinerary: {
+      "@type": "ItemList",
+      numberOfItems: Math.min(stops.length, 10),
+      itemListElement: stops.slice(0, 10).map((s, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        item: {
+          "@type": "TouristDestination",
+          name: s.name,
+          url: `${SITE_URL}/${locale}${s.href}`,
+        },
+      })),
+    },
   };
 
   const sections: { title: string; list: DayTripStop[] }[] = [
@@ -190,8 +212,9 @@ export default async function DayTripsPage(props: { params: Promise<{ city: stri
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(itemListSchema) }} />
+      <JsonLd data={touristTripSchema} />
+      <JsonLd data={faqSchema} />
+      <JsonLd data={itemListSchema} />
       <Breadcrumbs
         withSchema
         items={[
@@ -238,17 +261,7 @@ export default async function DayTripsPage(props: { params: Promise<{ city: stri
 
       <AdSlot />
 
-      <section className="border-t border-ink/10 pt-10">
-        <h2 className="mb-6 font-display text-2xl italic text-ink">Sık Sorulan Sorular</h2>
-        <div className="space-y-5">
-          {faqItems.map((f) => (
-            <div key={f.q}>
-              <h3 className="text-base font-bold text-ink">{f.q}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-ink/75">{f.a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <FAQAccordion items={faqItems} title="Sık Sorulan Sorular" />
     </div>
   );
 }

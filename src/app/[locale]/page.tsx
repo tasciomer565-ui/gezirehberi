@@ -8,8 +8,9 @@ import { getAllDistancePageData, getPopularDistances, formatDuration } from "@/l
 import { getAllGuides, getGuideBadges } from "@/lib/data/guides";
 import RegionCard from "@/components/RegionCard";
 import PlaceholderImage from "@/components/PlaceholderImage";
-import { getDictionary, Locale, translateDataText, buildAlternates, SITE_URL, ui } from "@/lib/i18n";
-import { jsonLd } from "@/lib/jsonLd";
+import { getDictionary, Locale, translateDataText, buildAlternates, buildPageSocialMeta, SITE_URL, ui } from "@/lib/i18n";
+import { buildHomeSeo } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
 import { SOCIAL_SAME_AS } from "@/lib/social";
 import AdSlot from "@/components/AdSlot";
 import SearchBar from "@/components/SearchBar";
@@ -23,21 +24,20 @@ export async function generateMetadata(props: {
   const locale = (params.locale || "tr") as Locale;
   const dict = getDictionary(locale);
 
-  // Search Console (2026-09-29): ana sayfa 3 ayda sıfır gösterim — title
-  // bir slogandı ("Yola çıkmadan önce oku, yolda not düş."), hiçbir arama
-  // kalıbı içermiyordu. TR'de marka + kategori + sitenin en güçlü içeriği
-  // (mesafeler) ile absolute title; template'in marka eki tekrar eklenmesin.
   if (locale === "tr") {
+    const seo = buildHomeSeo(getAllDistancePageData().length);
     return {
-      title: { absolute: "Yol Defteri: Türkiye Gezi Rehberi ve Şehirler Arası Mesafe" },
-      description: `Türkiye'nin 85 şehir ve tatil beldesine gezi rehberi: gezilecek yerler, ne yenir, nerede kalınır. ${getAllDistancePageData().length} şehirler arası mesafe, süre ve yol üstü duraklar.`,
+      title: { absolute: seo.titleAbsolute },
+      description: seo.description,
       alternates: buildAlternates(locale, ""),
+      ...buildPageSocialMeta(locale, "", seo.titleAbsolute, seo.description),
     };
   }
   return {
     title: dict.home.title,
     description: dict.home.metaDescription,
     alternates: buildAlternates(locale, ""),
+    ...buildPageSocialMeta(locale, "", dict.home.title, dict.home.metaDescription),
   };
 }
 
@@ -80,8 +80,12 @@ export default async function Home(props: {
     "@type": "Organization",
     "name": dict.nav.logo,
     "url": SITE_URL,
-    "logo": `${SITE_URL}/icon`,
-    // Resmî sosyal hesaplar — Google'ın marka bilgi panelini siteyle eşlemesi için.
+    "logo": {
+      "@type": "ImageObject",
+      "url": `${SITE_URL}/logo-512.png`,
+      "width": 512,
+      "height": 512,
+    },
     "sameAs": SOCIAL_SAME_AS,
   };
 
@@ -89,19 +93,14 @@ export default async function Home(props: {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": dict.nav.logo,
-    "url": SITE_URL,
+    "url": `${SITE_URL}/${locale}`,
+    "inLanguage": locale === "tr" ? "tr-TR" : locale,
   };
 
   return (
     <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(organizationSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema) }}
-      />
+      <JsonLd data={organizationSchema} />
+      <JsonLd data={websiteSchema} />
       <section className="mx-auto max-w-6xl px-4 pb-10 pt-16 sm:px-6 sm:pt-24">
         <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-safran/20 px-3 py-1 text-xs font-bold uppercase tracking-wide text-kiremit">
           <Compass size={14} /> {dict.home.badge}

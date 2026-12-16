@@ -3,6 +3,7 @@ import { getCostLevelText } from "@/lib/costLevel";
 import { allCities } from "@/lib/data/cities";
 import { getDictionary, Locale, translateDataText, buildAlternates, buildPageSocialMeta, ui } from "@/lib/i18n";
 import CityComparator, { CitySummary } from "@/components/CityComparator";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
@@ -10,7 +11,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const title = ui(locale, "compareTitle");
   const description =
     locale === "tr"
-      ? "Türkiye'deki iki şehri bütçe, gezilecek yer sayısı, en iyi ziyaret zamanı ve daha fazlasına göre yan yana karşılaştırın."
+      ? "Türkiye'deki 85 şehri bütçe, gezilecek yer sayısı, en iyi ziyaret zamanı ve ulaşım seçeneklerine göre yan yana karşılaştırın; tatil rotanızı seçin."
       : "Compare two cities in Turkey side by side by budget, number of attractions, best time to visit, and more.";
 
   return {
@@ -46,6 +47,13 @@ export default async function ComparePage(props: { params: Promise<{ locale: str
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+      <Breadcrumbs
+        withSchema
+        items={[
+          { label: locale === "tr" ? "Ana Sayfa" : "Home", href: `/${locale}` },
+          { label: locale === "tr" ? "Şehir Karşılaştır" : "Compare Cities" },
+        ]}
+      />
       <div className="mb-10 text-center">
         <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-kiremit/10 text-kiremit">
           <Scale size={22} />

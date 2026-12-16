@@ -48,6 +48,8 @@ export default function RegionCard({
           srcSet={coverSrcSet(bgImage)}
           alt={locale === "tr" ? `${region.name} Bölgesi gezi rehberi` : region.name}
           sizes="(max-width: 768px) 420px, (max-width: 1200px) 50vw, 33vw"
+          width={640}
+          height={384}
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : "auto"}
           decoding="async"

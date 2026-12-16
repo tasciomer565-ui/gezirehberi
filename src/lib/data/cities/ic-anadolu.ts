@@ -670,7 +670,7 @@ export const icAnadoluCities: City[] = [
     attractions: [
       {
         id: "konya-mevlana-turbesi",
-        name: "Mevlana Türbesi ve Müzesi",
+        name: "Mevlâna Türbesi ve Müzesi",
         category: "historical",
         description: "Mevlana Celaleddin Rumi'nin türbesi, yeşil kubbesiyle Konya'nın simgesi",
         longDescription: "13. yüzyıldan kalma türbe, Mevlevi tarikatının el yazmaları, müzik aletleri ve dönem eşyalarını sergileyen bir müzeye dönüştürülmüş.",
@@ -773,23 +773,6 @@ export const icAnadoluCities: City[] = [
         importance: "should-see",
         tips: ["Vadiye çıkan kaya kiliselerini kaçırmayın"],
         accessibility: "Yokuşlu sokaklar",
-      },
-      {
-        id: "konya-mevlana-muzesi",
-        name: "Mevlâna Müzesi",
-        category: "museum",
-        description: "Yeşil kubbeli türbe ve dergâh, Türkiye'nin en çok ziyaret edilen müzelerinden",
-        longDescription: "Mevlâna Celâleddîn-i Rûmî'nin türbesini barındıran bu dergâh, yeşil kubbesi, semahane bölümü ve el yazması koleksiyonuyla yılda milyonlarca ziyaretçi çekiyor.",
-        images: [],
-        location: { lat: 37.8708, lng: 32.5047 },
-        address: "Karatay, Konya",
-        openingHours: "09:00 - 19:00",
-        entranceFee: "150 TL",
-        duration: "2 saat",
-        bestTime: "Sabah erken",
-        importance: "must-see",
-        tips: ["Aralık'taki Şeb-i Arûs törenlerini takip edin", "Uygun kıyafet gerekli"],
-        accessibility: "Erişilebilir",
       },
       {
         id: "konya-beysehir-esrefoglu",

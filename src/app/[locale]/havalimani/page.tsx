@@ -13,7 +13,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const title = ui(locale, "airportTitle");
   const description =
     locale === "tr"
-      ? `Türkiye'deki ${count} havalimanından şehir merkezlerine ve tatil beldelerine karayolu mesafesi ve transfer süresi, gerçek yol verisiyle.`
+      ? `Türkiye'deki ${count} havalimanından şehir merkezlerine ve tatil beldelerine karayolu mesafeleri, transfer süreleri, servis ve ulaşım rehberi.`
       : `Road distance and transfer time from ${count} Turkish airports to city centres and resorts.`;
   return {
     title,

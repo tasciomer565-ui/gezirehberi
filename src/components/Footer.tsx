@@ -52,7 +52,11 @@ export default function Footer() {
   const footerAccent = "#e4a335";
 
   return (
-    <footer className="mt-16 border-t border-ink/10 no-print" style={{ backgroundColor: footerBg, color: `${footerFg}cc` }}>
+    <footer
+      data-nosnippet=""
+      className="mt-16 border-t border-ink/10 no-print"
+      style={{ backgroundColor: footerBg, color: `${footerFg}cc` }}
+    >
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
           {/* Logo & Description */}
@@ -125,12 +129,16 @@ export default function Footer() {
                 <p className="text-xs font-bold uppercase tracking-wider" style={{ color: footerAccent }}>
                   {col.title}
                 </p>
-                <nav aria-label={col.title} className="flex flex-col gap-2.5 text-sm font-medium footer-nav">
+                <nav data-nosnippet="" aria-label={col.title} className="text-sm font-medium footer-nav">
+                  <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
                   {col.links.map((l) => (
-                    <Link key={l.href} href={l.href} className="transition-colors">
+                    <li key={l.href}>
+                    <Link href={l.href} className="transition-colors">
                       {l.label}
                     </Link>
+                    </li>
                   ))}
+                  </ul>
                 </nav>
               </div>
             ))}

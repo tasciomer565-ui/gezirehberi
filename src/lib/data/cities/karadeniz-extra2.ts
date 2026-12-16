@@ -48,23 +48,6 @@ export const karadenizExtra2Cities: City[] = [
         parkingTip: "Kale eteğinde ücretsiz açık alan",
       },
       {
-        id: "bayburt-kop-sehitligi",
-        name: "Kop Şehitliği ve Geçidi",
-        category: "historical",
-        description: "I. Dünya Savaşı'nda önemli bir cephe olan, anıt ve doğal güzelliğiyle ünlü geçit",
-        longDescription: "2.400 metre rakımdaki Kop Geçidi, hem tarihi önemi hem de dağ manzarasıyla ziyaretçi çekiyor.",
-        images: [],
-        location: { lat: 40.28, lng: 40.45 },
-        address: "Kop Dağı, Bayburt",
-        openingHours: "Açık alan",
-        entranceFee: "Ücretsiz",
-        duration: "1 saat",
-        bestTime: "Yaz ayları",
-        importance: "should-see",
-        tips: ["Yüksek rakımda hava soğuk olabilir, mont götürün"],
-        accessibility: "Araçla erişilebilir",
-      },
-      {
         id: "bayburt-camisi",
         name: "Bayburt Ulu Camii",
         category: "historical",
@@ -1893,7 +1876,7 @@ export const karadenizExtra2Cities: City[] = [
     attractions: [
       {
         id: "duzce-akcakoca-sahili",
-        name: "Akçakoca Sahili",
+        name: "Akçakoca Çuhallı Plajı ve Sahili",
         category: "beach",
         description: "Karadeniz'in sakin plajlarından biri, yaz aylarında popüler",
         longDescription: "Uzun kumsalı ve sahil boyunca uzanan bisiklet yoluyla Akçakoca, İstanbul'a yakınlığıyla popüler bir Karadeniz tatil noktası.",

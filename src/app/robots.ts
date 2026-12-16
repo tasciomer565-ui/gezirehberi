@@ -12,12 +12,15 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: [
           "/",
+          "/_next/static/",
           "/*/bolgeler",
           "/*/bolgeler/*",
         ],
         disallow: [
-          "/admin",
           "/api/",
+          "/_next/",
+          "/admin",
+          "/private/",
           "/*/kayitlerim", // Wishlist page is unique to the user's localStorage (prevent crawler budget waste)
           "/*?search=",    // Prevent indexing search queries (avoid search parameter crawling traps)
           "/*&search=",

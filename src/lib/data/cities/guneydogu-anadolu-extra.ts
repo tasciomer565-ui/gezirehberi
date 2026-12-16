@@ -47,7 +47,7 @@ export const guneydoguAnadoluExtraCities: City[] = [
 
       {
         id: "gaziantep-bakircilar-carsisi",
-        name: "Bakırcılar Çarşısı",
+        name: "Bakırcılar Çarşısı ve Zincirli Bedesten",
         category: "shopping",
         description: "Geleneksel bakır işçiliğinin sürdüğü tarihi çarşı",
         longDescription: "Yüzyıllardır aynı esnaf ailelerinin işlettiği bu çarşı, el yapımı bakır eşyalarıyla otantik bir alışveriş deneyimi sunuyor.",
@@ -79,23 +79,6 @@ export const guneydoguAnadoluExtraCities: City[] = [
         tips: ["Halfeti turlarıyla birleştirilebilir"],
         accessibility: "Tekne + tırmanış",
         accessMode: "boat-tour",
-      },
-      {
-        id: "antep-bakircilar-carsisi",
-        name: "Bakırcılar Çarşısı ve Zincirli Bedesten",
-        category: "shopping",
-        description: "Yüzyıllardır çekiç sesinin dinmediği geleneksel el sanatı çarşısı",
-        longDescription: "Bakır işlemeciliğinin hâlâ elde yapıldığı bu tarihi çarşı, yanındaki Zincirli Bedesten'le birlikte Antep'in zanaat geleneğini yaşatıyor.",
-        images: [],
-        location: { lat: 37.0644, lng: 37.3781 },
-        address: "Şahinbey, Gaziantep",
-        openingHours: "09:00 - 19:00",
-        entranceFee: "Ücretsiz",
-        duration: "1.5 saat",
-        bestTime: "Öğleden önce",
-        importance: "should-see",
-        tips: ["Sedef kakma ve yemeni de bu çarşıda bulunur"],
-        accessibility: "Erişilebilir",
       },
       {
         id: "antep-yesemek",

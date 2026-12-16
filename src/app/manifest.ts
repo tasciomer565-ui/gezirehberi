@@ -3,8 +3,8 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Yol Defteri",
-    short_name: "Yol Defteri",
+    name: "Yol Defterim",
+    short_name: "Yol Defterim",
     description: "Türkiye'yi bölge bölge anlatan gezi rehberi.",
     start_url: "/tr",
     display: "standalone",

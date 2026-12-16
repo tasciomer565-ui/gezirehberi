@@ -29,12 +29,14 @@ import RelatedCities from "@/components/RelatedCities";
 import AdSlot from "@/components/AdSlot";
 import TourPromoBand from "@/components/TourPromoBand";
 import { ToursOffer } from "@/components/TripOffers";
-import { getDictionary, Locale, translateDataText, buildAlternates, buildRobots, getAccommodationTypeLabel, SITE_URL, ui } from "@/lib/i18n";
+import { getDictionary, Locale, translateDataText, buildAlternates, buildRobots, buildPageSocialMeta, getAccommodationTypeLabel, SITE_URL, ui } from "@/lib/i18n";
 import { getCityImage, absoluteImageUrl } from "@/lib/cityImages";
 import FAQSection from "@/components/FAQSection";
 import ArrivalOptionsTable from "@/components/ArrivalOptionsTable";
 import { getCostLevelText } from "@/lib/costLevel";
 import { clampDescription, clampTitle } from "@/lib/metaText";
+import { buildCitySeo } from "@/lib/seo";
+import { getBeachesForCity } from "@/lib/data/beaches";
 import { getPlacesForCity } from "@/lib/places";
 import { getTranslatedCity, cityHasTranslation, getTranslatedKnownFor } from "@/lib/translation/pipeline";
 import { getGuidesForCity } from "@/lib/data/guides";
@@ -48,8 +50,8 @@ import CarRentalOffer from "@/components/CarRentalOffer";
 import { getDistrictsByCity } from "@/lib/data/districts";
 import { Route as RouteIcon } from "lucide-react";
 import { BookOpen } from "lucide-react";
-import { jsonLd } from "@/lib/jsonLd";
 import DirArrow from "@/components/DirArrow";
+import JsonLd from "@/components/JsonLd";
 
 export async function generateStaticParams() {
   const slugs = getAllCitySlugs();
@@ -87,14 +89,6 @@ export async function generateMetadata(props: {
   );
   const extraHreflangLocales = candidateLocales.filter((_, i) => translatedLocaleChecks[i]);
   const bgImage = getCityImage(city.slug, city.regionSlug);
-  // Search Console (2026-09-29): 114 şehir/ilçe sayfası 3 ayda toplam 421
-  // gösterim, ortalama sıra ~27. Türkçede baskın arama kalıbı "X gezilecek
-  // yerler" ama 85 başlığın hiçbiri bunu içermiyordu ("Amasra Gezi Rehberi —
-  // Balıkçı Kasabası"), bazıları da marka ekiyle 60 karakteri aşıp
-  // kesiliyordu. TR'de başlık sorgu kalıbıyla + gerçek yer sayısıyla
-  // kuruluyor; açıklama gerçek must-see yerlerin adlarını sayıyor. Diğer
-  // dillerde (çeviri hattından gelen) eski davranış korunuyor.
-  const MAX_TITLE = 60 - " | Yol Defteri".length;
   const attractionCount = city.attractions.length;
   const topAttractionNames = [...city.attractions]
     .sort((a, b) => IMPORTANCE_RANK[a.importance] - IMPORTANCE_RANK[b.importance])
@@ -102,57 +96,30 @@ export async function generateMetadata(props: {
   let title = clampTitle(translateDataText(city.title, locale));
   let description = clampDescription(translateDataText(city.summary, locale));
   if (locale === "tr") {
-    // Search Console (2026-11-02): CTR %0,1. Başlığa gerçek veriden iki sayı
-    // (durak + yöresel lezzet sayısı) eklenir; yalnızca veri varsa. Uydurma
-    // "bütçe planı"/"güncel" iddiası yok.
-    const foodCount = city.localFood.length;
-    const titleCandidates = [
-      ...(foodCount > 0 ? [`${city.name} Gezilecek Yerler: ${attractionCount} Durak, ${foodCount} Lezzet`] : []),
-      `${city.name} Gezilecek Yerler: ${attractionCount} Yer ve Gezi Rehberi`,
-      `${city.name} Gezilecek Yerler ve Gezi Rehberi`,
-      `${city.name} Gezilecek Yerler`,
-    ];
-    title = titleCandidates.find((t) => t.length <= MAX_TITLE) ?? titleCandidates[titleCandidates.length - 1];
-    const tail = ` Ne yenir, nerede kalınır, kaç gün yeter: ${city.name} gezi rehberi.`;
-    // Sığan en fazla yer adıyla (4'ten geriye) açıklama kuruluyor.
-    const cta = ` Ne yenir, nerede kalınır, kaç gün yeter ve günübirlik rotalar tek rehberde.`;
-    description =
-      [3, 2, 1]
-        .map((n) => `${city.name} gezilecek yerler: ${topAttractionNames.slice(0, n).join(", ")}.${cta}`)
-        .find((d) => d.length <= 160) ??
-      [4, 3, 2, 1]
-        .map((n) => `${city.name} gezilecek yerler: ${topAttractionNames.slice(0, n).join(", ")} ve daha fazlası.${tail}`)
-        .find((d) => d.length <= 155) ??
-      `${city.name} gezilecek yerler.${tail}`;
+    const cityBeaches = getBeachesForCity(city.slug);
+    const seo = buildCitySeo({
+      cityName: city.name,
+      attractionCount,
+      topPlaces: topAttractionNames,
+      beachCount: cityBeaches.length,
+    });
+    title = seo.title;
+    description = seo.description;
   }
-  const pageUrl = `${SITE_URL}/${locale}/bolgeler/${city.regionSlug}/${city.slug}`;
+  const path = `/bolgeler/${city.regionSlug}/${city.slug}`;
   return {
     title,
     description,
     robots: buildRobots(locale, hasTranslation),
-    alternates: buildAlternates(locale, `/bolgeler/${city.regionSlug}/${city.slug}`, extraHreflangLocales),
-    openGraph: {
-      // Explicit url — without it this silently inherits the homepage's og:url from
-      // the root layout on every city page (report item 10).
-      url: pageUrl,
-      title,
-      description,
-      images: [
-        {
-          url: absoluteImageUrl(bgImage),
-          width: 960,
-          height: 600,
-          alt: translateDataText(city.name, locale),
-        },
-      ],
-    },
-    // Without its own twitter block, this page inherited the homepage's generic
-    // twitter:title/description from the root layout (report item 13).
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
+    alternates: buildAlternates(locale, path, extraHreflangLocales),
+    ...buildPageSocialMeta(locale, path, title, description, {
+      image: {
+        url: absoluteImageUrl(bgImage),
+        width: 960,
+        height: 600,
+        alt: locale === "tr" ? `${city.name} gezilecek yerler ve gezi rehberi` : translateDataText(city.name, locale),
+      },
+    }),
   };
 }
 
@@ -195,31 +162,6 @@ export default async function CityDetailPage(props: {
 
   const bgImage = getCityImage(city.slug, city.regionSlug);
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": ui(locale, "home"),
-        "item": `${SITE_URL}/${locale}`
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": translateDataText(city.region, locale),
-        "item": `${SITE_URL}/${locale}/bolgeler/${city.regionSlug}`
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "name": translateDataText(city.name, locale),
-        "item": `${SITE_URL}/${locale}/bolgeler/${city.regionSlug}/${city.slug}`
-      }
-    ]
-  };
-
   // Madde 154 — schema.org'un çekirdek Place/TouristDestination sözlüğünde
   // resmi bir "population" alanı yok; bu tür serbest gerçekleri işaretlemenin
   // standart, geçerli yolu additionalProperty/PropertyValue. Sadece
@@ -229,6 +171,7 @@ export default async function CityDetailPage(props: {
     "@type": "TouristDestination",
     "name": translateDataText(city.name, locale),
     "description": translateDataText(city.summary, locale),
+    "url": `${SITE_URL}/${locale}/bolgeler/${city.regionSlug}/${city.slug}`,
     "image": absoluteImageUrl(bgImage),
     "geo": {
       "@type": "GeoCoordinates",
@@ -277,20 +220,9 @@ export default async function CityDetailPage(props: {
 
   return (
     <div data-region={city.regionSlug}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(touristDestinationSchema) }}
-      />
+      <JsonLd data={touristDestinationSchema} />
       {attractionSchemas.map((a, i) => (
-        <script
-          key={`attraction-${i}`}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: jsonLd(a) }}
-        />
+        <JsonLd key={`attraction-${i}`} data={a} />
       ))}
       <div className="relative">
         <CityHero city={city} locale={locale} credit={getCoverCredit(city.slug, city.regionSlug)} />
@@ -301,6 +233,7 @@ export default async function CityDetailPage(props: {
 
       <div className="mx-auto max-w-6xl px-4 py-12 pb-24 sm:px-6 sm:pb-12">
         <Breadcrumbs
+          withSchema
           items={[
             { label: ui(locale, "home"), href: `/${locale}` },
             { label: dict.nav.regions, href: `/${locale}/bolgeler` },

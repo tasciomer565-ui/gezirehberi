@@ -1,22 +1,31 @@
 import Link from "@/components/PlainLink";
 import { notFound } from "next/navigation";
-import { Route as RouteIcon } from "lucide-react";
+import { Route as RouteIcon, Compass, BookOpen, MapPinned, Utensils, Plane, Waves, Coffee, ShieldAlert, Scale } from "lucide-react";
 import { Locale, buildAlternates, buildRobots, buildPageSocialMeta, translateDataText, ui } from "@/lib/i18n";
 import { allCities } from "@/lib/data/cities";
-import { getDistanceLinksForCity, getCityTableSlugs, CITY_TABLE_MIN_ROWS, formatDuration } from "@/lib/data/distances";
-import { ablative, dative } from "@/lib/trSuffix";
+import {
+  getDistanceLinksForCity,
+  getCityTableSlugs,
+  CITY_TABLE_MIN_ROWS,
+  formatDuration,
+  getCityRouteHighlights,
+} from "@/lib/data/distances";
+import { getGuidesForCity } from "@/lib/data/guides";
+import { getAllBeaches, getBeachesForCity } from "@/lib/data/beaches";
 import { getDayTripSlugs } from "@/lib/data/dayTrips";
+import { getCityAirports, airportSlug } from "@/lib/data/airports";
+import { getAirportPageSlugs } from "@/lib/data/airportTransfers";
+import { ablative, dative } from "@/lib/trSuffix";
+
 import Breadcrumbs from "@/components/Breadcrumbs";
 import AdSlot from "@/components/AdSlot";
 import TourPromoBand from "@/components/TourPromoBand";
-import { jsonLd } from "@/lib/jsonLd";
 import { CITY_CODES } from "@/lib/data/cityCodes";
+import JsonLd from "@/components/JsonLd";
+import FAQAccordion, { type FAQItem } from "@/components/FAQAccordion";
+import CityDistanceFuelSummary from "@/components/CityDistanceFuelSummary";
+import { buildCityDistanceTableSeo } from "@/lib/seo";
 
-// "Ankara il mesafeleri", "İstanbul'dan illere uzaklık" gibi sorgular için
-// bir şehirden diğer tüm şehirlere tek tablo (2026-10-01). Satırlar mevcut
-// mesafe çiftlerinden (distanceCache, gerçek rota verisi) geliyor; tabloda
-// olmayan çift uydurulmuyor. 12 merkez şehirde tüm şehirler, diğerlerinde
-// merkezler + komşu şehirler var.
 function getCityTable(slug: string) {
   const city = allCities.find((c) => c.slug === slug);
   if (!city) return undefined;
@@ -59,25 +68,23 @@ function formatDurationShort(min: number): string {
   return [h > 0 ? `${h} sa` : null, m > 0 ? `${m} dk` : null].filter(Boolean).join(" ");
 }
 
+const POPULAR_HUB_SLUGS = ["istanbul", "ankara", "izmir", "antalya", "bursa", "adana", "trabzon", "konya"];
+
 export async function generateMetadata(props: { params: Promise<{ city: string; locale: string }> }) {
   const params = await props.params;
   const locale = (params.locale || "tr") as Locale;
   const data = getCityTable(params.city);
   if (!data) return { title: ui(locale, "pageNotFound") };
   const { city, rows } = data;
-  const from = ablative(city.name);
   const nearest = rows[0];
-  const candidates = [
-    `${from} İllere Mesafe Tablosu: Km ve Saat`,
-    `${from} İllere Mesafe Tablosu`,
-  ];
+  const seo = buildCityDistanceTableSeo(city.name, rows.length, nearest.otherCityName, Math.round(nearest.distanceKm));
   const title =
     locale === "tr"
-      ? candidates.find((t) => t.length + " | Yol Defteri".length <= 60) ?? candidates[candidates.length - 1]
+      ? seo.title
       : `Distances from ${translateDataText(city.name, locale)} to Other Cities`;
   const description =
     locale === "tr"
-      ? `${from} ${rows.length} şehre karayolu mesafesi (km) ve sürüş süresi tek tabloda. En yakın: ${nearest.otherCityName} ${Math.round(nearest.distanceKm)} km. Yol tarifi ve yakıt hesabı.`
+      ? seo.description
       : `Road distance and driving time from ${translateDataText(city.name, locale)} to ${rows.length} cities in Turkey.`;
   const path = `/mesafe/sehir/${city.slug}`;
   return {
@@ -109,7 +116,32 @@ export default async function CityDistanceTablePage(props: { params: Promise<{ c
   const km = (n: number) => `${Math.round(n)} km`;
   const hasDayTrip = getDayTripSlugs().includes(city.slug);
 
-  const faqItems = isTr
+  const highlights = getCityRouteHighlights(city.slug);
+  const relatedGuides = getGuidesForCity(city.slug);
+  const hasDayTrips = getDayTripSlugs().includes(city.slug);
+  const cityAirport = getCityAirports(city.slug)[0];
+  const airportPages = new Set(getAirportPageSlugs());
+  const airportHref =
+    cityAirport && airportPages.has(airportSlug(cityAirport.airport))
+      ? `/${locale}/havalimani/${airportSlug(cityAirport.airport)}`
+      : undefined;
+
+  // Popüler 5-6 hedef şehir (İstanbul, Ankara, İzmir, Antalya, Bursa vb.)
+  const hubTargets = POPULAR_HUB_SLUGS.filter((s) => s !== city.slug)
+    .map((s) => rows.find((r) => r.otherCitySlug === s))
+    .filter((r): r is (typeof rows)[number] => Boolean(r));
+  const featuredRows = [
+    ...hubTargets,
+    ...rows.filter((r) => !hubTargets.some((h) => h.slug === r.slug)),
+  ].slice(0, 6);
+
+  // En yakın sahil/plaj şehri hesabı (gerçek beaches.ts verisinden)
+  const coastalCitySlugs = new Set(getAllBeaches().map((b) => b.citySlug));
+  const ownBeaches = getBeachesForCity(city.slug);
+  const nearestCoastalRow = rows.find((r) => coastalCitySlugs.has(r.otherCitySlug));
+
+  // Yapısal ve kullanıcıya görünür SSS (popüler 3-5 destinasyon + en yakın sahil + yakın şehirler)
+  const faqItems: FAQItem[] = isTr
     ? [
         ...(nearestProv
           ? [
@@ -127,28 +159,70 @@ export default async function CityDistanceTablePage(props: { params: Promise<{ c
               },
             ]
           : []),
+        ...hubTargets.slice(0, 3).map((r) => {
+          const km = Math.round(r.distanceKm);
+          const lit = ((r.distanceKm * 6.5) / 100).toFixed(1).replace(".", ",");
+          return {
+            q: `${city.name} - ${r.otherCityName} arası kaç km ve araçla kaç saat sürer?`,
+            a: `${city.name} ile ${r.otherCityName} arası karayoluyla yaklaşık ${km} km'dir. Özel araçla normal trafikte ortalama ${formatDuration(r.durationMin, locale)} sürer; 100 km'de 6,5 L tüketen bir araçla tek yön yaklaşık ${lit} litre yakıt harcanır.`,
+          };
+        }),
+        ...(ownBeaches.length > 0
+          ? [
+              {
+                q: `${city.name} merkezden en yakın sahil ve plajlar hangileri?`,
+                a: `${city.name} kıyılarında ${ownBeaches.slice(0, 3).map((b) => b.name).join(", ")} öne çıkar.${nearestCoastalRow ? ` Çevre illerdeki en yakın kıyı rotası ise ${nearestCoastalRow.otherCityName} (${Math.round(nearestCoastalRow.distanceKm)} km, ~${formatDuration(nearestCoastalRow.durationMin, locale)}).` : ""}`,
+              },
+            ]
+          : nearestCoastalRow
+          ? [
+              {
+                q: `${city.name} merkezden en yakın sahil şehri kaç km?`,
+                a: `Tablodaki kıyı şehirleri arasında ${dative(city.name)} en yakın sahil destinasyonu ${nearestCoastalRow.otherCityName}: karayoluyla ${Math.round(nearestCoastalRow.distanceKm)} km, araçla trafiksiz yaklaşık ${formatDuration(nearestCoastalRow.durationMin, locale)} sürer.`,
+              },
+            ]
+          : []),
         {
           q: `${from} 3 saatte hangi şehirlere gidilir?`,
           a:
             withinThreeHours.length > 0
-              ? `Karayoluyla 3 saatten kısa sürenler: ${withinThreeHours.map((r) => `${r.otherCityName} (${Math.round(r.distanceKm)} km)`).join(", ")}.`
+              ? `${from} karayoluyla 3 saatten kısa sürede ulaşılabilen şehirler: ${withinThreeHours
+                  .slice(0, 8)
+                  .map((r) => `${r.otherCityName} (${Math.round(r.distanceKm)} km)`)
+                  .join(", ")}.`
               : `Tablodaki şehirlerin hiçbiri ${from} 3 saatten kısa sürmüyor; en yakını ${nearest.otherCityName} (${formatDuration(nearest.durationMin, locale)}).`,
-        },
-        {
-          q: "Mesafeler nasıl hesaplanıyor?",
-          a: "Şehir merkezleri arasındaki gerçek karayolu güzergahından (OpenStreetMap yol verisi) hesaplanır, kuş uçuşu değildir. Süreler trafiksiz ortalama sürüş süresidir; mola ve yoğunluk süreyi uzatır.",
         },
       ]
     : [];
+
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqItems.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
+    mainEntity: faqItems.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
   };
+
+  const fuelRows = rows.map((r) => ({
+    slug: r.slug,
+    otherCityName: r.otherCityName,
+    distanceKm: r.distanceKm,
+    durationLabel: formatDurationShort(r.durationMin),
+  }));
+  const featuredFuelRows = featuredRows.map((r) => ({
+    slug: r.slug,
+    otherCityName: r.otherCityName,
+    distanceKm: r.distanceKm,
+    durationLabel: formatDurationShort(r.durationMin),
+  }));
+
+  const comparePeer = hubTargets[0] ?? nearest;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-      {faqItems.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }} />}
+      {faqItems.length > 0 && <JsonLd data={faqSchema} />}
       <Breadcrumbs
         withSchema
         items={[
@@ -158,11 +232,11 @@ export default async function CityDistanceTablePage(props: { params: Promise<{ c
         ]}
       />
       <h1 className="mb-4 font-display text-3xl italic text-ink sm:text-4xl">
-        {isTr ? `${from} İllere Mesafe Tablosu: Kaç Km, Kaç Saat?` : `Distances from ${name}`}
+        {isTr ? `${from} İllere Mesafe Tablosu (2026): Kaç Km, Kaç Saat?` : `Distances from ${name}`}
       </h1>
       <p className="mb-8 max-w-3xl text-base leading-relaxed text-ink/75">
         {isTr
-          ? `${from} ${rows.length} şehre karayolu mesafesi (kilometre) ve ortalama sürüş süresi, yakından uzağa sıralı. Satıra tıklayarak güzergahı, yol üstü durakları ve yakıt hesabını görebilirsin.`
+          ? `${from} ${rows.length} şehre gerçek karayolu mesafeleri (km), araçla ortalama sürüş süreleri ve 100 km'de 6,5 L tüketim bazlı yakıt tahminleri yakından uzağa sıralı. Herhangi bir satıra tıklayarak güzergah, otoyol ve yol üstü mola duraklarını görebilirsiniz.`
           : `Road distance and average driving time from ${name} to ${rows.length} cities, nearest first.`}
       </p>
       {isTr && nearList.length > 0 && (
@@ -215,12 +289,13 @@ export default async function CityDistanceTablePage(props: { params: Promise<{ c
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-ink/10 bg-paper shadow-sm">
-        <table className="w-full min-w-[340px] border-collapse text-sm">
+        <table className="w-full min-w-[380px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-ink/10 text-left text-xs font-bold uppercase tracking-wider text-ink/65">
               <th className="px-4 py-3">{isTr ? "Şehir" : "City"}</th>
               <th className="px-4 py-3 text-right">{isTr ? "Mesafe" : "Distance"}</th>
               <th className="px-4 py-3 text-right">{isTr ? "Süre" : "Time"}</th>
+              {isTr && <th className="hidden px-4 py-3 text-right sm:table-cell">Tahmini Yakıt</th>}
             </tr>
           </thead>
           <tbody>
@@ -234,32 +309,195 @@ export default async function CityDistanceTablePage(props: { params: Promise<{ c
                 </td>
                 <td className="px-4 py-2.5 text-right tabular-nums text-ink/80">{Math.round(r.distanceKm)} km</td>
                 <td className="px-4 py-2.5 text-right tabular-nums text-ink/65">{isTr ? formatDurationShort(r.durationMin) : formatDuration(r.durationMin, locale)}</td>
+                {isTr && (
+                  <td className="hidden px-4 py-2.5 text-right tabular-nums text-ink/65 sm:table-cell">
+                    ~{((r.distanceKm * 6.5) / 100).toFixed(0)} L
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <p className="mt-6 text-sm text-ink/65">
-        <Link href={`/${locale}/bolgeler/${city.regionSlug}/${city.slug}`} className="font-bold text-kiremit hover:underline">
-          {isTr ? `${city.name} gezi rehberi: gezilecek yerler, ne yenir, nerede kalınır →` : `${name} travel guide →`}
-        </Link>
-      </p>
+      {/* Modül 1: Tahmini Yakıt Hesaplayıcı ve Özeti */}
+      {isTr && (
+        <CityDistanceFuelSummary
+          cityName={city.name}
+          locale={locale}
+          rows={fuelRows}
+          featuredRows={featuredFuelRows}
+        />
+      )}
+
+      {/* Modül 2: Güzergah, Otoyol ve Mola Bilgisi */}
+      {isTr && (
+        <section className="mt-10 rounded-2xl border border-ink/10 bg-paper p-5 shadow-sm sm:p-6">
+          <div className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-kiremit">
+            <Coffee size={14} /> Güzergah, Otoyol ve Mola Bilgisi
+          </div>
+          <h2 className="mb-3 font-display text-2xl italic text-ink">
+            {city.name} Çıkışlı Ana Yollar ve Mola Noktaları
+          </h2>
+          <p className="text-sm leading-relaxed text-ink/75">{highlights.regionalDrivingNote}</p>
+
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {highlights.majorRoads.length > 0 && (
+              <div className="rounded-xl border border-ink/8 bg-background/50 p-4">
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-kiremit">
+                  Öne Çıkan Karayolu ve Otoyol Bağlantıları
+                </h3>
+                <ul className="flex flex-wrap gap-1.5">
+                  {highlights.majorRoads.map((road) => (
+                    <li
+                      key={road}
+                      className="rounded-full border border-ink/12 bg-paper px-2.5 py-1 text-xs font-semibold text-ink/80"
+                    >
+                      {road}
+                    </li>
+                  ))}
+                </ul>
+                {highlights.tollHighways.length > 0 && (
+                  <p className="mt-2.5 flex items-start gap-1.5 text-xs leading-relaxed text-ink/65">
+                    <ShieldAlert size={13} className="mt-0.5 shrink-0 text-kiremit" />
+                    <span>
+                      Bazı uzun etaplarda ücretli otoyol/köprü kesimleri ({highlights.tollHighways.slice(0, 3).join(", ")})
+                      bulunur; yola çıkmadan HGS bakiyenizi kontrol edin.
+                    </span>
+                  </p>
+                )}
+              </div>
+            )}
+
+            {highlights.popularStopCities.length > 0 && (
+              <div className="rounded-xl border border-ink/8 bg-background/50 p-4">
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-kiremit">
+                  Uzun Rotalarda Popüler Mola Durakları
+                </h3>
+                <p className="mb-2.5 text-xs text-ink/65">
+                  {city.name} çıkışlı uzun yolculuklarda dinlenme, yemek ve kısa gezi için sık kullanılan ara şehirler:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {highlights.popularStopCities.map((stop) => (
+                    <Link
+                      key={stop.slug}
+                      href={`/${locale}/bolgeler/${stop.regionSlug}/${stop.slug}`}
+                      className="rounded-full border border-ink/15 bg-paper px-3 py-1 text-xs font-semibold text-ink/80 transition-colors hover:border-kiremit hover:text-kiremit"
+                    >
+                      {stop.name} Rehberi →
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {isTr && <TourPromoBand cities={[city.slug]} source={`mesafe-sehir-${city.slug}`} />}
 
       <AdSlot />
 
+      {/* Modül 3: SSS Akordeon Bölümü (FAQPage şemasıyla birebir eşleşir) */}
       {faqItems.length > 0 && (
-        <section className="mt-12 border-t border-ink/10 pt-10">
-          <h2 className="mb-6 font-display text-2xl italic text-ink">Sık Sorulan Sorular</h2>
-          <div className="space-y-5">
-            {faqItems.map((item) => (
-              <div key={item.q}>
-                <h3 className="text-base font-bold text-ink">{item.q}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink/75">{item.a}</p>
-              </div>
-            ))}
+        <FAQAccordion
+          items={faqItems}
+          title={`${city.name} Mesafeleri Hakkında Sık Sorulan Sorular`}
+        />
+      )}
+
+      {/* Modül 4: İç Linkleme — Şehir Gezi Rehberi ve Rota Rehberleri Kartları */}
+      {isTr && (
+        <section className="mt-12 border-t border-ink/10 pt-10 no-print">
+          <h2 className="mb-5 font-display text-2xl italic text-ink">
+            {city.name} Gezi Rehberi ve İlgili Rota Rehberleri
+          </h2>
+
+          {/* Şehir Gezi Rehberi Ana Kartı */}
+          <Link
+            href={`/${locale}/bolgeler/${city.regionSlug}/${city.slug}`}
+            className="group mb-5 block rounded-2xl border border-kiremit/25 bg-kiremit/5 p-5 shadow-sm transition-colors hover:border-kiremit"
+          >
+            <div className="mb-1 text-xs font-bold uppercase tracking-wider text-kiremit">
+              Şehir Gezi Rehberi · {city.region}
+            </div>
+            <h3 className="font-display text-xl italic text-ink group-hover:text-kiremit transition-colors">
+              {city.name} Gezi Rehberi (2026): Gezilecek Yerler, Ne Yenir ve Konaklama →
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink/75">{city.summary}</p>
+            <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-ink/65">
+              <span className="flex items-center gap-1">
+                <MapPinned size={13} className="text-kiremit" /> {city.attractions.length} gezilecek yer
+              </span>
+              <span className="flex items-center gap-1">
+                <Utensils size={13} className="text-kiremit" /> {city.localFood.length} yöresel lezzet
+              </span>
+              {ownBeaches.length > 0 && (
+                <span className="flex items-center gap-1">
+                  <Waves size={13} className="text-kiremit" /> {ownBeaches.length} plaj ve koy
+                </span>
+              )}
+            </div>
+          </Link>
+
+          {/* O şehri kapsayan Rota Rehberleri Kartları */}
+          {relatedGuides.length > 0 && (
+            <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {relatedGuides.slice(0, 4).map((guide) => (
+                <Link
+                  key={guide.slug}
+                  href={`/${locale}/rehberler/${guide.slug}`}
+                  className="group flex items-start gap-3 rounded-xl border border-ink/10 bg-paper p-4 shadow-sm transition-colors hover:border-kiremit/40"
+                >
+                  <BookOpen size={18} className="mt-0.5 shrink-0 text-kiremit" />
+                  <span>
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-kiremit">
+                      Rota Rehberi
+                    </span>
+                    <span className="block text-sm font-bold text-ink group-hover:text-kiremit transition-colors">
+                      {guide.title}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-ink/65 line-clamp-2">{guide.summary}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {/* Çapraz Bağlantılar */}
+          <div className="flex flex-wrap gap-2.5">
+            {hasDayTrips && (
+              <Link
+                href={`/${locale}/gunubirlik/${city.slug}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-paper px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:border-kiremit hover:text-kiremit"
+              >
+                <Compass size={13} className="text-kiremit" /> {dative(city.name)} Yakın Günübirlik Rotalar
+              </Link>
+            )}
+            {airportHref && cityAirport && (
+              <Link
+                href={airportHref}
+                className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-paper px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:border-kiremit hover:text-kiremit"
+              >
+                <Plane size={13} className="text-kiremit" /> {cityAirport.airport.name} Ulaşım
+              </Link>
+            )}
+            {ownBeaches.length > 0 && (
+              <Link
+                href={`/${locale}/plajlar#${city.regionSlug}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-paper px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:border-kiremit hover:text-kiremit"
+              >
+                <Waves size={13} className="text-kiremit" /> {city.name} ve {city.region} Plajları
+              </Link>
+            )}
+            {comparePeer && (
+              <Link
+                href={`/${locale}/karsilastir?a=${city.slug}&b=${comparePeer.otherCitySlug}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-paper px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:border-kiremit hover:text-kiremit"
+              >
+                <Scale size={13} className="text-kiremit" /> {city.name} vs {comparePeer.otherCityName} Karşılaştır
+              </Link>
+            )}
           </div>
         </section>
       )}

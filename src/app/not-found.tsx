@@ -30,7 +30,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Sayfa Bulunamadı | Yol Defteri",
+  title: "Sayfa Bulunamadı | Yol Defterim",
   robots: { index: false, follow: true },
 };
 

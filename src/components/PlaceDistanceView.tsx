@@ -10,7 +10,8 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import AdSlot from "@/components/AdSlot";
 import { buildStopDirectionsUrl, haversineDistanceKm } from "@/lib/geo";
 import { ablative, dative } from "@/lib/trSuffix";
-import { jsonLd } from "@/lib/jsonLd";
+import JsonLd from "@/components/JsonLd";
+import { buildDistancePairSeo } from "@/lib/seo";
 
 // Merkez şehir -> tatil yeri mesafe sayfası (bkz. lib/data/placePairs.ts).
 // Gerçek rota verisi (km, süre, ana yollar, kuş uçuşu mesafe, ortalama hız),
@@ -28,30 +29,25 @@ function titleParts(d: PlacePairData) {
 }
 
 export function buildPlaceDistanceMetadata(d: PlacePairData, locale: Locale): Metadata {
-  const { km, short, long } = titleParts(d);
-  const pair = `${d.city.name} - ${d.place.name}`;
-  const candidates = [
-    `${pair} Arası Kaç Km, Kaç Saat? ${km} Km, ${short}`,
-    `${pair} Arası Kaç Km? ${km} Km, ${long}`,
-    `${pair} Arası Kaç Km? ${km} Km, ${short}`,
-    `${pair} Arası Kaç Km? ${km} Km`,
-  ];
-  const title = locale === "tr" ? candidates.find((t) => t.length <= 60) ?? candidates[candidates.length - 1] : `${d.city.name} to ${d.place.name}: ${km} km`;
+  const { km, short } = titleParts(d);
   const liters = Math.round((d.distanceKm * FUEL_L_PER_100KM) / 100);
   const durationText = formatDuration(d.durationMin, locale);
-  const descriptionParts =
+  const seo = buildDistancePairSeo({
+    cityA: d.city.name,
+    cityB: d.place.name,
+    roundedKm: km,
+    durationShort: short,
+    durationLong: durationText,
+    liters,
+  });
+  const title = locale === "tr" ? seo.title : `${d.city.name} to ${d.place.name}: ${km} km`;
+  const description =
     locale === "tr"
-      ? [
-          `${d.city.name} ${d.place.name} arası kaç km? Karayoluyla ${km} km (${km} kilometre), arabayla ~${durationText}.`,
-          ` En kısa yol tarifi, ~${liters} L yakıt ve ${d.place.name} (${d.place.province}) güzergahı.`,
-        ]
-      : [
-          `${d.city.name} to ${d.place.name}: ${km} km by road, about ${durationText} by car.`,
-        ];
-  const description = descriptionParts.reduce((acc, part) => (acc.length + part.length <= 160 ? acc + part : acc), "");
+      ? seo.description
+      : `${d.city.name} to ${d.place.name}: ${km} km by road, about ${durationText} by car.`;
   const path = `/mesafe/${d.slug}`;
   return {
-    title: locale === "tr" ? { absolute: title } : title,
+    title,
     description,
     robots: buildRobots(locale),
     alternates: buildAlternates(locale, path),
@@ -111,7 +107,7 @@ export default function PlaceDistanceView({ data, locale }: { data: PlacePairDat
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      {faqItems.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }} />}
+      {faqItems.length > 0 && <JsonLd data={faqSchema} />}
       <Breadcrumbs
         withSchema
         items={[

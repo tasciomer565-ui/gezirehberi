@@ -19,8 +19,12 @@ const raw = transfersRaw as Record<string, Omit<AirportTransfer, "href">[]>;
 function hrefFor(t: Omit<AirportTransfer, "href">): string {
   const city = allCities.find((c) => c.slug === t.citySlug);
   if (!city) return "";
-  if (t.kind === "district" && popularDistricts.some((d) => d.slug === t.slug && d.citySlug === t.citySlug)) {
-    return `/bolgeler/${city.regionSlug}/${city.slug}/${t.slug}`;
+  if (t.kind === "district") {
+    if (popularDistricts.some((d) => d.slug === t.slug && d.citySlug === t.citySlug)) {
+      return `/bolgeler/${city.regionSlug}/${city.slug}/${t.slug}`;
+    }
+    const promotedCity = allCities.find((c) => c.slug === t.slug);
+    if (promotedCity) return `/bolgeler/${promotedCity.regionSlug}/${promotedCity.slug}`;
   }
   return `/bolgeler/${city.regionSlug}/${city.slug}`;
 }

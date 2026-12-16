@@ -791,23 +791,6 @@ export const guneydoguAnadoluCities: City[] = [
       },
 
       {
-        id: "urfa-balikligol",
-        name: "Balıklıgöl (Halilürrahman Gölü)",
-        category: "historical",
-        description: "Kutsal sazan balıklarıyla dolu göl ve rivayetler",
-        longDescription: "İbrahim Peygamber'in ateşe atıldığı yerin göle dönüştüğüne inanılan bu havuz, binlerce sazan balığıyla Urfa'nın kutsal merkezini oluşturuyor.",
-        images: [],
-        location: { lat: 37.1503, lng: 38.7875 },
-        address: "Merkez, Şanlıurfa",
-        openingHours: "08:00 - 19:00",
-        entranceFee: "Ücretsiz",
-        duration: "1-2 saat",
-        bestTime: "İlkbahar-sonbahar",
-        importance: "must-see",
-        tips: ["Balıkları beslemek için özel yem alın", "Akşam ışıklandırması güzeldir"],
-        accessibility: "Erişilebilir",
-      },
-      {
         id: "urfa-kizilkoyun-nekropolu",
         name: "Kızılkoyun Kaya Mezarları",
         category: "historical",

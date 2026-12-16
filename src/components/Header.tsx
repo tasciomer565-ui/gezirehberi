@@ -50,11 +50,21 @@ export default function Header({
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/85 backdrop-blur-md shadow-sm no-print">
+    <header
+      data-nosnippet=""
+      className="sticky top-0 z-40 border-b border-ink/10 bg-paper/85 backdrop-blur-md shadow-sm no-print"
+    >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
         <Link href={`/${locale}`} className="flex items-center gap-2 group">
           <span className="relative h-9 w-9 shrink-0 transition-transform group-hover:scale-105">
-            <Image src="/logo-header.png" alt="" fill sizes="36px" className="object-contain" priority />
+            <Image
+              src="/logo-header.png"
+              alt={locale === "tr" ? "Yol Defterim logosu" : `${dict.nav.logo} logo`}
+              fill
+              sizes="36px"
+              className="object-contain"
+              priority
+            />
           </span>
           <span className="font-display text-xl italic text-ink group-hover:text-kiremit transition-colors">
             {dict.nav.logo}
@@ -69,7 +79,11 @@ export default function Header({
         
         {/* 1024-1279 px arasında bağlantı ikonları gizlenir ve aralık daralır:
             Havalimanı ve Turlar eklenince menü 1024 px'te taştı (2026-12-13 ölçümü). */}
-        <nav className="hidden items-center gap-4 text-sm font-semibold text-ink/80 lg:flex xl:gap-5 max-xl:[&>a>svg]:hidden">
+        <nav
+          data-nosnippet=""
+          aria-label={ui(locale, "mainNavigation")}
+          className="hidden items-center gap-4 text-sm font-semibold text-ink/80 lg:flex xl:gap-5 max-xl:[&>a>svg]:hidden"
+        >
           {/* All 7 regions in one dropdown instead of only the first 3 inline
               (report item 19) — keeps every region link reachable and internally
               linked without overflowing the nav bar. */}
@@ -173,7 +187,7 @@ export default function Header({
         </nav>
 
         {/* Mobile menu triggers */}
-        <div className="flex items-center gap-2 lg:hidden">
+        <div data-nosnippet="" className="flex items-center gap-2 lg:hidden">
           {/* Search was only reachable on md+ widths before (report item 18) —
               this toggle gives mobile users the same SearchBar via a collapsible row. */}
           <button
@@ -201,6 +215,7 @@ export default function Header({
           (sadece arama/tema/dil/kalp simgeleri); trafiğin %92'si mobil. Düz
           link satırı, JS gerektirmez, sunucu çıktısında linkler görünür. */}
       <nav
+        data-nosnippet=""
         aria-label={ui(locale, "mainNavigation")}
         className="flex gap-2 overflow-x-auto border-t border-ink/10 px-4 py-2 text-xs font-bold text-ink/75 scrollbar-none sm:px-6 lg:hidden"
       >

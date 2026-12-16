@@ -1,4 +1,5 @@
 import { Locale, buildAlternates, buildPageSocialMeta, buildRobots } from "@/lib/i18n";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
@@ -6,8 +7,8 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const title = locale === "tr" ? "Gizlilik Politikası" : "Privacy Policy";
   const description =
     locale === "tr"
-      ? "Yol Defteri'nin kişisel verilerinizi nasıl işlediğine dair gizlilik politikası; hangi verilerin toplandığını ve haklarınızı burada öğrenebilirsiniz."
-      : "Yol Defteri's privacy policy on how we handle your personal data — what information is collected, how it is stored, and what rights you have over it.";
+      ? "Yol Defterim'in kişisel verilerinizi nasıl işlediğine dair gizlilik politikası; toplanan veriler, KVKK aydınlatma metni ve kullanıcı haklarınız."
+      : "Yol Defterim's privacy policy on how we handle your personal data — what information is collected, how it is stored, and what rights you have over it.";
 
   return {
     title,
@@ -24,6 +25,13 @@ export default async function PrivacyPolicyPage(props: { params: Promise<{ local
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+      <Breadcrumbs
+        withSchema
+        items={[
+          { label: locale === "tr" ? "Ana Sayfa" : "Home", href: `/${locale}` },
+          { label: locale === "tr" ? "Gizlilik Politikası" : "Privacy Policy" },
+        ]}
+      />
       <h1 className="font-display text-4xl italic text-ink sm:text-5xl mb-6 text-center">
         {locale === "tr" ? "Gizlilik Politikası" : "Privacy Policy"}
       </h1>
@@ -35,8 +43,8 @@ export default async function PrivacyPolicyPage(props: { params: Promise<{ local
           </h2>
           <p>
             {locale === "tr"
-              ? "Yol Defteri, kullanıcıların site içindeki favori yerlerini kaydedebilmesi için tarayıcı tabanlı yerel depolama (localStorage) kullanmaktadır. Sunucularımızda hiçbir kişisel kimlik verisi veya konum kaydı tutulmamaktadır."
-              : "Yol Defteri utilizes browser-based local storage (localStorage) to allow users to save their favorite places. No personally identifiable information or location data is stored on our servers."}
+              ? "Yol Defterim, kullanıcıların site içindeki favori yerlerini kaydedebilmesi için tarayıcı tabanlı yerel depolama (localStorage) kullanmaktadır. Sunucularımızda hiçbir kişisel kimlik verisi veya konum kaydı tutulmamaktadır."
+              : "Yol Defterim utilizes browser-based local storage (localStorage) to allow users to save their favorite places. No personally identifiable information or location data is stored on our servers."}
           </p>
         </section>
 
@@ -57,7 +65,7 @@ export default async function PrivacyPolicyPage(props: { params: Promise<{ local
           </h2>
           <p>
             {locale === "tr"
-              ? "6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında, Yol Defteri web sitesi üzerinden doğrudan bir veri girişi yapmadığınız sürece (iletişim formu veya bülten aboneliği hariç) herhangi bir kişisel veriniz işlenmemektedir. E-posta bültenine kaydolmanız halinde, e-posta adresiniz yalnızca güncel rota bildirimleri göndermek amacıyla saklanır ve üçüncü şahıslarla paylaşılmaz."
+              ? "6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında, Yol Defterim web sitesi üzerinden doğrudan bir veri girişi yapmadığınız sürece (iletişim formu veya bülten aboneliği hariç) herhangi bir kişisel veriniz işlenmemektedir. E-posta bültenine kaydolmanız halinde, e-posta adresiniz yalnızca güncel rota bildirimleri göndermek amacıyla saklanır ve üçüncü şahıslarla paylaşılmaz."
               : "Within the scope of the Law on Protection of Personal Data (KVKK) No. 6698, no personal data is processed unless you directly submit information via the contact form or newsletter. In case of newsletter subscription, your email is stored solely to send route updates and is never shared with third parties."}
           </p>
         </section>

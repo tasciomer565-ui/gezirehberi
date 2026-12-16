@@ -23,9 +23,10 @@ import { formatDuration } from "@/lib/data/distances";
 import { getPlacePairsForPlace } from "@/lib/data/placePairs";
 import { getPlacesForCity } from "@/lib/places";
 import { getCostLevelText } from "@/lib/costLevel";
-import { getDictionary, Locale, translateDataText, buildAlternates, buildRobots, SITE_URL, ui } from "@/lib/i18n";
+import { getDictionary, Locale, translateDataText, buildAlternates, buildRobots, buildPageSocialMeta, SITE_URL, ui } from "@/lib/i18n";
 import { getCityImage, absoluteImageUrl } from "@/lib/cityImages";
-import { jsonLd } from "@/lib/jsonLd";
+import { buildDistrictSeo } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
 import { withLocative } from "@/lib/turkish";
 import { ablative, dative } from "@/lib/trSuffix";
 import { getDayTripSlugs } from "@/lib/data/dayTrips";
@@ -62,51 +63,35 @@ export async function generateMetadata(props: {
   const distInfo = getDistrictDistance(params.city, params.district);
   const city = getCity(params.region, params.city);
 
-  const MAX_TITLE = 60 - " | Yol Defteri".length;
   let title = district.title;
   let description = clampDescription(district.summary);
 
   if (locale === "tr") {
-    const titleCandidates = [
-      ...(district.guide ? [`${district.name} Gezilecek Yerler ve Ne Yenir?`] : []),
-      `${district.name} Gezilecek Yerler ve Gezi Rehberi`,
-      `${district.name} Gezilecek Yerler (${city?.name ?? ""})`,
-      `${district.name} Gezi Rehberi`,
-    ];
-    title = titleCandidates.find((t) => t.length <= MAX_TITLE) ?? titleCandidates[titleCandidates.length - 1];
-    const distSuffix =
-      distInfo && city
-        ? ` ${city.name} merkezine ${distInfo.distanceKm} km (${formatDuration(distInfo.durationMin, locale)}), ulaşım ve gezilecek yerler.`
-        : ` ${district.name} gezilecek yerler, ulaşım, ne yenir ve konaklama rehberi.`;
-    const fullDesc = `${district.summary}${distSuffix}`;
-    description = fullDesc.length <= 160 ? fullDesc : clampDescription(district.summary);
+    const seo = buildDistrictSeo({
+      districtName: district.name,
+      cityName: city?.name ?? "",
+      distKm: distInfo?.distanceKm,
+      durationText: distInfo ? formatDuration(distInfo.durationMin, locale) : undefined,
+    });
+    title = seo.title;
+    description = seo.description;
   }
 
-  const pageUrl = `${SITE_URL}/${locale}/bolgeler/${district.regionSlug}/${district.citySlug}/${district.slug}`;
+  const path = `/bolgeler/${district.regionSlug}/${district.citySlug}/${district.slug}`;
 
   return {
     title,
     description,
     robots: buildRobots(locale),
-    alternates: buildAlternates(locale, `/bolgeler/${district.regionSlug}/${district.citySlug}/${district.slug}`),
-    openGraph: {
-      url: pageUrl,
-      title,
-      description,
-      images: [
-        {
-          url: absoluteImageUrl(bgImage),
-          width: 960,
-          height: 600,
-          alt: district.name,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
+    alternates: buildAlternates(locale, path),
+    ...buildPageSocialMeta(locale, path, title, description, {
+      image: {
+        url: absoluteImageUrl(bgImage),
+        width: 960,
+        height: 600,
+        alt: locale === "tr" ? `${district.name} gezi rehberi` : district.name,
+      },
+    }),
   };
 }
 
@@ -153,44 +138,18 @@ export default async function DistrictDetailPage(props: {
   const cityHasDayTrip = getDayTripSlugs().includes(city.slug);
   const cityHasTable = getCityTableSlugs().includes(city.slug);
 
-  // Schema definitions
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": ui(locale, "home"),
-        "item": `${SITE_URL}/${locale}`
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": translateDataText(city.region, locale),
-        "item": `${SITE_URL}/${locale}/bolgeler/${city.regionSlug}`
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "name": translateDataText(city.name, locale),
-        "item": `${SITE_URL}/${locale}/bolgeler/${city.regionSlug}/${city.slug}`
-      },
-      {
-        "@type": "ListItem",
-        "position": 4,
-        "name": district.name,
-        "item": `${SITE_URL}/${locale}/bolgeler/${city.regionSlug}/${city.slug}/${district.slug}`
-      }
-    ]
-  };
-
   const touristDestinationSchema = {
     "@context": "https://schema.org",
     "@type": "TouristDestination",
     "name": district.name,
     "description": district.summary,
+    "url": `${SITE_URL}/${locale}/bolgeler/${city.regionSlug}/${city.slug}/${district.slug}`,
     "image": absoluteImageUrl(bgImage),
+    "containedInPlace": {
+      "@type": "AdministrativeArea",
+      "name": translateDataText(city.name, locale),
+      "url": `${SITE_URL}/${locale}/bolgeler/${city.regionSlug}/${city.slug}`,
+    },
     "geo": {
       "@type": "GeoCoordinates",
       "latitude": district.location.lat,
@@ -242,14 +201,7 @@ export default async function DistrictDetailPage(props: {
 
   return (
     <div data-region={city.regionSlug}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(touristDestinationSchema) }}
-      />
+      <JsonLd data={touristDestinationSchema} />
 
       <div className="relative">
         <CityHero city={districtObj} locale={locale} credit={getCoverCredit(districtObj.slug, districtObj.regionSlug)} />
@@ -260,6 +212,7 @@ export default async function DistrictDetailPage(props: {
 
       <div className="mx-auto max-w-6xl px-4 py-12 pb-24 sm:px-6 sm:pb-12">
         <Breadcrumbs
+          withSchema
           items={[
             { label: ui(locale, "home"), href: `/${locale}` },
             { label: dict.nav.regions, href: `/${locale}/bolgeler` },

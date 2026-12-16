@@ -131,7 +131,7 @@ export const marmaraExtra4Cities: City[] = [
       },
       {
         id: "sakarya-karasu-sahili",
-        name: "Karasu Sahili",
+        name: "Karasu Plajı ve Sahili",
         category: "beach",
         description: "Karadeniz kıyısında uzun kumsal ve yaz kasabası",
         longDescription: "Sakarya'nın Karadeniz'e açılan ilçesi Karasu, uzun kumsalı ve yaz aylarında canlanan sahil şeridiyle bölgenin plaj noktası.",
@@ -658,27 +658,6 @@ export const marmaraExtra4Cities: City[] = [
     bestDuration: "1 gün",
     attractions: [
       {
-        id: "bilecik-sogut-erturgrul-gazi",
-        name: "Söğüt Ertuğrul Gazi Türbesi",
-        category: "historical",
-        description: "Osmanlı Devleti'nin kurucu ailesinin türbesi ve müze kompleksi",
-        longDescription: "Osman Gazi'nin babası Ertuğrul Gazi'nin türbesinin bulunduğu bu alan, her yıl Eylül ayında düzenlenen anma törenleriyle binlerce ziyaretçi çekiyor.",
-        images: [{ url: "/images/sogut-turbesi.jpg", alt: "Ertuğrul Gazi Türbesi" }],
-        location: { lat: 39.9967, lng: 30.1794 },
-        address: "Söğüt, Bilecik",
-        openingHours: "08:00 - 18:00",
-        entranceFee: "Ücretsiz",
-        duration: "1 saat",
-        bestTime: "Eylül ayındaki anma törenleri",
-        importance: "must-see",
-        tips: ["Eylül ayındaki Ertuğrul Gazi anma törenlerine denk gelebilirsiniz", "Yakınındaki Söğüt Müzesi'ni de gezin"],
-        accessibility: "Erişilebilir",
-        nickname: "Söğüt Ertuğrul Gazi Türbesi",
-        bestPhotoTime: "Öğleden önce, türbe avlusu sakinken",
-        ticketPolicy: { fullPrice: "Ücretsiz" },
-        parkingTip: "Söğüt merkez otoparkından yürüme mesafesinde",
-      },
-      {
         id: "bilecik-sogut-muzesi",
         name: "Söğüt Kuruluş Müzesi",
         category: "museum",
@@ -714,7 +693,7 @@ export const marmaraExtra4Cities: City[] = [
       },
       {
         id: "bilecik-sogut-ertugrul-turbesi",
-        name: "Söğüt ve Ertuğrul Gazi Türbesi",
+        name: "Söğüt Ertuğrul Gazi Türbesi",
         category: "historical",
         description: "Osmanlı'nın kuruluş yeri ve Ertuğrul Gazi'nin türbesi",
         longDescription: "Osmanlı Devleti'nin kuruluş sürecinin başladığı Söğüt'te, Ertuğrul Gazi Türbesi ve her yıl düzenlenen anma törenleri tarihi canlı tutuyor.",
@@ -1911,7 +1890,7 @@ export const marmaraExtra4Cities: City[] = [
     attractions: [
       {
         id: "canakkale-truva",
-        name: "Truva Antik Kenti",
+        name: "Truva (Troya) Antik Kenti",
         category: "historical",
         description: "Homeros'un İlyada'sına konu olan efsanevi antik kent",
         longDescription: "Dokuz farklı yerleşim katmanı barındıran Truva, UNESCO Dünya Mirası listesinde yer alıyor. Ünlü Truva Atı replikası da ziyaretçileri karşılıyor.",
@@ -1982,23 +1961,6 @@ export const marmaraExtra4Cities: City[] = [
         tips: ["Yaz aylarında feribot rezervasyonu şart", "Şarap tadımı yapın"],
         accessibility: "Feribot",
         accessMode: "ferry",
-      },
-      {
-        id: "canakkale-troya",
-        name: "Troya Antik Kenti",
-        category: "historical",
-        description: "UNESCO listesinde, dokuz katmanlı efsanevi kent",
-        longDescription: "Homeros'un İlyada'sına konu olan Troya, dokuz farklı yerleşim katmanı ve tahta at replikasıyla dünya edebiyatının en tanınmış arkeolojik alanı.",
-        images: [],
-        location: { lat: 39.9575, lng: 26.2389 },
-        address: "Tevfikiye, Çanakkale",
-        openingHours: "08:30 - 19:00",
-        entranceFee: "200 TL",
-        duration: "2-3 saat",
-        bestTime: "İlkbahar-sonbahar",
-        importance: "must-see",
-        tips: ["Troya Müzesi'ni de gezin", "Katmanları anlatan panoları okuyun"],
-        accessibility: "Ahşap platformlar",
       },
 
       {
