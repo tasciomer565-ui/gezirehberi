@@ -1,7 +1,8 @@
 import Link from "@/components/PlainLink";
 import { notFound } from "next/navigation";
 import { Locale, buildAlternates, buildPageSocialMeta } from "@/lib/i18n";
-import { getAllTours, isToursLive, formatTourDate, whatsappHref, TOUR_OPERATOR } from "@/lib/data/tours";
+import { getAllTours, isToursLive, formatTourDate, getUpcomingTourDates, getIstanbulTodayIso, whatsappHref, TOUR_OPERATOR } from "@/lib/data/tours";
+import { pickTitle } from "@/lib/seo";
 import { istanbulUniversities } from "@/lib/data/universities";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { TourWhatsAppButton, TourRefCapture } from "@/components/TourWhatsApp";
@@ -14,17 +15,21 @@ import { TourDraftNotice, TourOperatorNote } from "../TourNotes";
 // bilgisiyle listelenir, okul bazlı takip ?ref= kodu ve afişlerle yapılır.
 
 const TITLE = "Üniversite Öğrencileri İçin İstanbul Çıkışlı Uludağ Turu";
+const META_TITLE = pickTitle([
+  "Üniversite Öğrencileri İçin Uludağ Turu (2026)",
+  "Üniversiteliler İçin Uludağ Turu",
+]);
 const PATH = "/turlar/universite-ogrencileri";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   const locale = ((await props.params).locale || "tr") as Locale;
   const description = `İstanbul'daki ${istanbulUniversities.length} üniversitenin öğrencileri için İstanbul çıkışlı Uludağ ve kayak turu: tarihler, paketler, kampüslere göre kalkış bilgisi. Kayıt WhatsApp'tan.`;
   return {
-    title: { absolute: TITLE },
+    title: META_TITLE,
     description,
     robots: isToursLive() ? { index: true, follow: true } : { index: false, follow: false },
     alternates: buildAlternates(locale, PATH),
-    ...buildPageSocialMeta(locale, PATH, TITLE, description),
+    ...buildPageSocialMeta(locale, PATH, META_TITLE, description),
   };
 }
 
@@ -32,10 +37,12 @@ export default async function StudentToursPage(props: { params: Promise<{ locale
   const locale = ((await props.params).locale || "tr") as Locale;
   if (locale !== "tr") notFound();
   const live = isToursLive();
+  const buildToday = getIstanbulTodayIso();
   const tours = getAllTours();
   const unis = [...istanbulUniversities].sort((a, b) => a.name.localeCompare(b.name, "tr"));
   const hasDeparture = unis.some((u) => u.departure);
   const tour = tours[0];
+  const upcomingDates = tour ? getUpcomingTourDates(tour, buildToday) : [];
 
   const faq = [
     {
@@ -89,14 +96,18 @@ export default async function StudentToursPage(props: { params: Promise<{ locale
               {tour.name}
             </Link>
           </h2>
-          <ul className="mt-3 space-y-1 text-sm text-ink/80">
-            {tour.dates.map((d) => (
-              <li key={d.start}>
-                <span className="font-bold">{formatTourDate(d)}</span>
-                {d.label ? ` · ${d.label}` : ""}
-              </li>
-            ))}
-          </ul>
+          {upcomingDates.length > 0 ? (
+            <ul className="mt-3 space-y-1 text-sm text-ink/80">
+              {upcomingDates.map((d) => (
+                <li key={d.start}>
+                  <span className="font-bold">{formatTourDate(d)}</span>
+                  {d.label ? ` · ${d.label}` : ""}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-ink/75">Yeni dönem tarihleri yakında açıklanacaktır.</p>
+          )}
           <p className="mt-3 text-sm text-ink/75">Dahil: {tour.included.slice(0, 6).join(", ")}.</p>
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <TourWhatsAppButton href={whatsappHref(tour)} tourCode={tour.code} label="WhatsApp'tan kayıt ol" enabled={live} />

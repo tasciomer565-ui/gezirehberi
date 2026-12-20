@@ -90,19 +90,30 @@ export function TourWhatsAppButton({
   );
 }
 
-// Tarih satırları sunucuda derleme günündeki haliyle basılır; geçmiş tarihler
-// sayfa açıldığında tarayıcıda gizlenir (statik site her gün yeniden
-// derlenmediği için).
-export function TourDateRows({ children, ends }: { children: React.ReactNode[]; ends: string[] }) {
-  // Sunucuda null (tüm tarihler basılır), tarayıcıda bugünün tarihi.
+// Tarih satırları sunucuda derleme günündeki İstanbul tarihine göre filtrelenir
+// (geçmiş tarihler SSR çıktısında yer almaz); tarayıcıda da bugünün tarihine göre
+// güncellenir (hidrasyon uyumlu).
+export function TourDateRows({
+  children,
+  ends,
+  buildToday,
+}: {
+  children: React.ReactNode[];
+  ends: string[];
+  buildToday: string;
+}) {
   const today = useSyncExternalStore(
     noopSubscribe,
     () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }),
-    () => null
+    () => buildToday
   );
-  const visible = children.filter((_, i) => !today || ends[i] >= today);
+  const visible = children.filter((_, i) => ends[i] >= today);
   if (visible.length === 0) {
-    return <p className="text-sm text-ink/70">Şu an planlanmış tarih yok. Yeni tarihler için WhatsApp&apos;tan yazabilirsiniz.</p>;
+    return (
+      <p className="rounded-xl border border-ink/10 bg-paper p-4 text-sm text-ink/70">
+        Yeni tarihler yakında açıklanacak. Güncel tur takvimi için WhatsApp&apos;tan yazabilirsiniz.
+      </p>
+    );
   }
   return <ul className="divide-y divide-ink/10 rounded-xl border border-ink/10 bg-paper">{visible}</ul>;
 }

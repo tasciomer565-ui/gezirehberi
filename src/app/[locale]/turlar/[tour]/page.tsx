@@ -2,7 +2,8 @@ import Link from "@/components/PlainLink";
 import { notFound } from "next/navigation";
 import { Bus, Check, Clock, Hotel, MapPin, X } from "lucide-react";
 import { Locale, SITE_URL, buildAlternates, buildPageSocialMeta } from "@/lib/i18n";
-import { getAllTours, getTour, isToursLive, formatTourDate, whatsappHref, TOUR_OPERATOR } from "@/lib/data/tours";
+import { getAllTours, getTour, isToursLive, formatTourDate, getUpcomingTourDates, getPastTourDates, getIstanbulTodayIso, whatsappHref, TOUR_OPERATOR } from "@/lib/data/tours";
+import { pickTitle } from "@/lib/seo";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { TourWhatsAppButton, TourDateRows, TourRefCapture } from "@/components/TourWhatsApp";
 import { jsonLd } from "@/lib/jsonLd";
@@ -17,11 +18,15 @@ export async function generateMetadata(props: { params: Promise<{ tour: string; 
   const locale = (params.locale || "tr") as Locale;
   const tour = getTour(params.tour);
   if (!tour) return { title: "Sayfa bulunamadı" };
-  const title = `${tour.name}: Program, Tarihler ve Fiyat`;
+  const title = pickTitle([
+    `${tour.name}: Program, Tarih ve Fiyat`,
+    `${tour.name}: Program ve Tarihler`,
+    tour.name,
+  ]);
   const description = `${tour.summary} Bilgi ve kayıt WhatsApp'tan.`;
   const path = `/turlar/${tour.slug}`;
   return {
-    title: { absolute: title.length <= 60 ? title : `${tour.name}: Program ve Tarihler` },
+    title,
     description,
     robots: isToursLive() ? { index: true, follow: true } : { index: false, follow: false },
     alternates: buildAlternates(locale, path),
@@ -38,6 +43,18 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
   const tour = getTour(params.tour);
   if (!tour) notFound();
   const live = isToursLive();
+  const buildToday = getIstanbulTodayIso();
+  const upcomingDates = getUpcomingTourDates(tour, buildToday);
+  const pastDates = getPastTourDates(tour, buildToday);
+  const nextUpcoming = upcomingDates[0];
+  // Konaklama seçenekleri aktif tarihe ait oteller varsa onları gösterir;
+  // geçmiş bir tarihe ait (ör. 19-20 Aralık) otel listesi güncel gibi basılmaz.
+  const activeHotels =
+    nextUpcoming?.hotels && nextUpcoming.hotels.length > 0
+      ? { label: formatTourDate(nextUpcoming), list: nextUpcoming.hotels }
+      : !tour.hotelsLabel && tour.hotels && tour.hotels.length > 0 && upcomingDates.length > 0
+      ? { label: undefined, list: tour.hotels }
+      : null;
   const others = getAllTours().filter((t) => t.slug !== tour.slug);
 
   const faq = [
@@ -106,7 +123,7 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
 
       <section className="mt-10">
         <h2 className="mb-4 font-display text-2xl italic text-ink">Yaklaşan tarihler</h2>
-        <TourDateRows ends={tour.dates.map((d) => d.end)}>
+        <TourDateRows ends={tour.dates.map((d) => d.end)} buildToday={buildToday}>
           {tour.dates.map((d) => (
             <li key={d.start} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
@@ -124,6 +141,11 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
             </li>
           ))}
         </TourDateRows>
+        {pastDates.length > 0 && (
+          <p className="mt-3 text-xs text-ink/55">
+            Tamamlanan dönemler: {pastDates.map(formatTourDate).join(", ")}
+          </p>
+        )}
       </section>
 
       {tour.departureTimes && tour.departureTimes.length > 0 && (
@@ -157,12 +179,12 @@ export default async function TourPage(props: { params: Promise<{ tour: string; 
         </ol>
       </section>
 
-      {tour.hotels && tour.hotels.length > 0 && (
+      {activeHotels && (
         <section className="mt-10">
-          <h2 className="mb-2 font-display text-2xl italic text-ink">{`Konaklama seçenekleri${tour.hotelsLabel ? ` (${tour.hotelsLabel})` : ""}`}</h2>
+          <h2 className="mb-2 font-display text-2xl italic text-ink">{`Konaklama seçenekleri${activeHotels.label ? ` (${activeHotels.label})` : ""}`}</h2>
           <p className="mb-4 text-sm text-ink/65">Fiyatlar kişi başıdır ve 1 gece 2 gün turun ulaşım, konaklama ve dahil tüm hizmetlerini kapsar. Tur sonrası ekstra gece: gece başı +3.999 TL.</p>
           <ul className="grid gap-3 sm:grid-cols-2">
-            {tour.hotels.map((h) => (
+            {activeHotels.list.map((h) => (
               <li key={h.name} className={`flex items-center gap-2 rounded-xl border p-3 text-sm ${h.soldOut ? "border-ink/10 bg-ink/5" : "border-ink/10 bg-paper"}`}>
                 <Hotel size={16} className={`shrink-0 ${h.soldOut ? "text-ink/65" : "text-kiremit"}`} />
                 <span className={`font-bold ${h.soldOut ? "text-ink/65" : "text-ink"}`}>{h.name}</span>

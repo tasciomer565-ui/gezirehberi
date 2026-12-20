@@ -9,6 +9,7 @@ import { CITY_CODES } from "@/lib/data/cityCodes";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import AdSlot from "@/components/AdSlot";
 import TourPromoBand from "@/components/TourPromoBand";
+import { getIstanbulTodayIso } from "@/lib/data/tours";
 import JsonLd from "@/components/JsonLd";
 import FAQAccordion from "@/components/FAQAccordion";
 import { buildDayTripsSeo } from "@/lib/seo";
@@ -257,7 +258,7 @@ export default async function DayTripsPage(props: { params: Promise<{ city: stri
         <Link href={`/${locale}/gunubirlik`} className="font-bold text-kiremit hover:underline">Diğer şehirlerden günübirlik rotalar →</Link>
       </p>
 
-      <TourPromoBand cities={[city.slug]} source={`gunubirlik-${city.slug}`} />
+      <TourPromoBand cities={[city.slug]} source={`gunubirlik-${city.slug}`} buildToday={getIstanbulTodayIso()} />
 
       <AdSlot />
 

@@ -1,5 +1,5 @@
 import { City, DayPlan, ItineraryRoute, RouteStop, Attraction, Restaurant } from "@/lib/types";
-import { estimateTransfer, assignTimeSlot, clusterByLocation, haversineDistanceKm } from "@/lib/geo";
+import { estimateTransfer, assignTimeSlot, clusterByLocation, haversineDistanceKm, optimizeTSP } from "@/lib/geo";
 
 const IMPORTANCE_ORDER: Record<string, number> = {
   "must-see": 0,
@@ -13,25 +13,80 @@ function sortByImportance<T extends { importance: string }>(items: T[]): T[] {
   );
 }
 
-// optimizeTSP (en yakın komşu, kahvaltıdan başlar) yemek duraklarını doğru
-// yere koyuyor ama gezilecek yerleri açgözlü sırayla bağladığı için bazen
-// geri dönüş yaratıyordu (denetim: 34 günde ara durak, uç duraklar arası
-// mesafenin 1,6-3,8 katı yol). Gün başına en fazla 3-4 gezilecek yer olduğu
-// için, yemek durakları yerinde kalırken gezilecek yerler kendi
-// pozisyonlarında, ilk duraktan başlayan en kısa yol sırasına diziliyor.
+// Adres dizesinden ilçe/bölge bilgisini çıkarır ("Sultanahmet, Fatih, İstanbul" -> "fatih").
+function extractZone(address?: string): string {
+  if (!address) return "";
+  const parts = address
+    .split(",")
+    .map((p) => p.trim().toLocaleLowerCase("tr-TR"))
+    .filter(Boolean);
+  if (parts.length >= 3) return parts[1];
+  if (parts.length === 2) return parts[0];
+  return parts[0] ?? "";
+}
+
+// Adalar veya bilinen ada adlarını çıkararak farklı adaların aynı güne karışmasını engeller.
+const ISLAND_RE =
+  /\b(büyükada|heybeliada|burgazada|kınalıada|sedefadası|bozcaada|gökçeada|avşa|marmara adası|cunda|akdamar)\b/i;
+
+function extractIslandKey(text: string): string | undefined {
+  const m = text.match(ISLAND_RE);
+  return m ? m[1].toLocaleLowerCase("tr-TR") : undefined;
+}
+
+function clusterFerryAttractions(ferryAttractions: Attraction[]): Attraction[][] {
+  const sorted = sortByImportance(ferryAttractions);
+  const named = new Map<string, Attraction[]>();
+  const unnamed: Attraction[] = [];
+
+  for (const a of sorted) {
+    const key = extractIslandKey(`${a.name} ${a.address} ${a.description}`);
+    if (key) {
+      const list = named.get(key) ?? [];
+      list.push(a);
+      named.set(key, list);
+    } else {
+      unnamed.push(a);
+    }
+  }
+
+  const clusters: Attraction[][] = [...named.values(), ...clusterByLocation(unnamed)];
+  return clusters.sort(
+    (a, b) => (IMPORTANCE_ORDER[a[0]?.importance] ?? 3) - (IMPORTANCE_ORDER[b[0]?.importance] ?? 3)
+  );
+}
+
+// Öğün iskeleti sabit kalırken (kahvaltı -> gezilecek yerler -> öğle -> akşam),
+// gezilecek yerleri kendi pozisyonlarında ilk durak ile akşam yemeği arasındaki
+// en kısa yol sırasına dizer. 7+ durakta en yakın komşu (nearest-neighbor) kullanır.
 export function reorderAttractionStops(stops: RouteStop[]): RouteStop[] {
   const idx = stops.map((s, i) => (s.type === "attraction" ? i : -1)).filter((i) => i >= 0);
   const attractions = idx.map((i) => stops[i]);
-  if (attractions.length < 2 || attractions.length > 6 || attractions.some((s) => !s.location)) return stops.map((s, i) => ({ ...s, order: i + 1 }));
+  if (attractions.length < 2 || attractions.some((s) => !s.location)) {
+    return stops.map((s, i) => ({ ...s, order: i + 1 }));
+  }
+
   const start = stops[0].type !== "attraction" ? stops[0].location : undefined;
-  const permute = (arr: RouteStop[]): RouteStop[][] =>
-    arr.length <= 1 ? [arr] : arr.flatMap((x, i) => permute([...arr.slice(0, i), ...arr.slice(i + 1)]).map((p) => [x, ...p]));
-  const length = (p: RouteStop[]) =>
-    (start ? haversineDistanceKm(start, p[0].location!) : 0) +
-    p.slice(1).reduce((sum, s, i) => sum + haversineDistanceKm(p[i].location!, s.location!), 0);
-  const best = permute(attractions).reduce((b, p) => (length(p) < length(b) ? p : b));
+  const end = stops[stops.length - 1].type !== "attraction" ? stops[stops.length - 1].location : undefined;
+
+  let orderedAttractions: RouteStop[];
+  if (attractions.length <= 6) {
+    const permute = (arr: RouteStop[]): RouteStop[][] =>
+      arr.length <= 1 ? [arr] : arr.flatMap((x, i) => permute([...arr.slice(0, i), ...arr.slice(i + 1)]).map((p) => [x, ...p]));
+    const pathLength = (p: RouteStop[]) =>
+      (start ? haversineDistanceKm(start, p[0].location!) : 0) +
+      p.slice(1).reduce((sum, s, i) => sum + haversineDistanceKm(p[i].location!, s.location!), 0) +
+      (end ? haversineDistanceKm(p[p.length - 1].location!, end) * 0.5 : 0);
+    orderedAttractions = permute(attractions).reduce((b, p) => (pathLength(p) < pathLength(b) ? p : b));
+  } else {
+    // 7+ durak için nearest-neighbor TSP
+    orderedAttractions = optimizeTSP(attractions);
+  }
+
   const out = [...stops];
-  idx.forEach((pos, k) => (out[pos] = best[k]));
+  idx.forEach((pos, k) => {
+    out[pos] = orderedAttractions[k];
+  });
   return out.map((s, i) => ({ ...s, order: i + 1 }));
 }
 
@@ -41,52 +96,64 @@ function diningTitle(meal: string, r: Restaurant): string {
   return r.isAreaSuggestion ? `${meal}: ${r.address} çevresinde` : `${meal}: ${r.name}`;
 }
 
-// Öğünle uyumlu mekân seçimi (2026-12-04, SEO denetimi C1): önceden sıra
-// numarasıyla seçiliyordu ve "Kahvaltı: … meze ve rakı", "Öğle Yemeği: …
-// serpme kahvaltı" gibi uyumsuz eşleşmeler çıkıyordu.
+// Öğünle uyumlu mekân seçimi: kahvaltı, kafe/kahve ve akşam/meyhane ayrımı.
 const BREAKFAST_RE = /kahvaltı|börek|simit|pastane|poğaça|menemen|çörek/i;
-const DINNER_RE = /rakı|meyhane|meze|şarap|akşam|balık restoran|fine dining|tadım menü/i;
+const CAFE_MORNING_RE = /kahve|kruvasan|fırın|çay bahçesi|kafe|cafe|waffle|pastry|coffee/i;
+const DINNER_RE = /rakı|meyhane|meze|şarap|akşam|balık restoran|fine dining|tadım menü|ocakbaşı/i;
 type Meal = "breakfast" | "lunch" | "dinner";
 
 function mealFit(r: Restaurant, meal: Meal): number {
   const text = `${r.name} ${r.description} ${r.specialties.join(" ")}`;
   const isBreakfast = BREAKFAST_RE.test(text);
+  const isCafeMorning = CAFE_MORNING_RE.test(text);
   const isDinner = DINNER_RE.test(text);
-  if (meal === "breakfast") return isBreakfast ? 2 : isDinner ? -1 : r.diningType === "cafe" || r.diningType === "market" ? 1 : 0;
-  if (meal === "dinner") return isDinner ? 2 : isBreakfast ? -1 : 0;
-  return isBreakfast || isDinner ? -1 : 1;
+  if (meal === "breakfast") {
+    if (isBreakfast) return 2;
+    if (isDinner) return -1.5;
+    if (isCafeMorning || r.diningType === "cafe" || r.diningType === "market") return 1;
+    return 0;
+  }
+  if (meal === "dinner") {
+    if (isDinner) return 2;
+    if (isBreakfast) return -1.5;
+    return 0;
+  }
+  if (isBreakfast) return -1.5;
+  if (isDinner) return -0.5;
+  return 1;
 }
 
 function pickRestaurant(
   restaurants: Restaurant[],
   index: number,
   meal: Meal,
-  exclude: Set<string>,
-  usedBefore: Set<string>,
-  near: (Attraction["location"] | undefined)[] = []
+  excludeToday: Set<string>,
+  usedEarlierDays: Set<string>,
+  near: (Attraction["location"] | undefined)[] = [],
+  preferredZone = ""
 ): Restaurant | undefined {
   if (restaurants.length === 0) return undefined;
-  // Puan: öğüne uygunluk, günün gezilecek yerine yakınlık (Aksaray'da
-  // Ihlara'dan 80 km uzaktaki merkeze öğle yemeğine dönülmesin) ve önceki
-  // günlerde kullanılmamış olma. Liste index'ten döndürülür; eşitlikte
-  // sıradaki seçilir. Aynı gün tekrarı yok.
   const rotated = restaurants.map((_, i) => restaurants[(index + i) % restaurants.length]);
-  const pool = rotated.filter((r) => !exclude.has(r.id));
-  const candidates = pool.length > 0 ? pool : rotated;
-  const score = (r: Restaurant) =>
-    mealFit(r, meal) -
-    (r.location && near.some(Boolean)
-      ? Math.min(...near.filter((p): p is NonNullable<typeof p> => !!p).map((p) => haversineDistanceKm(p, r.location)), 100) / 20
-      : 0) -
-    (usedBefore.has(r.id) ? 1.5 : 0);
+
+  // 1. Öncelik: Daha önceki günlerde VE bugün hiç kullanılmamış restoranlar (tekrar kesin engellenir).
+  // 2. Kontrollü yedek: Havuz tamamen tükendiyse en azından aynı gün tekrarını engelle.
+  // 3. Son yedek: Çok az restoranlı şehirlerde tüm havuz.
+  const unusedGlobally = rotated.filter((r) => !excludeToday.has(r.id) && !usedEarlierDays.has(r.id));
+  const unusedToday = rotated.filter((r) => !excludeToday.has(r.id));
+  const candidates = unusedGlobally.length > 0 ? unusedGlobally : unusedToday.length > 0 ? unusedToday : rotated;
+
+  const validNear = near.filter((p): p is NonNullable<typeof p> => !!p);
+  const score = (r: Restaurant) => {
+    const distPenalty =
+      r.location && validNear.length > 0
+        ? Math.min(...validNear.map((p) => haversineDistanceKm(p, r.location)), 100) / 6
+        : 0;
+    const zoneBonus = preferredZone && extractZone(r.address) === preferredZone ? 0.5 : 0;
+    return mealFit(r, meal) + zoneBonus - distPenalty;
+  };
   return candidates.reduce((best, r) => (score(r) > score(best) ? r : best));
 }
 
-// A dining stop's meal type (Kahvaltı/Öğle Yemeği/Akşam Yemeği, baked into its
-// title at creation time) is semantic, not positional — it must not be
-// re-derived from where optimizeTSP happens to place the stop in the day's
-// geographic route. Returns undefined for anything that isn't a recognized
-// meal-titled dining stop, so callers can fall back to position-based logic.
 function mealTimeSlot(title: string): "morning" | "afternoon" | "evening" | undefined {
   if (title.startsWith("Kahvaltı")) return "morning";
   if (title.startsWith("Öğle Yemeği")) return "afternoon";
@@ -96,20 +163,10 @@ function mealTimeSlot(title: string): "morning" | "afternoon" | "evening" | unde
 
 /**
  * Otomatik itinerary oluşturucu: şehrin attraction/restaurant verisinden
- * gün sayısına göre optimize edilmiş gün gün plan üretir.
- * Must-see yerler önce, sonra should-see, sonra nice-to-have dağıtılır.
+ * gün sayısına göre coğrafi kümelemeli, tekrarsız ve ada/feribot kurallarına
+ * uygun gün gün plan üretir.
  */
 export function generateItinerary(city: City, days: number): ItineraryRoute {
-  // Ferry-only attractions/restaurants (Bozcaada/Gökçeada/Eceabat-type stops,
-  // see Attraction.accessMode) must never be mixed into a normal driving day
-  // with mainland stops — report follow-up: Çanakkale's day plans were
-  // routing "by car" straight across the strait to an island, and could even
-  // put two different islands in the same day. These get pulled out of the
-  // regular per-day pool entirely and, when the trip is long enough, handed
-  // their own dedicated day(s) instead. "boat-tour" stops (e.g. Kekova from
-  // Kaş) stay in the normal pool as-is — their departure point is already on
-  // the mainland, so same-day mixing is fine; only the transfer estimate
-  // needs the accessMode carried through (handled below via estimateTransfer).
   const mainlandAttractions = city.attractions.filter((a) => a.accessMode !== "ferry");
   const ferryAttractions = city.attractions.filter((a) => a.accessMode === "ferry");
   const mainlandRestaurants = city.restaurants.filter((r) => r.accessMode !== "ferry");
@@ -118,17 +175,10 @@ export function generateItinerary(city: City, days: number): ItineraryRoute {
   const sortedAttractions = sortByImportance(mainlandAttractions);
   const restaurants = mainlandRestaurants.length > 0 ? mainlandRestaurants : [];
 
-  // Cluster ferry attractions by location so two genuinely distinct ferry
-  // destinations (e.g. Bozcaada vs. Gökçeada) never land on the same day.
-  const ferryClusters = clusterByLocation(sortByImportance(ferryAttractions)).sort(
-    (a, b) => (IMPORTANCE_ORDER[a[0]?.importance] ?? 3) - (IMPORTANCE_ORDER[b[0]?.importance] ?? 3)
-  );
+  // Farklı adaları (Büyükada, Heybeliada, Bozcaada, Gökçeada vb.) ayrı kümelere ayır.
+  const ferryClusters = clusterFerryAttractions(ferryAttractions);
 
-  // Reserve one day per ferry cluster — never the first day (still a normal
-  // mainland arrival day) and, for 3+ day trips, never the last day either
-  // (keep the final day free for the return journey, matching the existing
-  // "son gün" note below). A 1-day trip can't fit a same-day island
-  // excursion realistically, so ferry clusters are simply left out of it.
+  // Feribot günleri: 1 günlük gezide ada eklenmez; 3+ günde ilk ve son gün ana karaya ayrılır.
   const ferryDayNumbers: number[] = [];
   if (days >= 2 && ferryClusters.length > 0) {
     const lastUsableDay = days >= 3 ? days - 1 : days;
@@ -137,28 +187,36 @@ export function generateItinerary(city: City, days: number): ItineraryRoute {
     }
   }
 
-  const restaurantClusterFor = (cluster: Attraction[]): Restaurant | undefined => {
+  // Ada gününde yalnızca o adadaki (<= 5 km) gerçek bir ada restoranı öğle yemeği olabilir;
+  // anakara restoranı asla iki ada durağının arasına sokulmaz.
+  const islandRestaurantFor = (cluster: Attraction[], usedIds: Set<string>): Restaurant | undefined => {
     if (ferryRestaurants.length === 0 || cluster.length === 0) return undefined;
     const anchor = cluster[0].location;
-    if (!anchor) return ferryRestaurants[0];
-    return [...ferryRestaurants].sort((a, b) => {
-      if (!a.location || !b.location) return 0;
-      const da = Math.abs(a.location.lat - anchor.lat) + Math.abs(a.location.lng - anchor.lng);
-      const db = Math.abs(b.location.lat - anchor.lat) + Math.abs(b.location.lng - anchor.lng);
+    const islandName = extractIslandKey(`${cluster[0].name} ${cluster[0].address} ${cluster[0].description}`);
+    const eligible = ferryRestaurants.filter((r) => {
+      if (islandName) {
+        const rIsland = extractIslandKey(`${r.name} ${r.address} ${r.description}`);
+        if (rIsland && rIsland !== islandName) return false;
+      }
+      if (anchor && r.location && haversineDistanceKm(anchor, r.location) > 5) return false;
+      return true;
+    });
+    if (eligible.length === 0) return undefined;
+    const unused = eligible.filter((r) => !usedIds.has(r.id));
+    const pool = unused.length > 0 ? unused : eligible;
+    if (!anchor) return pool[0];
+    return [...pool].sort((a, b) => {
+      const da = a.location ? haversineDistanceKm(anchor, a.location) : Infinity;
+      const db = b.location ? haversineDistanceKm(anchor, b.location) : Infinity;
       return da - db;
     })[0];
   };
 
-  // Her gün için kaç attraction hedefleniyor (yoğunluk gün arttıkça azalır)
-  const attractionsPerDay = days <= 2 ? 3 : days <= 5 ? 2 : 2;
-
+  const attractionsPerDay = days <= 2 ? 3 : 2;
   const dayPlans: DayPlan[] = [];
-  // Günlere coğrafi dağıtım (2026-10-02): her gün kalan en önemli yerle
-  // başlar, günün diğer durakları o yere en yakın kalan yerlerden seçilir.
-  // Önceden önem sırasıyla art arda alınıyordu; şehrin zıt yönlerindeki yerler
-  // (Kars: Ani doğuda, Sarıkamış batıda) aynı güne düşüp gidiş-dönüş
-  // yaratıyordu.
   const remainingAttractions = [...sortedAttractions];
+  const usedStopIds = new Set<string>();
+  const usedMainlandZones = new Set<string>();
   let ferryClusterCursor = 0;
 
   const dayThemes = [
@@ -178,53 +236,102 @@ export function generateItinerary(city: City, days: number): ItineraryRoute {
     "Veda Günü",
   ];
 
-  const usedOnEarlierDays = new Set<string>();
   for (let day = 1; day <= days; day++) {
     const stops: RouteStop[] = [];
     let order = 1;
 
     const isFerryDay = ferryDayNumbers.includes(day);
     const ferryCluster = isFerryDay ? ferryClusters[ferryClusterCursor++] ?? [] : [];
-    const ferryLunchRestaurant = isFerryDay ? restaurantClusterFor(ferryCluster) : undefined;
 
-    // Ferry günlerinde durak havuzu mainland sortedAttractions'tan değil, o
-    // günün ayrılmış tek ferry cluster'ından geliyor — böylece aynı gün içinde
-    // iki farklı adaya (ör. Bozcaada + Gökçeada) gidilmiş gibi görünmüyor.
+    // 1. Günün gezilecek yerlerini coğrafi yakınlık ve ilçe bütünlüğüyle seç.
+    // Aynı önem düzeyinde farklı bir ilçe/bölge varsa her gün şehrin yeni bir
+    // bölgesini (ör. Fatih -> Adalar -> Beyoğlu/Beşiktaş) keşfeder.
     const dayAttractions: Attraction[] = isFerryDay
-      ? ferryCluster.slice(0, 2)
+      ? ferryCluster.filter((a) => !usedStopIds.has(a.id)).slice(0, 2)
       : (() => {
-          const seed = remainingAttractions.shift();
-          if (!seed) return [];
+          const unusedIndices = remainingAttractions
+            .map((a, i) => ({ a, i }))
+            .filter(({ a }) => !usedStopIds.has(a.id));
+          if (unusedIndices.length === 0) return [];
+          const bestImportance = IMPORTANCE_ORDER[unusedIndices[0].a.importance] ?? 3;
+          const freshZonePick = unusedIndices.find(({ a }) => {
+            const imp = IMPORTANCE_ORDER[a.importance] ?? 3;
+            const zone = extractZone(a.address);
+            return imp <= bestImportance && Boolean(zone) && !usedMainlandZones.has(zone);
+          });
+          const seedIdx = freshZonePick ? freshZonePick.i : unusedIndices[0].i;
+          const seed = remainingAttractions.splice(seedIdx, 1)[0];
+          const seedZone = extractZone(seed.address);
+          if (seedZone) usedMainlandZones.add(seedZone);
           const picked: Attraction[] = [seed];
+
           while (picked.length < attractionsPerDay && remainingAttractions.length > 0) {
-            let best = 0;
-            if (seed.location) {
-              let bestKm = Infinity;
-              remainingAttractions.forEach((a, i) => {
-                const km = a.location ? haversineDistanceKm(seed.location, a.location) : Infinity;
-                if (km < bestKm) {
-                  bestKm = km;
-                  best = i;
-                }
-              });
-            }
-            picked.push(remainingAttractions.splice(best, 1)[0]);
+            const lastPicked = picked[picked.length - 1];
+            let bestIdx = 0;
+            let bestScore = Infinity;
+
+            remainingAttractions.forEach((candidate, i) => {
+              if (usedStopIds.has(candidate.id)) return;
+              const km =
+                lastPicked.location && candidate.location
+                  ? haversineDistanceKm(lastPicked.location, candidate.location)
+                  : 50;
+              const sameZone = seedZone && extractZone(candidate.address) === seedZone;
+              // Aynı ilçe/semt içindeki duraklara öncelik ver; kısa mesafede önem sırasını da gözet.
+              const importanceTieBreak = (IMPORTANCE_ORDER[candidate.importance] ?? 2) * 0.35;
+              const effectiveDist = km * (sameZone ? 0.65 : 1.0) + importanceTieBreak;
+              if (effectiveDist < bestScore) {
+                bestScore = effectiveDist;
+                bestIdx = i;
+              }
+            });
+
+            if (bestScore === Infinity) break;
+            picked.push(remainingAttractions.splice(bestIdx, 1)[0]);
           }
           return picked;
         })();
 
-    // Mekânlar gezilecek yerler seçildikten sonra, onlara yakınlığa göre seçilir.
+    dayAttractions.forEach((a) => usedStopIds.add(a.id));
+
+    // 2. Yeme-içme duraklarını günün bölgesine göre ve önceki günlerden TEKRARSIZ seç.
     const usedToday = new Set<string>();
-    const take = (r: Restaurant | undefined) => {
-      if (r) { usedToday.add(r.id); usedOnEarlierDays.add(r.id); }
+    const usedBeforeToday = new Set(usedStopIds);
+    const takeRestaurant = (r: Restaurant | undefined) => {
+      if (r) {
+        usedToday.add(r.id);
+        usedStopIds.add(r.id);
+      }
       return r;
     };
+
     const firstLoc = dayAttractions[0]?.location;
     const lastLoc = dayAttractions[dayAttractions.length - 1]?.location;
-    const usedBefore = new Set(usedOnEarlierDays);
-    const breakfastRestaurant = take(pickRestaurant(restaurants, (day - 1) * 3, "breakfast", usedToday, usedBefore, [firstLoc]));
-    const lunchRestaurant = take(ferryLunchRestaurant ?? pickRestaurant(restaurants, (day - 1) * 3 + 1, "lunch", usedToday, usedBefore, [firstLoc, dayAttractions[1]?.location]));
-    const dinnerRestaurant = take(pickRestaurant(restaurants, (day - 1) * 3 + 2, "dinner", usedToday, usedBefore, [lastLoc]));
+    const dayZone = extractZone(dayAttractions[0]?.address);
+
+    const breakfastRestaurant = takeRestaurant(
+      pickRestaurant(restaurants, (day - 1) * 3, "breakfast", usedToday, usedBeforeToday, [firstLoc], isFerryDay ? "" : dayZone)
+    );
+
+    // Feribot/ada gününde anakaradan öğle yemeği sokulmaz — yalnızca adada doğrulanmış
+    // bir restoran varsa öğle molası eklenir, aksi halde ada durakları kesintisiz art arda gelir.
+    const lunchRestaurant = takeRestaurant(
+      isFerryDay
+        ? islandRestaurantFor(ferryCluster, usedBeforeToday)
+        : pickRestaurant(
+            restaurants,
+            (day - 1) * 3 + 1,
+            "lunch",
+            usedToday,
+            usedBeforeToday,
+            [firstLoc, dayAttractions[1]?.location],
+            dayZone
+          )
+    );
+
+    const dinnerRestaurant = takeRestaurant(
+      pickRestaurant(restaurants, (day - 1) * 3 + 2, "dinner", usedToday, usedBeforeToday, [lastLoc], isFerryDay ? "" : dayZone)
+    );
 
     if (breakfastRestaurant) {
       stops.push({
@@ -252,7 +359,6 @@ export function generateItinerary(city: City, days: number): ItineraryRoute {
         accessMode: attraction.accessMode,
       });
 
-      // Öğlen ilk attraction sonrası öğle yemeği ekle
       if (idx === 0 && lunchRestaurant) {
         stops.push({
           order: order++,
@@ -280,9 +386,8 @@ export function generateItinerary(city: City, days: number): ItineraryRoute {
       });
     }
 
-    // Eğer hiç attraction kalmadıysa (uzun rotalarda), serbest gün ekle
     if (!isFerryDay && dayAttractions.length === 0 && sortedAttractions.length > 0) {
-      stops.splice(1, 0, {
+      stops.splice(breakfastRestaurant ? 1 : 0, 0, {
         order: 99,
         title: "Serbest Zaman: Sahilde/Çarşıda Keşif",
         description: "Bu gün programsız — kendi hızınızda şehri keşfedin, alışveriş yapın veya dinlenin.",
@@ -291,39 +396,29 @@ export function generateItinerary(city: City, days: number): ItineraryRoute {
       });
     }
 
-    // Attraction/restoran seçimi importance sırasına göre yapıldı (koordinattan
-    // bağımsız), bu yüzden ham sıra coğrafi olarak zikzak çizebiliyordu — ör.
-    // Kars'ta kahvaltı (merkez) -> Ani Harabeleri (53km) -> öğle yemeği (merkez)
-    // -> Kars Kalesi (merkez) -> Sarıkamış (50km, ters yön) -> akşam yemeği
-    // (yine Ani yolu üzerinde). "Rotayı Optimize Et" butonundaki optimizeTSP
-    // (nearest-neighbor, ilk durağı sabit tutar) burada da uygulanarak varsayılan
-    // sıra baştan coğrafi olarak mantıklı geliyor; kullanıcı butona hiç
-    // basmasa da SSR/ilk render zaten optimize.
-    // 2026-12-04 (SEO denetimi C1): optimizeTSP tüm durakları coğrafi
-    // yakınlığa göre dizdiği için akşam yemeği gezilecek yerlerden önceye
-    // düşüyordu (İstanbul: Mikla'dan sonra Ayasofya). Artık öğün iskeleti
-    // sabit (kahvaltı → yer → öğle → yerler → akşam); yalnızca gezilecek
-    // yerler kendi yuvalarında en kısa yol sırasına diziliyor.
+    // 3. Gün içi gezilecek yerleri en kısa yol sırasına diz (öğün iskeleti sabit).
     const optimizedStops = reorderAttractionStops(stops);
     stops.length = 0;
     stops.push(...optimizedStops);
 
-    // Section 2.2: her durağı zaman dilimine (sabah/öğle/akşam) yerleştir.
-    // Dining duraklar (Kahvaltı/Öğle Yemeği/Akşam Yemeği) title'larına göre
-    // SABİT bir zaman dilimine atanır — optimizeTSP durakları coğrafi
-    // yakınlığa göre yeniden sıraladığında bir akşam-yemeği durağı erken
-    // sıraya düşebiliyor, pozisyon-oranı mantığı o zaman "Akşam Yemeği" yazan
-    // bir durağı "Sabah" rozetiyle gösteriyordu (madde 293 regresyonu).
-    // Diğer duraklar (2026-12-04): öğle yemeğinden önce sabah, sonra öğleden
-    // sonra. Akşam yemeğinden önceki yer "akşam" rozeti almasın. Öğle yemeği
-    // yoksa eski pozisyon oranı mantığı kullanılır.
+    // 4. Zaman dilimlerini ata (Sabah / Öğle / Akşam).
     const lunchIdx = stops.findIndex((s) => s.type === "dining" && mealTimeSlot(s.title) === "afternoon");
+    const attrPositions = stops.map((s, i) => (s.type === "attraction" ? i : -1)).filter((i) => i >= 0);
     stops.forEach((s, i) => {
       const mealSlot = s.type === "dining" ? mealTimeSlot(s.title) : undefined;
-      s.timeSlot = mealSlot ?? (lunchIdx >= 0 ? (i < lunchIdx ? "morning" : "afternoon") : assignTimeSlot(s.order, stops.length));
+      if (mealSlot) {
+        s.timeSlot = mealSlot;
+      } else if (lunchIdx >= 0) {
+        s.timeSlot = i < lunchIdx ? "morning" : "afternoon";
+      } else if (attrPositions.length >= 2) {
+        // Öğle yemeği yoksa (ör. ada günü) ilk ada durağı sabah, devamı öğleden sonra
+        s.timeSlot = i <= attrPositions[0] ? "morning" : "afternoon";
+      } else {
+        s.timeSlot = assignTimeSlot(s.order, stops.length);
+      }
     });
 
-    // Section 1.3: ardışık duraklar arası mock transfer bloğu (mesafe + süre)
+    // 5. Ardışık duraklar arası transfer tahmini.
     const transfers = [];
     let totalWalkingKm = 0;
     for (let i = 0; i < stops.length - 1; i++) {
@@ -340,7 +435,6 @@ export function generateItinerary(city: City, days: number): ItineraryRoute {
         if (transfer.mode === "walk") totalWalkingKm += transfer.distanceKm;
       }
     }
-
 
     dayPlans.push({
       day,
@@ -361,6 +455,8 @@ export function generateItinerary(city: City, days: number): ItineraryRoute {
       notes:
         day === days
           ? "Son gün — dönüş yolculuğu için zaman payı bırakın."
+          : isFerryDay && !lunchRestaurant
+          ? "Ada günü: öğle yemeği ve çay molasını ada merkezindeki yerel lokantalarda planlayabilirsiniz."
           : undefined,
     });
   }

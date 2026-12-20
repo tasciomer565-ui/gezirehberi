@@ -113,9 +113,8 @@ export default async function DistrictDetailPage(props: {
 
   const bgImage = getCityImage(district.slug, district.regionSlug);
 
-  // Server-rendered first page of the default (attractions/popularity) list, scoped to
-  // this district, so the initial HTML already contains real results.
-  const initialPlaces = getPlacesForCity(city.slug, { type: "attractions", limit: 24, districtSlug: district.slug });
+  // Server-rendered curated list scoped to this district so initial HTML has every stop.
+  const initialPlaces = getPlacesForCity(city.slug, { type: "attractions", limit: 100, districtSlug: district.slug });
 
   // Bulgu (madde 305): bu blokta önceden her ilçe için hardcoded "500" sahte
   // istatistik gösteriliyordu — District tipinde konaklama/restoran/lezzet
@@ -450,6 +449,7 @@ export default async function DistrictDetailPage(props: {
         {/* Dynamic FAQ block with JSON-LD schema */}
         <FAQSection
           name={district.name}
+          dativeName={locale === "tr" ? dative(district.name) : undefined}
           whenToGo={whenToGoText}
           howToGetThere={transitText}
           budget={budgetText}

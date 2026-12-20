@@ -23,6 +23,7 @@ import { getCityAirports, airportSlug } from "@/lib/data/airports";
 import { getAirportPageSlugs } from "@/lib/data/airportTransfers";
 import AdSlot from "@/components/AdSlot";
 import TourPromoBand from "@/components/TourPromoBand";
+import { getIstanbulTodayIso } from "@/lib/data/tours";
 import { TRIP_HOTELS_AFFILIATE_URL } from "@/components/HotelOffer";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { BookOpen } from "lucide-react";
@@ -66,7 +67,7 @@ export async function generateMetadata(props: { params: Promise<{ pair: string; 
   // (istatistik kutusu, açıklama) tam ondalıklı Mapbox değeri değişmeden kalıyor.
   // Düzeltme (2026-09 denetim): önceki "— Yol Tarifi" suffix'i kendi
   // uzunluğuyla 60 altındaydı ama root layout'un otomatik eklediği
-  // " | Yol Defteri" marka ekini (14 karakter) hesaba katmamıştım — gerçek
+  // " | Yol Defterim" marka ekini hesaba katmamıştım — gerçek
   // render edilen title'ların 61/150'si hâlâ 60'ı aşıyordu. "Arası"
   // kelimesi (dominant sorgu deseniyle birebir eşleşiyor) korunup "Yol
   // Tarifi" suffix'i kaldırıldı — marka eki dahil en uzun başlık artık 51
@@ -74,7 +75,7 @@ export async function generateMetadata(props: { params: Promise<{ pair: string; 
   //
   // Güncelleme (Search Console, 2026-09-29): "X Y arası kaç saat" sorguları
   // 3.147 gösterim / 1 tık — başlıkta süre yoktu. Süre de başlığa ekleniyor;
-  // marka eki (" | Yol Defteri", 14 karakter) dahil 60'ı aşmamak için
+  // marka eki (" | Yol Defterim", 15 karakter) dahil 60'ı aşmamak için
   // adaylar uzundan kısaya deneniyor, sığan ilk başlık kullanılıyor.
   //
   // Güncelleme (2026-09-30, GSC + canlı SERP incelemesi): en büyük sayfalar
@@ -551,7 +552,7 @@ export default async function DistancePage(props: { params: Promise<{ pair: stri
         </div>
       </div>
 
-      {locale === "tr" && <TourPromoBand cities={[cityA.slug, cityB.slug]} source={`mesafe-${params.pair}`} />}
+      {locale === "tr" && <TourPromoBand cities={[cityA.slug, cityB.slug]} source={`mesafe-${params.pair}`} buildToday={getIstanbulTodayIso()} />}
 
       <AdSlot />
 
