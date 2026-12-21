@@ -28,6 +28,7 @@ import { getConfusablePlaces } from "@/lib/data/confusablePlaces";
 import RelatedCities from "@/components/RelatedCities";
 import AdSlot from "@/components/AdSlot";
 import TourPromoBand from "@/components/TourPromoBand";
+import { getIstanbulTodayIso } from "@/lib/data/tours";
 import { ToursOffer } from "@/components/TripOffers";
 import { getDictionary, Locale, translateDataText, buildAlternates, buildRobots, buildPageSocialMeta, getAccommodationTypeLabel, SITE_URL, ui } from "@/lib/i18n";
 import { getCityImage, absoluteImageUrl } from "@/lib/cityImages";
@@ -154,9 +155,12 @@ export default async function CityDetailPage(props: {
   const airportPages = new Set(getAirportPageSlugs());
   const quickFacts = getCityQuickFacts(city.slug);
 
-  // Server-rendered first page of the default (attractions/popularity) list, so the
-  // initial HTML already contains real results instead of the client-only empty state.
-  const initialPlaces = getPlacesForCity(city.slug, { type: "attractions", limit: 24 });
+  // Tüm kürate gezilecek yerleri SSR HTML içinde sun (ör. İstanbul 53/53),
+  // böylece Googlebot istemci tarafı sayfalama butonuna ihtiyaç duymadan her durağı okur.
+  const initialPlaces = getPlacesForCity(city.slug, {
+    type: "attractions",
+    limit: Math.max(24, city.attractions.length),
+  });
 
   const galleryImages = city.attractions.flatMap((a) => a.images).slice(0, 4);
 
@@ -197,33 +201,66 @@ export default async function CityDetailPage(props: {
   // sayfalarında eb1914e'de aynı sebeple kaldırılmıştı). Ayrıca bu işletmeler
   // sayfanın ana konusu değil; ana konu şehir ve gezilecek yerler.
 
-  // TouristAttraction schema per attraction (report item 188)
-  const attractionSchemas = city.attractions.slice(0, 10).map((attraction) => ({
-    "@context": "https://schema.org",
-    "@type": "TouristAttraction",
-    "name": translateDataText(attraction.name, locale),
-    "description": translateDataText(attraction.description, locale),
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": translateDataText(attraction.address, locale),
-      "addressLocality": translateDataText(city.name, locale),
-      "addressRegion": translateDataText(city.region, locale),
-      "addressCountry": "TR"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": attraction.location.lat,
-      "longitude": attraction.location.lng
-    },
-    "publicAccess": true,
+  // Tüm geçerli gezilecek yerleri kapsayan tek ItemList + TouristAttraction şeması
+  // (İstanbul dahil 53/53 durak; yalnızca ilk 10 veya 24 ile sınırlı değil).
+  const sortedAttractionsForSchema = [...city.attractions].sort(
+    (a, b) => IMPORTANCE_RANK[a.importance] - IMPORTANCE_RANK[b.importance]
+  );
+  const attractionsItemListSchema =
+    sortedAttractionsForSchema.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          "name": dict.city.attractionsHeading.replace("{city}", translateDataText(city.name, locale)),
+          "numberOfItems": sortedAttractionsForSchema.length,
+          "itemListElement": sortedAttractionsForSchema.map((attraction, idx) => ({
+            "@type": "ListItem",
+            "position": idx + 1,
+            "item": {
+              "@type": "TouristAttraction",
+              "name": translateDataText(attraction.name, locale),
+              "description": translateDataText(attraction.description, locale),
+              "address": {
+                "@type": "PostalAddress",
+                "streetAddress": translateDataText(attraction.address, locale),
+                "addressLocality": translateDataText(city.name, locale),
+                "addressRegion": translateDataText(city.region, locale),
+                "addressCountry": "TR",
+              },
+              "geo": {
+                "@type": "GeoCoordinates",
+                "latitude": attraction.location.lat,
+                "longitude": attraction.location.lng,
+              },
+              "publicAccess": true,
+            },
+          })),
+        }
+      : null;
+
+  // FAQSection için gerçek mesafe ve havalimanı verileri (büyük şehirler öncelikli).
+  const MAJOR_FAQ_HUBS = ["istanbul", "ankara", "izmir", "bursa", "antalya"];
+  const faqMajorDistances = MAJOR_FAQ_HUBS.filter((slug) => slug !== city.slug)
+    .map((slug) => distanceLinks.find((d) => d.otherCitySlug === slug))
+    .filter((d): d is (typeof distanceLinks)[number] => Boolean(d))
+    .slice(0, 3)
+    .map((d) => ({
+      otherCityName: translateDataText(d.otherCityName, locale),
+      distanceKm: d.distanceKm,
+      durationText: formatDuration(d.durationMin, locale),
+    }));
+  const faqAirports = cityAirports.slice(0, 1).map(({ airport, distanceKm, durationMin }) => ({
+    name: airport.name,
+    iata: airport.iata,
+    distanceKm,
+    durationText: formatDuration(durationMin, locale),
   }));
+  const buildToday = getIstanbulTodayIso();
 
   return (
     <div data-region={city.regionSlug}>
       <JsonLd data={touristDestinationSchema} />
-      {attractionSchemas.map((a, i) => (
-        <JsonLd key={`attraction-${i}`} data={a} />
-      ))}
+      {attractionsItemListSchema && <JsonLd data={attractionsItemListSchema} />}
       <div className="relative">
         <CityHero city={city} locale={locale} credit={getCoverCredit(city.slug, city.regionSlug)} />
         <div className="absolute right-4 top-20 sm:right-8 sm:top-24">
@@ -451,7 +488,7 @@ export default async function CityDetailPage(props: {
 
         <div className="my-16 border-t border-ink/10" />
 
-        {locale === "tr" && <TourPromoBand cities={[city.slug]} source={`sehir-${city.slug}`} />}
+        {locale === "tr" && <TourPromoBand cities={[city.slug]} source={`sehir-${city.slug}`} buildToday={buildToday} />}
 
         <AdSlot />
 
@@ -686,19 +723,22 @@ export default async function CityDetailPage(props: {
           </div>
         )}
 
-        {/* Dynamic local foods summary for SSS / FAQ page */}
+        {/* Dynamic SSS / FAQ section & matching FAQPage JSON-LD */}
         <FAQSection
           name={translateDataText(city.name, locale)}
+          dativeName={locale === "tr" ? dative(city.name) : undefined}
           whenToGo={translateDataText(city.whenToGo, locale)}
           howToGetThere={translateDataText(city.howToGetThere, locale)}
           budget={getCostLevelText(city.costLevel, locale)}
           whatToEat={city.localFood.length > 0
             ? `${city.localFood.slice(0, 3).map(f => translateDataText(f.name, locale)).join(", ")} ${ui(locale, "tryLocalFoodsSuffix")}`
-            : (ui(locale, "tryLocalFoodsGeneric"))
+            : undefined
           }
           bestDuration={translateDataText(city.bestDuration, locale)}
           topAttractionNames={city.attractions.slice(0, 4).map((a) => translateDataText(a.name, locale))}
           accommodationTypeLabels={Array.from(new Set(city.accommodations.map((a) => a.type))).map((t) => getAccommodationTypeLabel(t, locale))}
+          airports={faqAirports}
+          majorDistances={faqMajorDistances}
           locale={locale}
           extraFaqs={locale === "tr" ? buildPopularQA(city, locale).map((x) => ({ q: x.q, a: x.a })) : []}
         />

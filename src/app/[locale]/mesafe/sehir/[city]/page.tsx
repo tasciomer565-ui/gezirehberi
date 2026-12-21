@@ -20,6 +20,7 @@ import { ablative, dative } from "@/lib/trSuffix";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import AdSlot from "@/components/AdSlot";
 import TourPromoBand from "@/components/TourPromoBand";
+import { getIstanbulTodayIso } from "@/lib/data/tours";
 import { CITY_CODES } from "@/lib/data/cityCodes";
 import JsonLd from "@/components/JsonLd";
 import FAQAccordion, { type FAQItem } from "@/components/FAQAccordion";
@@ -394,7 +395,7 @@ export default async function CityDistanceTablePage(props: { params: Promise<{ c
         </section>
       )}
 
-      {isTr && <TourPromoBand cities={[city.slug]} source={`mesafe-sehir-${city.slug}`} />}
+      {isTr && <TourPromoBand cities={[city.slug]} source={`mesafe-sehir-${city.slug}`} buildToday={getIstanbulTodayIso()} />}
 
       <AdSlot />
 

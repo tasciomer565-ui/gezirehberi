@@ -1,7 +1,7 @@
 import Link from "@/components/PlainLink";
 import { getCostLevelText } from "@/lib/costLevel";
 import { Compass, Utensils, Wallet, MapPinned, Route as RouteIcon, BookOpen, Snowflake } from "lucide-react";
-import { getAllTours, isToursLive } from "@/lib/data/tours";
+import { getActiveTours, getIstanbulTodayIso, isToursLive } from "@/lib/data/tours";
 import { regions } from "@/lib/data/regions";
 import { allCities, getSearchIndex } from "@/lib/data/cities";
 import { getAllDistancePageData, getPopularDistances, formatDuration } from "@/lib/data/distances";
@@ -15,7 +15,7 @@ import { SOCIAL_SAME_AS } from "@/lib/social";
 import AdSlot from "@/components/AdSlot";
 import SearchBar from "@/components/SearchBar";
 import RouteFinder from "@/components/RouteFinder";
-import TourNextDate from "@/components/TourNextDate";
+import HomeTourPromoCard from "@/components/HomeTourPromoCard";
 
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
@@ -59,10 +59,8 @@ export default async function Home(props: {
   );
   const popularDistances = getPopularDistances();
   const latestGuides = getAllGuides().slice(0, 6);
-  const featuredTour = getAllTours()[0];
-  // Derleme günü bitmemiş ilk tarihin sırası; TourNextDate tarayıcıda bugüne göre yeniden seçer.
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
-  const featuredTourDateIdx = featuredTour ? featuredTour.dates.findIndex((d) => d.end >= today) : -1;
+  const buildToday = getIstanbulTodayIso();
+  const hasActiveTours = isToursLive() && getActiveTours(buildToday).length > 0;
   // Arama kutusu ve "Nereden → Nereye" için mesafe sayfası listesi (yalnızca ana sayfa).
   const routeSlugs = locale === "tr" ? getAllDistancePageData().map((d) => d.slug) : [];
   const routeCities =
@@ -92,8 +90,9 @@ export default async function Home(props: {
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": dict.nav.logo,
-    "url": `${SITE_URL}/${locale}`,
+    "name": locale === "tr" ? "Yol Defterim" : dict.nav.logo,
+    "alternateName": ["Yol Defteri", "yoldefterim.com.tr"],
+    "url": SITE_URL,
     "inLanguage": locale === "tr" ? "tr-TR" : locale,
   };
 
@@ -105,15 +104,13 @@ export default async function Home(props: {
         <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-safran/20 px-3 py-1 text-xs font-bold uppercase tracking-wide text-kiremit">
           <Compass size={14} /> {dict.home.badge}
         </p>
-        <h1 className="max-w-3xl font-display text-4xl italic leading-tight text-ink sm:text-6xl">
-          {dict.home.title}
-          {locale === "tr" && (
-            <span className="mt-3 block font-sans text-lg not-italic font-bold text-kiremit sm:text-xl">
-              Türkiye gezi rehberi: 85 destinasyon, 7 bölge, şehirler arası mesafeler
-            </span>
-          )}
+        <h1 className="max-w-4xl font-display text-4xl italic leading-tight text-ink sm:text-5xl lg:text-6xl">
+          {dict.home.heroHeading}
         </h1>
-        <p className="mt-6 max-w-xl text-base text-ink/70 sm:text-lg">
+        <p className="mt-4 max-w-2xl font-display text-xl italic text-kiremit sm:text-2xl">
+          {dict.home.title}
+        </p>
+        <p className="mt-4 max-w-xl text-base text-ink/70 sm:text-lg">
           {dict.home.subtitle}
         </p>
         {locale === "tr" && (
@@ -134,7 +131,7 @@ export default async function Home(props: {
           >
             {dict.home.routeCta}
           </Link>
-          {locale === "tr" && isToursLive() && (
+          {locale === "tr" && hasActiveTours && (
             <Link
               href="/tr/turlar"
               className="inline-flex items-center gap-2 rounded-full bg-[#0b2a5b] px-6 py-3 text-sm font-semibold text-paper shadow-md transition-all hover:bg-[#1f5fb8] hover:scale-105"
@@ -163,31 +160,8 @@ export default async function Home(props: {
             ))}
           </div>
         )}
-        {/* İstanbul çıkışlı turlar (2026-12-02): ana sayfadan turlar bölümüne
-            görünür yönlendirme. İçerik tours.ts'deki ilk turdan gelir. */}
-        {locale === "tr" && isToursLive() && featuredTour && (
-          <Link
-            href="/tr/turlar"
-            className="group mt-8 flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-[#0b2a5b] to-[#1f5fb8] p-5 text-paper shadow-lg transition-transform hover:scale-[1.01] sm:flex-row sm:items-center sm:justify-between sm:p-6"
-          >
-            <div className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/15">
-                <Snowflake size={26} />
-              </span>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-safran">İstanbul Çıkışlı Turlar</p>
-                <p className="mt-1 font-display text-2xl italic leading-tight">{featuredTour.name}</p>
-                <p className="mt-1 text-sm text-paper/80">
-                  <TourNextDate buildIndex={featuredTourDateIdx} suffix=" · " />
-                  {featuredTour.duration} · Kayıt WhatsApp&apos;tan
-                </p>
-              </div>
-            </div>
-            <span className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-safran px-6 py-3 text-sm font-bold text-ink transition-colors group-hover:bg-paper">
-              İstanbul çıkışlı turları gör →
-            </span>
-          </Link>
-        )}
+        {/* İstanbul çıkışlı turlar: yalnızca gelecek tarihli aktif tur varken görünür. */}
+        {locale === "tr" && <HomeTourPromoCard buildToday={buildToday} />}
       </section>
 
       <div className="route-dotted-line h-px w-full animate-pulse" />

@@ -106,10 +106,14 @@ async function parseJsonSafe(res: Response): Promise<ApiBody> {
 
 export async function fetchCommunityRoutes(
   citySlug: string,
-  sort: "newest" | "popular" = "newest"
+  sort: "newest" | "popular" = "newest",
+  signal?: AbortSignal
 ): Promise<{ routes: CommunityRoute[]; error?: string }> {
   try {
-    const res = await fetch(`/api/community/routes?citySlug=${encodeURIComponent(citySlug)}&sort=${sort}`);
+    const res = await fetch(
+      `/api/community/routes?citySlug=${encodeURIComponent(citySlug)}&sort=${sort}`,
+      signal ? { signal } : undefined
+    );
     const body = await parseJsonSafe(res);
     if (!res.ok) return { routes: [], error: body.error || `HTTP ${res.status}` };
     return { routes: (body.routes as RouteRow[]).map(mapRoute) };
@@ -124,9 +128,15 @@ export interface CommunityStats {
   likeCount: number;
 }
 
-export async function fetchCommunityStats(citySlug: string): Promise<CommunityStats | null> {
+export async function fetchCommunityStats(
+  citySlug: string,
+  signal?: AbortSignal
+): Promise<CommunityStats | null> {
   try {
-    const res = await fetch(`/api/community/stats?citySlug=${encodeURIComponent(citySlug)}`);
+    const res = await fetch(
+      `/api/community/stats?citySlug=${encodeURIComponent(citySlug)}`,
+      signal ? { signal } : undefined
+    );
     if (!res.ok) return null;
     return await res.json();
   } catch {

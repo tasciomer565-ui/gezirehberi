@@ -1,5 +1,5 @@
 import { allCities } from "./cities";
-import { getDistanceLinksForCity } from "./distances";
+import { getDistanceLinksForCity, getDistancePageData } from "./distances";
 import { guides, type GuideArticle } from "./guides";
 
 // Rota rehberleri ile mesafe sayfaları arasında karşılıklı iç bağlantı
@@ -9,7 +9,10 @@ import { guides, type GuideArticle } from "./guides";
 export interface GuideDistanceLink {
   slug: string;
   label: string;
+  pairLabel: string;
   distanceKm: number;
+  durationMin: number;
+  majorRoads: string[];
 }
 
 export function getGuideDistanceLinks(guide: GuideArticle, max = 8): GuideDistanceLink[] {
@@ -20,7 +23,15 @@ export function getGuideDistanceLinks(guide: GuideArticle, max = 8): GuideDistan
     if (!city) continue;
     for (const l of getDistanceLinksForCity(slug)) {
       if (!related.has(l.otherCitySlug) || seen.has(l.slug)) continue;
-      seen.set(l.slug, { slug: l.slug, label: `${city.name} ${l.otherCityName} arası kaç km`, distanceKm: l.distanceKm });
+      const pageData = getDistancePageData(l.slug);
+      seen.set(l.slug, {
+        slug: l.slug,
+        label: `${city.name} ${l.otherCityName} arası kaç km`,
+        pairLabel: `${city.name} – ${l.otherCityName}`,
+        distanceKm: l.distanceKm,
+        durationMin: l.durationMin,
+        majorRoads: pageData?.majorRoads ?? [],
+      });
     }
   }
   return [...seen.values()].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, max);

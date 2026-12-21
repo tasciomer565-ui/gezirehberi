@@ -1,6 +1,12 @@
 import { routeGuides } from "./guidesRoutes";
 import { routeGuides2 } from "./guidesRoutes2";
 
+export interface GuidePracticalChecklist {
+  seasonNote?: string;
+  restInterval?: string;
+  roadFuelNote?: string;
+}
+
 export interface GuideArticle {
   slug: string;
   title: string;
@@ -15,6 +21,7 @@ export interface GuideArticle {
   // (2026-09-29 denetimi: 13 rehberin 11'i). H1 editoryal title'ı korur.
   seoTitle?: string;
   relatedCitySlugs?: string[];
+  practicalChecklist?: GuidePracticalChecklist;
 }
 
 // Editorial list/blog content layer (report item 83 — "En iyi 10 Ege koyu",

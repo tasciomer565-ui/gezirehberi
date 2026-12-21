@@ -1,7 +1,7 @@
 // İstanbul çıkışlı turlar (2026-12-02). Rezervasyon ve ödeme YOK: her tur
-// sayfası, Yol Defteri sahibinin WhatsApp hattına hazır bir
-// mesajla yönlendirir. Satış, sözleşme ve fatura acentededir; Yol Defteri
-// yalnızca yönlendirir. Mesajdaki "Yol Defteri'nde gördüğüm" ifadesi talebin buradan geldiğini
+// sayfası, Yol Defterim sahibinin WhatsApp hattına hazır bir
+// mesajla yönlendirir. Satış, sözleşme ve fatura acentededir; Yol Defterim
+// yalnızca yönlendirir. Mesajdaki "Yol Defterim'de gördüğüm" ifadesi talebin buradan geldiğini
 // acenteye gösterir.
 //
 // YAYIN KURALI: TOURS_DRAFT true iken (ya da acente bilgisi boşken) sayfalar
@@ -14,9 +14,9 @@
 export const TOURS_DRAFT = false;
 
 // Model (kullanıcı 2026-12-02): organizasyonu UniApp yapar, satış ve fatura
-// TÜRSAB belgeli acente üzerinden kesilir, para Yol Defteri'ne gelmez; Yol
-// Defteri kaydı alıp organizatöre iletir ve komisyon alır. WhatsApp hattı
-// Yol Defteri sahibinin kendi numarası (kayıtlar ondan yapılır).
+// TÜRSAB belgeli acente üzerinden kesilir, para Yol Defterim'e gelmez; Yol
+// Defterim kaydı alıp organizatöre iletir ve komisyon alır. WhatsApp hattı
+// Yol Defterim sahibinin kendi numarası (kayıtlar ondan yapılır).
 export const TOUR_OPERATOR = {
   organizer: "UniApp", // turu organize eden ekip
   // TÜRSAB üye acenta aramasında 18523 sorgusuyla doğrulandı (2026-12-02):
@@ -65,7 +65,7 @@ export interface Tour {
   departureTimes?: { time: string; place: string }[]; // gidiş günü araç kalkış saatleri
   program: TourDay[];
   hotels?: TourHotel[];
-  hotelsLabel?: string; // hotels listesi yalnızca bir tarih içinse, ör. "19-20 Aralık"
+  hotelsLabel?: string; // hotels listesi yalnızca bir tarih içinse, ör. "9-10 Ocak"
   included: string[];
   excluded: string[];
   dates: TourDate[];
@@ -85,9 +85,9 @@ const tours: Tour[] = [
     duration: "1 gece 2 gün (isteğe bağlı ekstra gece)",
     transport: "Otobüs (gidiş-dönüş)",
     summary:
-      "9-10 Ocak Uludağ Festivali, kişi başı 4.999 TL'den başlayan fiyatlarla: kar, club etkinliği ve macera parkında ateş başında müzik, 1 gece konaklamalı. İsteyen tur bitiminde gece başı +3.999 TL ile kalışını uzatıp Cumalıkızık, Trilye ve Gölyazı'yı da gezebilir.",
+      "Uludağ Festivali, kişi başı 4.999 TL'den başlayan fiyatlarla: kar, club etkinliği ve macera parkı, 1 gece konaklamalı. İsteyen tur bitiminde gece başı +3.999 TL ile kalışını uzatıp Cumalıkızık, Trilye ve Gölyazı'yı da gezebilir.",
     intro:
-      "9-10 Ocak Uludağ Festivali için İstanbul'dan gidiş-dönüş ulaşımlı, otel konaklamalı tur. Tur 1 gece 2 gündür: Uludağ'da kar, club etkinliği, macera parkı ve ateş başında müzik eğlencesi var; yolculukta araç içi kahvaltı, eğlence ve sürpriz hediyeler. Tur tarihleri sabittir; isteyen tur bitiminde gece başı +3.999 TL ile istediği kadar ekstra gece ekleyerek kalışını uzatabilir ve Bursa çevresinde Cumalıkızık, Trilye, Gölyazı, Cin Aralığı ve Ulubat Gölü'nü de gezer. Araç sabah 04:00'te Beylikdüzü'nden yola çıkar, İstanbul'da Avcılar, İncirli, Mecidiyeköy, Kadıköy ve Kartal'dan yolcu alır.",
+      "Uludağ Festivali için İstanbul'dan gidiş-dönüş ulaşımlı, otel konaklamalı tur. Tur 1 gece 2 gündür: Uludağ'da kar, club etkinliği ve macera parkı eğlencesi var; yolculukta araç içi kahvaltı paketi sunulur. Tur tarihleri sabittir; isteyen tur bitiminde gece başı +3.999 TL ile istediği kadar ekstra gece ekleyerek kalışını uzatabilir ve Bursa çevresinde Cumalıkızık, Trilye, Gölyazı, Cin Aralığı ve Ulubat Gölü'nü de gezer. Araç sabah 04:00'te Beylikdüzü'nden yola çıkar, İstanbul'da Avcılar, İncirli, Mecidiyeköy, Kadıköy ve Kartal'dan yolcu alır.",
     departurePoints: ["Beylikdüzü", "Avcılar", "İncirli", "Mecidiyeköy", "Kadıköy", "Kartal", "Gebze"],
     departureTimes: [
       { time: "04:00", place: "Beylikdüzü, Migros önü" },
@@ -164,6 +164,34 @@ export function getTour(slug: string): Tour | undefined {
   return tours.find((t) => t.slug === slug);
 }
 
+/**
+ * İstanbul saat dilimine göre YYYY-MM-DD biçiminde bugünün tarihi.
+ * Sunucu (build) ve tarayıcı arasında tutarlı tarih kıyaslaması için kullanılır.
+ */
+export function getIstanbulTodayIso(now: Date = new Date()): string {
+  return now.toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
+}
+
+export function isTourDateUpcoming(d: TourDate, todayIso: string = getIstanbulTodayIso()): boolean {
+  return d.end >= todayIso;
+}
+
+export function getUpcomingTourDates(tour: Tour, todayIso: string = getIstanbulTodayIso()): TourDate[] {
+  return tour.dates.filter((d) => isTourDateUpcoming(d, todayIso));
+}
+
+export function getPastTourDates(tour: Tour, todayIso: string = getIstanbulTodayIso()): TourDate[] {
+  return tour.dates.filter((d) => !isTourDateUpcoming(d, todayIso));
+}
+
+export function hasUpcomingTourDates(tour: Tour, todayIso: string = getIstanbulTodayIso()): boolean {
+  return getUpcomingTourDates(tour, todayIso).length > 0;
+}
+
+export function getActiveTours(todayIso: string = getIstanbulTodayIso()): Tour[] {
+  return tours.filter((t) => hasUpcomingTourDates(t, todayIso));
+}
+
 const trDate = (iso: string, withYear: boolean) =>
   new Date(`${iso}T12:00:00+03:00`).toLocaleDateString("tr-TR", {
     day: "numeric",
@@ -184,6 +212,6 @@ export function formatTourDate(d: TourDate): string {
 
 export function whatsappHref(tour: Tour, date?: TourDate): string {
   const when = date ? ` (${formatTourDate(date)}${date.label ? `, ${date.label}` : ""})` : "";
-  const text = `Merhaba, Yol Defteri'nde gördüğüm "${tour.name}"${when} hakkında bilgi almak istiyorum.`;
+  const text = `Merhaba, Yol Defterim'de gördüğüm "${tour.name}"${when} hakkında bilgi almak istiyorum.`;
   return `https://wa.me/${TOUR_OPERATOR.whatsapp}?text=${encodeURIComponent(text)}`;
 }

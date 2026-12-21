@@ -3,38 +3,46 @@
 import { useSyncExternalStore } from "react";
 import { Snowflake } from "lucide-react";
 import Link from "@/components/PlainLink";
-import { getAllTours, isToursLive, formatTourDate } from "@/lib/data/tours";
+import { getActiveTours, getUpcomingTourDates, getIstanbulTodayIso, isToursLive, formatTourDate } from "@/lib/data/tours";
 
 // İstanbul ve Bursa ile ilgili sayfalarda (mesafe, günübirlik, şehir) tur
-// bandı (2026-12-02, kullanıcı kararı): reklam bütçesi yokken sitenin kendi
-// İstanbul/Bursa trafiğini Uludağ turuna yönlendirir. Yalnızca TR, yalnızca
-// tur yayındayken ve turun son gününe kadar görünür. Site statik derlendiği
-// için bitiş tarihi tarayıcıda da kontrol edilir: tur bittikten sonra yeni bir
-// derleme olmasa da bant kendiliğinden gizlenir.
+// bandı: yalnızca TR, yalnızca tur yayındayken ve gelecek tarihli en az bir
+// tur varken görünür. buildToday sunucu bileşeninden gelir (hidrasyon uyumu);
+// tarayıcıda bugünün İstanbul tarihine göre güncellenir, böylece tüm tarihler
+// geçince yeni derleme olmasa bile bant boş kutu bırakmadan gizlenir.
 
 const TOUR_SLUG_CITIES = new Set(["istanbul", "bursa"]);
 
 const noop = () => () => {};
 
-export default function TourPromoBand({ source, cities }: { source: string; cities: string[] }) {
+export default function TourPromoBand({
+  source,
+  cities,
+  buildToday,
+}: {
+  source: string;
+  cities: string[];
+  buildToday: string;
+}) {
   const relevant = cities.some((s) => TOUR_SLUG_CITIES.has(s));
-  const tour = getAllTours()[0];
-  // Sunucuda (derlemede) ilk tarih; tarayıcıda bitmemiş ilk tarih. Geçen tarihin
-  // yerine sıradakini gösterir, hiç kalmadıysa gizlenir.
-  const idx = useSyncExternalStore(
+  const todayIso = useSyncExternalStore(
     noop,
-    () => (tour ? tour.dates.findIndex((d) => Date.now() <= new Date(`${d.end}T23:59:59+03:00`).getTime()) : -1),
-    () => 0,
+    () => getIstanbulTodayIso(),
+    () => buildToday
   );
-  const date = idx >= 0 ? tour?.dates[idx] : undefined;
-  if (!relevant || !tour || !date || !isToursLive()) return null;
+
+  if (!relevant || !isToursLive()) return null;
+
+  const activeTour = getActiveTours(todayIso)[0];
+  const nextDate = activeTour ? getUpcomingTourDates(activeTour, todayIso)[0] : undefined;
+  if (!activeTour || !nextDate) return null;
 
   // Fiyat yalnızca o tarihin kendi fiyatından (fiyatı bilinmeyen tarihte gösterilmez).
-  const price = date.priceTL ? `${date.priceTL.toLocaleString("tr-TR")} TL'den` : null;
+  const price = nextDate.priceTL ? `${nextDate.priceTL.toLocaleString("tr-TR")} TL'den` : null;
 
   return (
     <Link
-      href={`/tr/turlar/${tour.slug}?ref=${encodeURIComponent(source)}`}
+      href={`/tr/turlar/${activeTour.slug}?ref=${encodeURIComponent(source)}`}
       className="group my-10 flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-[#0b2a5b] to-[#1f5fb8] p-5 text-paper shadow-lg transition-transform hover:scale-[1.01] sm:flex-row sm:items-center sm:justify-between sm:p-6 no-print"
     >
       <div className="flex items-start gap-4">
@@ -43,9 +51,9 @@ export default function TourPromoBand({ source, cities }: { source: string; citi
         </span>
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-safran">İstanbul Çıkışlı Tur</p>
-          <p className="mt-1 font-display text-2xl italic leading-tight">{tour.name}</p>
+          <p className="mt-1 font-display text-2xl italic leading-tight">{activeTour.name}</p>
           <p className="mt-1 text-sm text-paper/80">
-            {formatTourDate(date)} · {date.label ?? tour.duration}
+            {formatTourDate(nextDate)} · {nextDate.label ?? activeTour.duration}
             {price ? ` · kişi başı ${price}` : ""} · Ulaşım, otel ve yemekler dahil
           </p>
         </div>

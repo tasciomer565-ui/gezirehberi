@@ -103,7 +103,7 @@ export default function CityContentSections({
 
   const showMap = mapLoaded || mobileView === "map";
 
-  const PAGE_LIMIT = 24;
+  const PAGE_LIMIT = 100;
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // 1. Debounce Search Queries (250ms) to prevent excessive API requests
@@ -369,9 +369,32 @@ export default function CityContentSections({
           {/* Place Count Summary */}
           <div className="flex items-center justify-between text-xs text-ink/65 font-semibold px-1">
             <p>
-              {locale === "tr" 
-                ? `${totalCount} kayıttan ${processedItems.length} adeti gösteriliyor`
-                : `Showing ${processedItems.length} of ${totalCount} records`}
+              {(() => {
+                const shown = processedItems.length;
+                if (locale === "tr") {
+                  return shown === totalCount
+                    ? `Toplam ${totalCount} kayıt gösteriliyor`
+                    : `${totalCount} kayıttan ${shown} adeti gösteriliyor`;
+                }
+                if (locale === "de") {
+                  return shown === totalCount
+                    ? `Alle ${totalCount} Einträge angezeigt`
+                    : `${shown} von ${totalCount} Einträgen angezeigt`;
+                }
+                if (locale === "ar") {
+                  return shown === totalCount
+                    ? `عرض جميع السجلات (${totalCount})`
+                    : `عرض ${shown} من أصل ${totalCount} سجل`;
+                }
+                if (locale === "ru") {
+                  return shown === totalCount
+                    ? `Показаны все ${totalCount} записей`
+                    : `Показано ${shown} из ${totalCount} записей`;
+                }
+                return shown === totalCount
+                  ? `Showing all ${totalCount} records`
+                  : `Showing ${shown} of ${totalCount} records`;
+              })()}
             </p>
             {loading && <Loader2 size={16} className="animate-spin text-kiremit" />}
           </div>
