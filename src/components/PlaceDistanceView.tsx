@@ -64,7 +64,9 @@ export default function PlaceDistanceView({ data, locale }: { data: PlacePairDat
   const liters9 = Math.round((distanceKm * 9) / 100);
   const avgSpeed = Math.round(distanceKm / (durationMin / 60));
   const airKm = Math.round(haversineDistanceKm(city.location, { lat: place.lat, lng: place.lng }));
-  const others = getPlacePairsForPlace(place.slug).filter((o) => o.slug !== data.slug).slice(0, 8);
+  // Sınır yok (2026-12-23): merkez listesi 12 şehir, en fazla 11 bağlantı. En yakın
+  // 8 ile sınırlıyken ilçe sayfası olmayan yerlerin uzak çiftleri yetim kalıyordu.
+  const others = getPlacePairsForPlace(place.slug).filter((o) => o.slug !== data.slug);
   const directionsUrl = buildStopDirectionsUrl({ lat: place.lat, lng: place.lng }, city.location, "driving");
 
   const parentCity = allCities.find((c) => c.slug === place.citySlug);
