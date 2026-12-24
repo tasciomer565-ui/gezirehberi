@@ -73,7 +73,7 @@ export default async function AboutPage(props: { params: Promise<{ locale: strin
           {cards.map(({ Icon, title, text }) => (
             <div key={title} className="rounded-2xl border border-ink/10 bg-paper p-6 shadow-sm hover:border-kiremit/30 transition-colors">
               <Icon className="text-kiremit mb-3" size={32} />
-              <h3 className="text-sm font-bold uppercase tracking-wider text-kiremit mb-2">{title}</h3>
+              <h2 className="text-sm font-bold uppercase tracking-wider text-kiremit mb-2">{title}</h2>
               <p className="text-xs">{text}</p>
             </div>
           ))}

@@ -10,10 +10,13 @@ export default function RegionCard({
   region,
   locale,
   eager = false,
+  headingLevel: Heading = "h3",
 }: {
   region: Region;
   locale: string;
   eager?: boolean;
+  // Kart doğrudan h1 altındaysa "h2" (h1 → h3 atlaması olmasın).
+  headingLevel?: "h2" | "h3";
 }) {
   const hasContent = region.cityCount > 0;
 
@@ -69,9 +72,9 @@ export default function RegionCard({
 
       {/* Top Header Row */}
       <div className="relative z-10 flex items-start justify-between">
-        <h3 className="font-display text-2xl italic font-medium tracking-wide drop-shadow-md text-paper/95 group-hover:text-paper transition-colors">
+        <Heading className="font-display text-2xl italic font-medium tracking-wide drop-shadow-md text-paper/95 group-hover:text-paper transition-colors">
           {translateDataText(region.name, locale as Locale)}
-        </h3>
+        </Heading>
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-paper/10 backdrop-blur-sm text-paper border border-paper/10 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">
           <ArrowUpRight size={16} />
         </span>
