@@ -52,6 +52,8 @@ export function buildPopularQA(city: City, locale: string): PopularQA[] {
       a: isDistrict
         ? `${city.name}, ${province} iline bağlıdır; araç plaka kodu ${plateText}'dir.`
         : `${city.name} plaka kodu ${plateText}'dir.`,
+      href: `/${locale}/plaka-kodlari`,
+      linkLabel: "81 ilin plaka ve alan kodları →",
     });
     qa.push({
       q: `${city.name} telefon alan kodu kaç?`,

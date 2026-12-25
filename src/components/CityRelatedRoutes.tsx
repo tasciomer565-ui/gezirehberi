@@ -1,5 +1,5 @@
 import Link from "@/components/PlainLink";
-import { Route as RouteIcon, ArrowRight, BookOpen, Plane, Compass, Waves, Scale } from "lucide-react";
+import { Route as RouteIcon, ArrowRight, BookOpen, Plane, Compass, Waves, Scale, Landmark, Soup } from "lucide-react";
 import type { City } from "@/lib/types";
 import { getNextCityRoutes, getRouteGuidesForCity } from "@/lib/data/nextRoutes";
 import { getGuidesForCity } from "@/lib/data/guides";
@@ -29,6 +29,7 @@ export default function CityRelatedRoutes({ city, locale }: { city: City; locale
   const airportHref = airport && airportPages.has(airportSlug(airport.airport)) ? `/${locale}/havalimani/${airportSlug(airport.airport)}` : undefined;
   const cityBeaches = getBeachesForCity(city.slug);
   const regionBeaches = getBeachesForRegion(city.regionSlug);
+  const museumCount = city.attractions.filter((a) => a.category === "museum").length;
   const comparePeer = next[0] ?? (distanceRows[0] ? { slug: distanceRows[0].otherCitySlug, name: distanceRows[0].otherCityName } : undefined);
   if (next.length === 0 && routeGuides.length === 0 && !hasDayTrips && !hasDistanceTable && !airportHref && cityBeaches.length === 0 && regionBeaches.length === 0) return null;
 
@@ -118,6 +119,24 @@ export default function CityRelatedRoutes({ city, locale }: { city: City; locale
                   ? `${city.name} plajları ve koyları (${cityBeaches.length} sahil)`
                   : `${city.region} Bölgesi plajları (${regionBeaches.length} sahil)`}
               </span>
+            </span>
+          </Link>
+        )}
+        {museumCount > 0 && (
+          <Link href={`/${locale}/muzeler#${city.regionSlug}`} className="flex items-start gap-2 rounded-xl border border-ink/10 bg-paper p-4 text-sm shadow-sm hover:border-kiremit/40">
+            <Landmark size={15} className="mt-0.5 shrink-0 text-kiremit" />
+            <span>
+              <span className="block text-xs font-bold uppercase tracking-wider text-kiremit">Müzeler</span>
+              <span className="font-bold text-ink">{`${city.name} ve ${city.region} Bölgesi müzeleri`}</span>
+            </span>
+          </Link>
+        )}
+        {city.localFood.length > 0 && (
+          <Link href={`/${locale}/yoresel-lezzetler#${city.regionSlug}`} className="flex items-start gap-2 rounded-xl border border-ink/10 bg-paper p-4 text-sm shadow-sm hover:border-kiremit/40">
+            <Soup size={15} className="mt-0.5 shrink-0 text-kiremit" />
+            <span>
+              <span className="block text-xs font-bold uppercase tracking-wider text-kiremit">Yöresel Lezzetler</span>
+              <span className="font-bold text-ink">{`${city.name} ve ${city.region} Bölgesi yöresel yemekleri`}</span>
             </span>
           </Link>
         )}
